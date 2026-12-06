@@ -1,0 +1,36 @@
+# =====================================================================
+# DentalSoft - configuration EXTERNE (consignes du professeur)
+# Copier ce fichier en « application.properties » :
+#   - à côté du JAR exécutable (java -jar dentalsoft.jar),
+#   - ou à la racine du projet pour lancer depuis IntelliJ / Maven.
+# application.properties est ignoré par Git (il contient le mot de passe).
+# =====================================================================
+
+# --- Connexion JDBC MySQL (base Docker du groupe : docker compose up -d)
+dataSource.driver = com.mysql.cj.jdbc.Driver
+dataSource.url    = jdbc:mysql://localhost:3306/dentalsoft?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Africa/Casablanca&allowPublicKeyRetrieval=true&useSSL=false
+dataSource.user   = root
+dataSource.pass   = dentalsoft_dev
+
+# --- Composants assemblés par ApplicationContext (IoC par Reflection)
+# Changer une implémentation = changer une ligne ici, sans recompiler.
+# Les dépendances de chaque classe sont injectées par son constructeur.
+
+# Socle : utilisateurs et authentification (Abdelaziz)
+component.passwordEncoder     = ma.emsi.cabinet.util.BCryptPasswordEncoder
+service.session               = ma.emsi.cabinet.service.impl.SessionServiceImpl
+dao.utilisateurRepository     = ma.emsi.cabinet.repository.mysql.MySqlUtilisateurRepository
+service.auth                  = ma.emsi.cabinet.service.impl.AuthServiceImpl
+service.utilisateur           = ma.emsi.cabinet.service.impl.UtilisateurServiceImpl
+controller.login              = ma.emsi.cabinet.controller.LoginController
+controller.utilisateur        = ma.emsi.cabinet.controller.UtilisateurController
+
+# Tableau de bord et charges (Aya) : à ajouter dans sa Pull Request
+
+# Patients et dossiers (Hamza) : à ajouter dans sa Pull Request
+
+# Rendez-vous et file d'attente (Souhaila) : à ajouter dans sa Pull Request
+
+# Consultations et actes (Marouan) : à ajouter dans sa Pull Request
+
+# Factures et paiements (Zakaria) : à ajouter dans sa Pull Request

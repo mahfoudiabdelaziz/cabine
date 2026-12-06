@@ -1,0 +1,25 @@
+# Base MySQL 8.4 commune à toute l'équipe.
+# Lancer :                         docker compose up -d
+# Recréer la base (schema.sql) :   docker compose down -v   puis   docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: dentalsoft-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dentalsoft_dev}
+      MYSQL_DATABASE: dentalsoft
+      TZ: Africa/Casablanca
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  mysql-data:

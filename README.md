@@ -1,1 +1,118 @@
-# cabine
+# DentalSoft : gestion de cabinet dentaire
+
+Projet de groupe EMSI (4IIR, Java avancée) : application de bureau **Java Swing + JDBC + MySQL**, selon l'architecture
+demandée par le professeur (Domain, DTO, Repository, Service, Controller, View, configuration avec `ApplicationContext`
+et `application.properties`).
+
+Ce dépôt contient au départ **uniquement le socle** (Abdelaziz). Chaque membre y ajoute **son module lui-même**, avec
+**son propre compte GitHub**, dans sa branche, puis par une Pull Request vers `develop`. L'historique Git montre ainsi qui a
+écrit quoi.
+
+L'ancienne application `cabine_dont` sert seulement de référence (écrans, règles) : on n'en copie pas le code.
+
+## Équipe et modules
+
+| Membre | Module | Branche |
+|---|---|---|
+| Abdelaziz | Socle : configuration, IoC, connexion MySQL, utilisateurs, authentification | `feature/abdelaziz-socle` |
+| Aya | Fenêtre principale (design), tableau de bord, charges | `feature/aya-dashboard` |
+| Hamza | Patients et dossiers | `feature/hamza-patients` |
+| Souhaila | Médecins, rendez-vous, file d'attente | `feature/souhaila-rendezvous` |
+| Marouan | Consultations et actes | `feature/marouan-consultations` |
+| Zakaria | Factures et paiements | `feature/zakaria-factures` |
+
+## Versions (les mêmes pour tous)
+
+| Outil | Version |
+|---|---|
+| Java (JDK) | 21 |
+| Interface | Swing (inclus dans le JDK) |
+| MySQL | 8.4 (Docker) |
+| Bibliothèques | `mysql-connector-j` 8.4.0, `jbcrypt` 0.4, JUnit 5.11 |
+
+Dans IntelliJ : *File → Project Structure* → **SDK = 21** et **Language level = 21**.
+Ne modifiez pas `pom.xml` sans en parler dans le groupe.
+
+## Lancer le projet
+
+1. Base de données (Docker Desktop lancé) : `docker compose up -d`
+   (`src/main/resources/db/schema.sql` est chargé au premier démarrage).
+   Après une modification de `schema.sql` : `docker compose down -v` puis `docker compose up -d`.
+2. Copier `application.properties.example` en `application.properties` (à la racine du projet). Ce fichier n'est jamais
+   poussé sur Git.
+3. Lancer `ma.emsi.cabinet.Main` dans IntelliJ, ou `mvn compile exec:java`.
+4. Tests : `mvn test`.
+
+Comptes de démonstration (base de développement uniquement) : `admin` / `Admin@2026`,
+`dr.alami` et `dr.bennani` / `Medecin@2026`, `sara` / `Secret@2026`.
+
+## Architecture
+
+```
+src/main/java/ma/emsi/cabinet/
+├── Main.java            lit application.properties, crée l'ApplicationContext, ouvre la connexion
+├── config/              ApplicationContext (IoC par Reflection), DbConnection, TransactionManager
+├── model/entity/        entités (Domain)
+├── dto/request/         ...CreateRequest, ...UpdateRequest, LoginRequest
+├── dto/response/        ...DetailsDto (jamais de mot de passe)
+├── repository/api/      CrudRepository<T> + une interface par entité
+├── repository/mysql/    implémentations JDBC (PreparedStatement, try-with-resources)
+├── service/api|impl/    cas d'utilisation : validation, droits (SessionService.exigerRole), transactions
+├── controller/          reçoit les actions des écrans, construit les DTO, appelle les services
+├── view/                Swing : LoginFrame, MainFrame, un JPanel par module, view/model = modèles de table
+├── util/                PasswordEncoder (BCrypt), Validation
+└── exception/           CabinetException, ValidationException, AuthException, AccessDeniedException...
+```
+
+Une couche n'appelle que celle du dessous : une vue ne fait jamais de SQL, un contrôleur ne connaît que les services, seul le
+repository écrit du SQL.
+
+**ApplicationContext** : `application.properties` liste les classes (`dao.xxx`, `service.xxx`, `controller.xxx`,
+`component.xxx`). Au démarrage, chaque classe est chargée avec `Class.forName`, son constructeur public est lu par Reflection,
+ses dépendances sont créées d'abord puis injectées par `newInstance(...)` (une instance par classe). Changer une
+implémentation = changer une ligne du fichier, sans recompiler.
+
+## Ajouter son module
+
+1. Tables dans **sa section** de `schema.sql`, données de démonstration à la fin du fichier.
+2. Entités dans `model/entity`, DTO dans `dto/request` et `dto/response`.
+3. Repository : interface dans `repository/api`, implémentation JDBC dans `repository/mysql` (constructeur avec `DbConnection`).
+4. Service : interface dans `service/api`, implémentation dans `service/impl` (validation, droits, transactions).
+5. Contrôleur dans `controller`, écran Swing (`JPanel`) dans `view/<module>`.
+6. Déclarer ses classes dans **sa section** de `application.properties.example`, et son écran dans
+   `MainFrame.enregistrerModules()` (un exemple commenté est prévu pour chacun).
+7. Tests JUnit du service avec de faux repositories (voir `src/test/java/.../support`).
+
+Modèle à suivre : le module Utilisateurs (`UtilisateurController` → `UtilisateurService` → `UtilisateurRepository` →
+`MySqlUtilisateurRepository`).
+
+## Pousser son travail (chacun avec son compte)
+
+Une seule fois :
+
+```bash
+git config --global user.name "Prénom Nom"
+git config --global user.email "email-de-votre-compte-github"
+git clone https://github.com/mahfoudiabdelaziz/cabine.git
+cd cabine
+git checkout develop
+git checkout -b feature/<prenom>-<module>
+```
+
+À chaque étape du travail :
+
+```bash
+git add .
+git commit -m "<Module> : ce qui a été fait"
+git push -u origin feature/<prenom>-<module>
+```
+
+Puis sur GitHub : **Pull Request** de sa branche vers `develop`, relue par un autre membre avant le merge.
+Avant de reprendre le travail : `git pull origin develop`.
+
+## Règles
+
+- On ne pousse jamais directement sur `main` ni sur `develop`.
+- Chacun n'écrit que dans **ses packages** et **sa section** de `schema.sql` et de `application.properties.example`.
+- Des commits petits et réguliers, avec un message clair. Personne ne pousse le code d'un autre à sa place.
+- Jamais de `application.properties`, de mot de passe ni de `.env` sur Git.

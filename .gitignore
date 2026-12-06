@@ -1,0 +1,14 @@
+# Configuration locale (mot de passe de la base) : ne jamais pousser
+application.properties
+.env
+
+# Maven / IntelliJ
+target/
+.idea/
+*.iml
+out/
+
+# Système
+.DS_Store
+Thumbs.db
+__MACOSX/
