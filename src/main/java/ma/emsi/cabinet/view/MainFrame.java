@@ -21,8 +21,10 @@ import javax.swing.WindowConstants;
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
+import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 
 /**
  * Fenêtre principale (module d'Aya, migré de JavaFX vers Swing) : menu latéral selon le rôle + zone centrale.
@@ -79,17 +81,16 @@ public class MainFrame extends JFrame {
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
         }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Patients (module DentalPro)
+            PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class), utilisateur);
+            ajouterModule("Patients", patients, patients::recharger);
+        }
         // Chaque membre ajoute ici le bloc de son écran, dans sa Pull Request. Exemples :
         //
         // Aya : tableau de bord et charges
         // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
         //     DashboardPanel dashboard = new DashboardPanel(contexte.getBean(DashboardController.class), utilisateur);
         //     ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
-        // }
-        //
-        // Hamza : patients
-        // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
-        //     ajouterModule("Patients", new PatientPanel(contexte.getBean(PatientController.class)), null);
         // }
         //
         // Souhaila : rendez-vous
