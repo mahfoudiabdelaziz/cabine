@@ -136,15 +136,19 @@ CREATE INDEX idx_patient_antecedents_antecedent
 
 -- ===== 4. RENDEZ-VOUS ET FILE D'ATTENTE (Souhaila) ======================
 -- PROVISOIRE (ajouté par Marouan pour tester le lien Consultation -> RDV) : à REMPLACER par la table
--- de Souhaila. Seules les colonnes lues par le module Consultations sont là, avec les noms annoncés
--- ci-dessus. Statuts utilisés par Consultations : ARRIVE -> EN_COURS (consultation ouverte) -> TERMINE (clôturée).
+-- de Souhaila (branche feature/rdv-souhaila, integration/agenda/schema_agenda_sections.sql). Mêmes
+-- colonnes que la sienne ; seule différence : id_medecin référence utilisateur(id) ici, medecin(id_medecin)
+-- chez elle (même valeur). Statuts utilisés par Consultations : ARRIVE -> EN_COURS -> TERMINE.
 CREATE TABLE rendez_vous (
-    id_rdv         BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    id_patient     BIGINT      NOT NULL,
-    id_medecin     BIGINT      NOT NULL,                     -- utilisateur.id (rôle MEDECIN)
-    debut          DATETIME    NOT NULL,
-    statut         VARCHAR(20) NOT NULL DEFAULT 'PLANIFIE',
-    heure_arrivee  DATETIME    NULL,
+    id_rdv         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_patient     BIGINT       NOT NULL,
+    id_medecin     BIGINT       NOT NULL,                    -- utilisateur.id (rôle MEDECIN)
+    debut          DATETIME     NOT NULL,
+    fin            DATETIME     NOT NULL,
+    motif          VARCHAR(255) NULL,
+    statut         VARCHAR(20)  NOT NULL DEFAULT 'PLANIFIE',
+    heure_arrivee  DATETIME     NULL,
+    CONSTRAINT ck_rdv_dates CHECK (fin > debut),
     CONSTRAINT ck_rdv_statut CHECK (statut IN ('PLANIFIE', 'CONFIRME', 'ARRIVE', 'EN_COURS', 'TERMINE', 'ANNULE', 'ABSENT')),
     CONSTRAINT fk_rdv_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
     CONSTRAINT fk_rdv_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
@@ -356,11 +360,12 @@ VALUES
 
 -- ----- 4. Rendez-vous PROVISOIRES (à remplacer par les données de Souhaila)
 -- Datés d'AUJOURD'HUI pour que la démonstration marche quel que soit le jour où la base est créée.
-INSERT INTO rendez_vous (id_rdv, id_patient, id_medecin, debut, statut, heure_arrivee) VALUES
-    (1, 1, 2, CURRENT_DATE + INTERVAL 9 HOUR,  'ARRIVE',   CURRENT_DATE + INTERVAL 535 MINUTE),
-    (2, 2, 2, CURRENT_DATE + INTERVAL 10 HOUR, 'ARRIVE',   CURRENT_DATE + INTERVAL 595 MINUTE),
-    (3, 4, 4, CURRENT_DATE + INTERVAL 11 HOUR, 'ARRIVE',   CURRENT_DATE + INTERVAL 655 MINUTE),
-    (4, 1, 2, CURRENT_DATE + INTERVAL 16 HOUR, 'PLANIFIE', NULL);
+-- (colonnes de la table de Souhaila : ces lignes restent valides quand sa table remplace la provisoire)
+INSERT INTO rendez_vous (id_rdv, id_patient, id_medecin, debut, fin, motif, statut, heure_arrivee) VALUES
+    (1, 1, 2, CURRENT_DATE + INTERVAL 9 HOUR,  CURRENT_DATE + INTERVAL 570 MINUTE,  'Douleur dentaire', 'ARRIVE',   CURRENT_DATE + INTERVAL 535 MINUTE),
+    (2, 2, 2, CURRENT_DATE + INTERVAL 10 HOUR, CURRENT_DATE + INTERVAL 630 MINUTE,  'Contrôle',         'ARRIVE',   CURRENT_DATE + INTERVAL 595 MINUTE),
+    (3, 4, 4, CURRENT_DATE + INTERVAL 11 HOUR, CURRENT_DATE + INTERVAL 690 MINUTE,  'Détartrage',       'ARRIVE',   CURRENT_DATE + INTERVAL 655 MINUTE),
+    (4, 1, 2, CURRENT_DATE + INTERVAL 16 HOUR, CURRENT_DATE + INTERVAL 990 MINUTE,  'Suivi',            'PLANIFIE', NULL);
 
 -- ----- 5. Consultations et actes (Marouan)
 INSERT INTO acte (id, libelle, categorie, prix_base, localise) VALUES

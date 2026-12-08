@@ -62,7 +62,7 @@ class ConsultationMySqlTest {
         contexte.getBean(SessionService.class).ouvrir(
                 new UtilisateurDetailsDto(2, "dr.alami", "Dr Youssef Alami", Role.MEDECIN, true));
         try (PreparedStatement ps = connexion.prepareStatement(
-                "INSERT INTO rendez_vous (id_patient, id_medecin, debut, statut) VALUES (2, 2, NOW(), 'ARRIVE')",
+                "INSERT INTO rendez_vous (id_patient, id_medecin, debut, fin, statut) VALUES (2, 2, NOW(), NOW() + INTERVAL 30 MINUTE, 'ARRIVE')",
                 Statement.RETURN_GENERATED_KEYS)) {
             ps.executeUpdate();
             try (ResultSet k = ps.getGeneratedKeys()) {
