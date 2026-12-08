@@ -100,7 +100,8 @@ class DossierConsultationsView extends JPanel {
     private ConsultationDetailsDto courante;                  // null en état NOUVELLE / AUCUNE
     private final transient List<InterventionRequest> lignesNouvelles = new ArrayList<>();
     private Etat etat = Etat.AUCUNE;
-    private boolean chargementHistorique;                     // évite d'ouvrir une ligne pendant un rechargement
+    private boolean chargementHistorique;
+    private boolean diviseurPlace;                     // évite d'ouvrir une ligne pendant un rechargement
 
     DossierConsultationsView(ConsultationController controller, JComponent champPatient) {
         this.controller = controller;
@@ -113,11 +114,12 @@ class DossierConsultationsView extends JPanel {
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, construireHistorique(), construireFormulaire());
         split.setResizeWeight(0.4);
-        split.addComponentListener(new java.awt.event.ComponentAdapter() {
-            @Override
-            public void componentResized(java.awt.event.ComponentEvent e) {
-                split.setDividerLocation(0.4);           // 40 % historique / 60 % consultation, à la première mise en page
-                split.removeComponentListener(this);
+        // 40 % historique / 60 % consultation, calculé quand l'écran s'affiche (la fenêtre a alors sa vraie taille)
+        split.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && split.isShowing()
+                    && !diviseurPlace) {
+                diviseurPlace = true;
+                javax.swing.SwingUtilities.invokeLater(() -> split.setDividerLocation(0.4));
             }
         });
         split.setBorder(null);
