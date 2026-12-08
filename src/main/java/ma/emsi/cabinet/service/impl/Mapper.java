@@ -1,6 +1,8 @@
 package ma.emsi.cabinet.service.impl;
 
+import ma.emsi.cabinet.dto.response.ChargeDto;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
+import ma.emsi.cabinet.model.entity.Charge;
 import ma.emsi.cabinet.model.entity.Utilisateur;
 
 /**
@@ -16,4 +18,8 @@ final class Mapper {
         return new UtilisateurDetailsDto(u.getId(), u.getLogin(), u.getNomComplet(), u.getRole(), u.isActif());
     }
 
+    static ChargeDto versDto(Charge charge) {
+        return new ChargeDto(charge.getId(), charge.getDateCharge().toLocalDate(), charge.getTitre(),
+                charge.getDescription(), charge.getMontant());
+    }
 }

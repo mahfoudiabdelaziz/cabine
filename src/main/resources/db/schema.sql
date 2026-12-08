@@ -43,7 +43,16 @@ CREATE TABLE utilisateur (
 -- À ajouter par Marouan : acte, consultation, intervention.
 
 -- ===== 6. CHARGES DU CABINET (Aya) ======================================
--- À ajouter par Aya : charge.
+CREATE TABLE charge (
+    id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    auteur_id   BIGINT        NOT NULL,                 -- médecin qui a saisi la dépense
+    titre       VARCHAR(150)  NOT NULL,
+    description VARCHAR(255),
+    montant     DECIMAL(12,2) NOT NULL CHECK (montant > 0),
+    date_charge DATETIME      NOT NULL,
+    CONSTRAINT fk_charge_auteur FOREIGN KEY (auteur_id) REFERENCES utilisateur (id),
+    INDEX idx_charge_date (date_charge)
+) ENGINE = InnoDB;
 
 -- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
 -- À ajouter par Zakaria : factures, paiements.
