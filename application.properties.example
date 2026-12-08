@@ -41,6 +41,15 @@ controller.patient            = ma.emsi.cabinet.controller.patient.PatientContro
 
 # Rendez-vous et file d'attente (Souhaila) : à ajouter dans sa Pull Request
 
-# Consultations et actes (Marouan) : à ajouter dans sa Pull Request
+# Consultations et actes (Marouan) : rôle MEDECIN uniquement (secret médical)
+# (les repositories reçoivent la connexion partagée ; JdbcTransactionManager est créé automatiquement)
+dao.consultationRepository        = ma.emsi.cabinet.repository.mysql.consultation.ConsultationRepoImpl
+dao.interventionRepository        = ma.emsi.cabinet.repository.mysql.consultation.InterventionRepoImpl
+dao.acteRepository                = ma.emsi.cabinet.repository.mysql.consultation.ActeRepoImpl
+dao.consultationLookupRepository  = ma.emsi.cabinet.repository.mysql.consultation.ConsultationLookupRepoImpl
+service.consultationValidator     = ma.emsi.cabinet.service.impl.consultation.ConsultationValidatorImpl
+service.acte                      = ma.emsi.cabinet.service.impl.consultation.ActeServiceImpl
+service.consultation              = ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl
+controller.consultation           = ma.emsi.cabinet.controller.consultation.ConsultationControllerImpl
 
 # Factures et paiements (Zakaria) : à ajouter dans sa Pull Request

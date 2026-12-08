@@ -21,9 +21,11 @@ import javax.swing.WindowConstants;
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
+import ma.emsi.cabinet.controller.consultation.ConsultationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.view.consultation.ConsultationPanel;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 
 /**
@@ -85,6 +87,10 @@ public class MainFrame extends JFrame {
             PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class), utilisateur);
             ajouterModule("Patients", patients, patients::recharger);
         }
+        if (autorise(Role.MEDECIN)) {                                        // Marouan : consultations (secret médical)
+            ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class));
+            ajouterModule("Consultations", consultations, consultations::recharger);
+        }
         // Chaque membre ajoute ici le bloc de son écran, dans sa Pull Request. Exemples :
         //
         // Aya : tableau de bord et charges
@@ -97,9 +103,6 @@ public class MainFrame extends JFrame {
         // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
         //     ajouterModule("Rendez-vous", new RendezVousPanel(contexte.getBean(RendezVousController.class)), null);
         // }
-        //
-        // Marouan : consultations (médecin uniquement, secret médical)
-        // if (autorise(Role.MEDECIN)) { ... }
         //
         // Zakaria : facturation
         // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) { ... }
