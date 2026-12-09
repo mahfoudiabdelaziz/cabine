@@ -25,7 +25,13 @@ service.utilisateur           = ma.emsi.cabinet.service.impl.UtilisateurServiceI
 controller.login              = ma.emsi.cabinet.controller.LoginController
 controller.utilisateur        = ma.emsi.cabinet.controller.UtilisateurController
 
-# Tableau de bord et charges (Aya) : à ajouter dans sa Pull Request
+# Tableau de bord et charges (Aya)
+dao.chargeRepository          = ma.emsi.cabinet.repository.mysql.MySqlChargeRepository
+dao.dashboardRepository       = ma.emsi.cabinet.repository.mysql.MySqlDashboardRepository
+service.charge                = ma.emsi.cabinet.service.impl.ChargeServiceImpl
+service.dashboard             = ma.emsi.cabinet.service.impl.DashboardServiceImpl
+controller.charge             = ma.emsi.cabinet.controller.ChargeController
+controller.dashboard          = ma.emsi.cabinet.controller.DashboardController
 
 # Patients, dossiers médicaux et antécédents : module Patient de DentalPro (professeur), intégré par Abdelaziz
 # (les repositories reçoivent la connexion partagée ; JdbcTransactionManager est créé automatiquement)
