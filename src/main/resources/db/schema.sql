@@ -14,7 +14,7 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS paiements, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
+DROP TABLE IF EXISTS ordonnance_medicaments, ordonnances, medicaments, paiements, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -394,3 +394,56 @@ VALUES (1, 1, 2, NULL, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR,
 INSERT INTO intervention (consultation_id, acte_id, libelle_acte_snapshot, dent, quantite, prix_unitaire) VALUES
     (1, 3, 'Détartrage complet',   NULL, 1, 400.00),
     (1, 4, 'Obturation composite', '36', 1, 450.00);
+
+-- ===== ORDONNANCES ET MÉDICAMENTS (Hamza) =============================
+-- Une ordonnance est émise par le médecin pour une consultation ; ses lignes sont les médicaments prescrits.
+CREATE TABLE medicaments (
+    id_medicament BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nom           VARCHAR(120) NOT NULL,
+    forme         VARCHAR(40)  NOT NULL,
+    dosage        VARCHAR(40),
+    actif         BOOLEAN      NOT NULL DEFAULT TRUE,
+    CONSTRAINT uk_medicaments UNIQUE (nom, forme, dosage)
+) ENGINE = InnoDB;
+
+CREATE TABLE ordonnances (
+    id_ordonnance   BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    numero          VARCHAR(30)  NOT NULL UNIQUE,
+    id_consultation BIGINT       NOT NULL,
+    id_patient      BIGINT       NOT NULL,
+    id_medecin      BIGINT       NOT NULL,
+    date_emission   DATE         NOT NULL,
+    remarques       VARCHAR(500),
+    date_creation   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ordonnances_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
+    CONSTRAINT fk_ordonnances_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_ordonnances_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id),
+    INDEX idx_ordonnances_consultation (id_consultation),
+    INDEX idx_ordonnances_medecin (id_medecin, date_emission)
+) ENGINE = InnoDB;
+
+CREATE TABLE ordonnance_medicaments (
+    id_ligne      BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_ordonnance BIGINT       NOT NULL,
+    id_medicament BIGINT       NOT NULL,
+    posologie     VARCHAR(200) NOT NULL,
+    duree_jours   INT          NOT NULL,
+    quantite      INT          NOT NULL,
+    CONSTRAINT fk_lignes_ordonnance FOREIGN KEY (id_ordonnance) REFERENCES ordonnances (id_ordonnance) ON DELETE CASCADE,
+    CONSTRAINT fk_lignes_medicament FOREIGN KEY (id_medicament) REFERENCES medicaments (id_medicament),
+    CONSTRAINT uk_lignes_medicament UNIQUE (id_ordonnance, id_medicament),
+    CONSTRAINT chk_lignes_duree CHECK (duree_jours BETWEEN 1 AND 365),
+    CONSTRAINT chk_lignes_quantite CHECK (quantite BETWEEN 1 AND 99)
+) ENGINE = InnoDB;
+
+-- Catalogue des médicaments : médicaments courants en cabinet dentaire (DCI)
+INSERT INTO medicaments (id_medicament, nom, forme, dosage) VALUES
+    (1, 'Amoxicilline', 'comprimé', '1 g'),
+    (2, 'Amoxicilline', 'gélule', '500 mg'),
+    (3, 'Clindamycine', 'gélule', '300 mg'),
+    (4, 'Métronidazole', 'comprimé', '500 mg'),
+    (5, 'Paracétamol', 'comprimé', '1 g'),
+    (6, 'Ibuprofène', 'comprimé', '400 mg'),
+    (7, 'Chlorhexidine', 'bain de bouche', '0,12 %'),
+    (8, 'Acide hyaluronique', 'gel gingival', NULL),
+    (9, 'Fluorure de sodium', 'dentifrice', '1450 ppm');
