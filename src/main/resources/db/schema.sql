@@ -14,7 +14,7 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS paiements, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
+DROP TABLE IF EXISTS paiements, facture_lignes, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -218,7 +218,50 @@ CREATE TABLE charge (
 ) ENGINE = InnoDB;
 
 -- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
--- À ajouter par Zakaria : factures, paiements.
+--   -- À ajouter par Zakaria : factures, paiements.
+-- par tout ce qui suit :
+
+-- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
+-- Une facture par consultation clôturée ; ses lignes sont les actes copiés au moment de la facturation.
+-- id_consultation : clé étrangère vers consultation(id) du module Consultations (Marouan).
+CREATE TABLE factures (
+    id_facture      BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    numero          VARCHAR(30)   NOT NULL UNIQUE,                 -- ex. FAC-20261208-7B1E
+    id_consultation BIGINT        NOT NULL UNIQUE,                 -- une seule facture par consultation
+    id_patient      BIGINT        NOT NULL,
+    date_facture    DATE          NOT NULL,
+    montant_total   DECIMAL(12,2) NOT NULL,
+    statut          VARCHAR(20)   NOT NULL DEFAULT 'NON_PAYEE',
+    date_creation   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_factures_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_factures_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
+    CONSTRAINT chk_factures_montant CHECK (montant_total > 0),
+    CONSTRAINT chk_factures_statut CHECK (statut IN ('NON_PAYEE', 'PARTIELLE', 'PAYEE')),
+    INDEX idx_factures_patient (id_patient)
+) ENGINE = InnoDB;
+
+CREATE TABLE facture_lignes (
+    id_ligne      BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_facture    BIGINT        NOT NULL,
+    libelle       VARCHAR(150)  NOT NULL,
+    quantite      INT           NOT NULL,
+    prix_unitaire DECIMAL(12,2) NOT NULL,
+    CONSTRAINT fk_facture_lignes_facture FOREIGN KEY (id_facture) REFERENCES factures (id_facture) ON DELETE CASCADE,
+    CONSTRAINT chk_facture_lignes_quantite CHECK (quantite > 0),
+    CONSTRAINT chk_facture_lignes_prix CHECK (prix_unitaire >= 0)
+) ENGINE = InnoDB;
+
+CREATE TABLE paiements (
+    id_paiement   BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_facture    BIGINT        NOT NULL,
+    date_paiement DATE          NOT NULL,
+    montant       DECIMAL(12,2) NOT NULL,
+    mode_paiement VARCHAR(20)   NOT NULL,
+    CONSTRAINT fk_paiements_facture FOREIGN KEY (id_facture) REFERENCES factures (id_facture),
+    CONSTRAINT chk_paiements_montant CHECK (montant > 0),
+    CONSTRAINT chk_paiements_mode CHECK (mode_paiement IN ('ESPECES', 'CARTE', 'CHEQUE', 'VIREMENT')),
+    INDEX idx_paiements_date (date_paiement)
+) ENGINE = InnoDB;
 
 -- =====================================================================
 -- DONNÉES DE DÉMONSTRATION
@@ -394,3 +437,16 @@ VALUES (1, 1, 2, NULL, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR,
 INSERT INTO intervention (consultation_id, acte_id, libelle_acte_snapshot, dent, quantite, prix_unitaire) VALUES
     (1, 3, 'Détartrage complet',   NULL, 1, 400.00),
     (1, 4, 'Obturation composite', '36', 1, 450.00);
+
+-- ----- 7. Facturation (Zakaria) : la consultation 1 (clôturée) est facturée et a reçu un acompte ;
+-- les consultations clôturées pendant la démonstration restent à facturer.
+INSERT INTO factures (id_facture, numero, id_consultation, id_patient, date_facture, montant_total, statut)
+SELECT 1, CONCAT('FAC-', DATE_FORMAT(c.date_validation, '%Y%m%d'), '-0001'), c.id, d.id_patient,
+       DATE(c.date_validation), 850.00, 'PARTIELLE'
+FROM consultation c JOIN dossiers_medicaux d ON d.id_dossier = c.dossier_id
+WHERE c.id = 1;
+INSERT INTO facture_lignes (id_facture, libelle, quantite, prix_unitaire) VALUES
+    (1, 'Détartrage complet', 1, 400.00),
+    (1, 'Obturation composite', 1, 450.00);
+INSERT INTO paiements (id_facture, date_paiement, montant, mode_paiement) VALUES
+    (1, CURRENT_DATE - INTERVAL 17 DAY, 300.00, 'ESPECES');

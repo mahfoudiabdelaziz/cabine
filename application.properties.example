@@ -58,4 +58,10 @@ service.acte                      = ma.emsi.cabinet.service.impl.consultation.Ac
 service.consultation              = ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl
 controller.consultation           = ma.emsi.cabinet.controller.consultation.ConsultationControllerImpl
 
-# Factures et paiements (Zakaria) : à ajouter dans sa Pull Request
+# Factures et paiements (Zakaria)
+dao.factureRepository         = ma.emsi.cabinet.repository.mysql.facturation.MySqlFactureRepository
+dao.paiementRepository        = ma.emsi.cabinet.repository.mysql.facturation.MySqlPaiementRepository
+dao.consultationFacturable    = ma.emsi.cabinet.repository.mysql.facturation.MySqlConsultationFacturableRepository
+service.facture               = ma.emsi.cabinet.service.impl.facturation.FactureServiceImpl
+service.paiement              = ma.emsi.cabinet.service.impl.facturation.PaiementServiceImpl
+controller.facturation        = ma.emsi.cabinet.controller.facturation.FacturationController
