@@ -3,6 +3,7 @@ package ma.emsi.cabinet.util;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import ma.emsi.cabinet.dto.request.PeriodeRequest;
 import ma.emsi.cabinet.exception.ValidationException;
 
 /** Petites vérifications réutilisées par les services. Chaque méthode lève ValidationException avec un message clair. */
@@ -68,4 +69,13 @@ public final class Validation {
         return valeur;
     }
 
+    public static PeriodeRequest periode(PeriodeRequest p) {
+        if (p == null || p.debut() == null || p.fin() == null) {
+            throw new ValidationException("Choisissez une date de début et une date de fin.");
+        }
+        if (p.fin().isBefore(p.debut())) {
+            throw new ValidationException("La date de fin doit être après la date de début.");
+        }
+        return p;
+    }
 }

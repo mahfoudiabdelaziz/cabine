@@ -5,9 +5,14 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GradientPaint;
+import javax.swing.SwingConstants;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -19,10 +24,16 @@ import javax.swing.JPanel;
 import javax.swing.WindowConstants;
 
 import ma.emsi.cabinet.config.ApplicationContext;
+import ma.emsi.cabinet.controller.ChargeController;
+import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
+import ma.emsi.cabinet.controller.consultation.ConsultationController;
+import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.view.consultation.ConsultationPanel;
+import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 
 /**
  * Fenêtre principale (module d'Aya, migré de JavaFX vers Swing) : menu latéral selon le rôle + zone centrale.
@@ -39,7 +50,16 @@ public class MainFrame extends JFrame {
     private final transient UtilisateurDetailsDto utilisateur;
     private final CardLayout cartes = new CardLayout();
     private final JPanel centre = new JPanel(cartes);
-    private final JPanel menu = new JPanel();
+    private final JPanel menu = new JPanel() {
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D a=(Graphics2D)g.create(); DashboardStyle.smooth(a);
+            a.setPaint(new GradientPaint(0,0,new Color(0x042E39),getWidth(),getHeight(),new Color(0x00646A)));
+            a.fillRect(0,0,getWidth(),getHeight());
+            a.setColor(new Color(255,255,255,18));a.fillOval(-80,getHeight()-200,290,240);
+            a.dispose();
+        }
+    };
+    private final Map<String,JButton> boutons = new LinkedHashMap<>();
     private final List<Runnable> actualisations = new ArrayList<>();
     private String premierModule;
 
@@ -53,9 +73,11 @@ public class MainFrame extends JFrame {
         }
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
-        add(construireBarreHaut(), BorderLayout.NORTH);
         add(construireMenu(), BorderLayout.WEST);
-        add(centre, BorderLayout.CENTER);
+        JPanel corps = new JPanel(new BorderLayout());
+        corps.add(construireBarreHaut(), BorderLayout.NORTH);
+        corps.add(centre, BorderLayout.CENTER);
+        add(corps, BorderLayout.CENTER);
 
         enregistrerModules();
         ajouterBoutonMenu("Déconnexion", this::seDeconnecter);
@@ -66,7 +88,10 @@ public class MainFrame extends JFrame {
             centre.add(new JLabel("Aucun module autorisé pour ce rôle.", JLabel.CENTER), "vide");
             cartes.show(centre, "vide");
         }
-        setMinimumSize(new Dimension(1100, 720));
+        setMinimumSize(new Dimension(1160, 740));
+        setSize(1450, 900);
+        Dimension ecran = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
+        setSize(Math.min(1450, ecran.width), Math.min(900, ecran.height - 45));
         setLocationRelativeTo(null);
     }
 
@@ -79,26 +104,32 @@ public class MainFrame extends JFrame {
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
         }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Patients (module DentalPro)
+            PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class), utilisateur);
+            ajouterModule("Patients", patients, patients::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Marouan : consultations (secret médical)
+            ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class));
+            ajouterModule("Consultations", consultations, consultations::recharger);
+        }
         // Chaque membre ajoute ici le bloc de son écran, dans sa Pull Request. Exemples :
         //
-        // Aya : tableau de bord et charges
-        // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
-        //     DashboardPanel dashboard = new DashboardPanel(contexte.getBean(DashboardController.class), utilisateur);
-        //     ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
-        // }
-        //
-        // Hamza : patients
-        // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
-        //     ajouterModule("Patients", new PatientPanel(contexte.getBean(PatientController.class)), null);
-        // }
+        DashboardPanel dashboard = null;
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Aya
+            dashboard = new DashboardPanel(contexte.getBean(DashboardController.class), utilisateur,
+                    autorise(Role.MEDECIN) ? contexte.getBean(ChargeController.class) : null);
+            ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Aya
+            Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
+            ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
+            ajouterModule("Charges", charges, charges::recharger);
+        }
         //
         // Souhaila : rendez-vous
         // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
         //     ajouterModule("Rendez-vous", new RendezVousPanel(contexte.getBean(RendezVousController.class)), null);
         // }
-        //
-        // Marouan : consultations (médecin uniquement, secret médical)
-        // if (autorise(Role.MEDECIN)) { ... }
         //
         // Zakaria : facturation
         // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) { ... }
@@ -136,6 +167,7 @@ public class MainFrame extends JFrame {
 
     private void afficher(String nom) {
         cartes.show(centre, nom);
+        boutons.forEach((titre, bouton) -> bouton.setBackground(titre.equals(nom) ? DashboardStyle.TEAL : new Color(0x164C55)));
     }
 
     @Override
@@ -149,39 +181,45 @@ public class MainFrame extends JFrame {
 
     private JPanel construireBarreHaut() {
         JPanel barre = new JPanel(new BorderLayout());
-        barre.setBackground(Color.WHITE);
-        barre.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xDC, 0xE8, 0xEB)),
-                BorderFactory.createEmptyBorder(10, 16, 10, 16)));
-        barre.add(new JLabel("Bienvenue, " + utilisateur.nomComplet() + " (" + utilisateur.role() + ")"), BorderLayout.EAST);
+        barre.setBackground(DashboardStyle.BG);
+        barre.setBorder(BorderFactory.createEmptyBorder(20, 24, 12, 24));
+        JPanel texte=DashboardStyle.clear(new java.awt.GridLayout(2,1,0,3));
+        texte.add(DashboardStyle.label("Bonjour, " + utilisateur.nomComplet(), 23, true, DashboardStyle.INK));
+        texte.add(DashboardStyle.label("Voici un aperçu de l’activité de votre cabinet.", 14, false, DashboardStyle.MUTED));
+        barre.add(texte, BorderLayout.WEST);
+        JLabel profil=DashboardStyle.label(utilisateur.role().toString(),14,true,DashboardStyle.TEAL);
+        profil.setIcon(DashboardStyle.icon("people",DashboardStyle.TEAL,26));barre.add(profil,BorderLayout.EAST);
         return barre;
     }
 
     private JPanel construireMenu() {
         menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
-        menu.setBackground(Ui.MENU);
-        menu.setBorder(BorderFactory.createEmptyBorder(18, 14, 18, 14));
-        menu.setPreferredSize(new Dimension(210, 0));
-        JLabel marque = new JLabel("DentalSoft");
-        marque.setForeground(Color.WHITE);
-        marque.setFont(marque.getFont().deriveFont(Font.BOLD, 22f));
-        marque.setAlignmentX(Component.LEFT_ALIGNMENT);
-        menu.add(marque);
-        menu.add(Box.createVerticalStrut(20));
+        menu.setOpaque(false);
+        menu.setBorder(BorderFactory.createEmptyBorder(26, 16, 18, 16));
+        menu.setPreferredSize(new Dimension(236, 0));
+        JLabel marque = DashboardStyle.label("DentalSoft",25,true,Color.WHITE);
+        marque.setIcon(DashboardStyle.icon("tooth",Color.WHITE,40));
+        marque.setAlignmentX(Component.LEFT_ALIGNMENT);menu.add(marque);
+        JLabel sousTitre=DashboardStyle.label("Cabinet dentaire",13,false,new Color(0xB4DCDD));
+        sousTitre.setAlignmentX(Component.LEFT_ALIGNMENT);menu.add(sousTitre);
+        menu.add(Box.createVerticalStrut(36));
         return menu;
     }
 
     private void ajouterBoutonMenu(String texte, Runnable action) {
         JButton b = new JButton(texte);
-        b.setBackground(Ui.MENU_BOUTON);
-        b.setForeground(Color.WHITE);
-        b.setFocusPainted(false);
-        b.setHorizontalAlignment(JButton.LEFT);
-        b.setAlignmentX(Component.LEFT_ALIGNMENT);
-        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        b.addActionListener(e -> action.run());
-        menu.add(b);
-        menu.add(Box.createVerticalStrut(8));
+        String icone=switch(texte){case "Charges"->"money";case "Utilisateurs"->"people";case "Déconnexion"->"logout";default->"dashboard";};
+        b.setIcon(DashboardStyle.icon(icone,Color.WHITE,23));b.setIconTextGap(13);
+        DashboardStyle.button(b);b.setBackground(new Color(0x164C55));
+        b.setHorizontalAlignment(SwingConstants.LEFT);b.setAlignmentX(Component.LEFT_ALIGNMENT);
+        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        b.addActionListener(e -> action.run());boutons.put(texte,b);
+        if(texte.equals("Déconnexion")){
+            menu.add(Box.createVerticalGlue());
+            JLabel dent=new JLabel(DashboardStyle.icon("tooth",new Color(0xA5E7E4),96));
+            dent.setAlignmentX(Component.LEFT_ALIGNMENT);menu.add(dent);menu.add(Box.createVerticalStrut(24));
+        }
+        menu.add(b);menu.add(Box.createVerticalStrut(10));
     }
 
     private void seDeconnecter() {

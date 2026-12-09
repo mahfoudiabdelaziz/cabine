@@ -15,6 +15,7 @@ SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS paiements, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
+                     patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -33,17 +34,188 @@ CREATE TABLE utilisateur (
 -- ===== 2. MÉDECINS (Souhaila) ===========================================
 -- À ajouter par Souhaila : table medecin (id_medecin = utilisateur.id, nom, prenom, actif).
 
--- ===== 3. PATIENTS ET DOSSIERS (Hamza) ==================================
--- À ajouter par Hamza : patient (id_patient, nom, prenom, archive...) et dossier_medical (id, patient_id, numero).
+-- ===== 3. PATIENTS, DOSSIERS MÉDICAUX ET ANTÉCÉDENTS ======================
+-- Module Patient de DentalPro (fourni par le professeur), intégré par Abdelaziz, avec une seule adaptation :
+-- dossiers_medicaux.id_medecin_createur référence utilisateur(id) du socle (au lieu de utilisateurs).
+-- Les autres modules référencent patients(id_patient) et dossiers_medicaux(id_dossier).
+CREATE TABLE IF NOT EXISTS patients (
+    id_patient                 BIGINT NOT NULL AUTO_INCREMENT,
+    nom                        VARCHAR(100) NOT NULL,
+    prenom                     VARCHAR(100),
+    age                        INT,
+    date_naissance             DATE,
+    sexe                       ENUM('Homme', 'Femme'),
+    cin                        VARCHAR(30),
+    telephone                  VARCHAR(30),
+    email                      VARCHAR(190),
+    adresse                    VARCHAR(255),
+    profession                 VARCHAR(120),
+    groupe_sanguin             ENUM(
+        'A_POSITIF', 'A_NEGATIF',
+        'B_POSITIF', 'B_NEGATIF',
+        'AB_POSITIF', 'AB_NEGATIF',
+        'O_POSITIF', 'O_NEGATIF',
+        'INCONNU'
+    ) NOT NULL DEFAULT 'INCONNU',
+    mutuelle                   VARCHAR(150),
+    numero_assurance           VARCHAR(100),
+    contact_urgence_nom        VARCHAR(200),
+    contact_urgence_telephone  VARCHAR(30),
+    CONSTRAINT pk_patients PRIMARY KEY (id_patient),
+    CONSTRAINT uk_patients_cin UNIQUE (cin),
+    CONSTRAINT uk_patients_email UNIQUE (email),
+    CONSTRAINT chk_patients_age CHECK (age IS NULL OR age BETWEEN 0 AND 130)
+);
+
+CREATE INDEX idx_patients_nom_prenom ON patients (nom, prenom);
+CREATE INDEX idx_patients_telephone ON patients (telephone);
+
+CREATE TABLE dossiers_medicaux (
+    id_dossier BIGINT NOT NULL AUTO_INCREMENT,
+    numero_dossier VARCHAR(30) NOT NULL,
+    id_patient BIGINT NOT NULL,
+    id_medecin_createur BIGINT,
+    date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_derniere_mise_a_jour DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_dossiers_medicaux PRIMARY KEY (id_dossier),
+    CONSTRAINT uk_dossiers_medicaux_numero UNIQUE (numero_dossier),
+    CONSTRAINT uk_dossiers_medicaux_patient UNIQUE (id_patient),
+    CONSTRAINT fk_dossiers_medicaux_patient
+        FOREIGN KEY (id_patient)
+        REFERENCES patients (id_patient)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_dossiers_medicaux_medecin
+        FOREIGN KEY (id_medecin_createur)
+        REFERENCES utilisateur (id)          -- adapté : table du socle
+        ON DELETE SET NULL
+);
+
+CREATE TABLE antecedents (
+    id_antecedent BIGINT NOT NULL AUTO_INCREMENT,
+    code VARCHAR(80) NOT NULL,
+    type ENUM(
+        'CONTRE_INDICATION',
+        'ALLERGIE',
+        'MALADIE_CHRONIQUE',
+        'MALADIE_HEREDITAIRE',
+        'TRAITEMENT_EN_COURS',
+        'CHIRURGIE_ANTERIEURE',
+        'HABITUDE_A_RISQUE',
+        'AUTRE'
+    ) NOT NULL,
+    libelle VARCHAR(200) NOT NULL,
+    description VARCHAR(500),
+    priorite ENUM('CRITIQUE', 'ELEVEE', 'MOYENNE', 'FAIBLE') NOT NULL DEFAULT 'MOYENNE',
+    actif BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT pk_antecedents PRIMARY KEY (id_antecedent),
+    CONSTRAINT uk_antecedents_code UNIQUE (code)
+);
+
+--
+-- Relation plusieurs-à-plusieurs Patient <-> Antecedent.
+-- Une ligne existe uniquement lorsque l'antécédent est coché pour le patient.
+--
+CREATE TABLE patient_antecedents (
+    id_patient BIGINT NOT NULL,
+    id_antecedent BIGINT NOT NULL,
+    CONSTRAINT pk_patient_antecedents PRIMARY KEY (id_patient, id_antecedent),
+    CONSTRAINT fk_patient_antecedents_patient
+        FOREIGN KEY (id_patient)
+        REFERENCES patients (id_patient)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_patient_antecedents_antecedent
+        FOREIGN KEY (id_antecedent)
+        REFERENCES antecedents (id_antecedent)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_antecedents_priorite ON antecedents (priorite, actif);
+CREATE INDEX idx_antecedents_type ON antecedents (type, actif);
+CREATE INDEX idx_patient_antecedents_antecedent
+    ON patient_antecedents (id_antecedent);
 
 -- ===== 4. RENDEZ-VOUS ET FILE D'ATTENTE (Souhaila) ======================
--- À ajouter par Souhaila : rendez_vous (id_rdv, id_patient, id_medecin, debut, statut, heure_arrivee...).
+-- PROVISOIRE (ajouté par Marouan pour tester le lien Consultation -> RDV) : à REMPLACER par la table
+-- de Souhaila (branche feature/rdv-souhaila, integration/agenda/schema_agenda_sections.sql). Mêmes
+-- colonnes que la sienne ; seule différence : id_medecin référence utilisateur(id) ici, medecin(id_medecin)
+-- chez elle (même valeur). Statuts utilisés par Consultations : ARRIVE -> EN_COURS -> TERMINE.
+CREATE TABLE rendez_vous (
+    id_rdv         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_patient     BIGINT       NOT NULL,
+    id_medecin     BIGINT       NOT NULL,                    -- utilisateur.id (rôle MEDECIN)
+    debut          DATETIME     NOT NULL,
+    fin            DATETIME     NOT NULL,
+    motif          VARCHAR(255) NULL,
+    statut         VARCHAR(20)  NOT NULL DEFAULT 'PLANIFIE',
+    heure_arrivee  DATETIME     NULL,
+    CONSTRAINT ck_rdv_dates CHECK (fin > debut),
+    CONSTRAINT ck_rdv_statut CHECK (statut IN ('PLANIFIE', 'CONFIRME', 'ARRIVE', 'EN_COURS', 'TERMINE', 'ANNULE', 'ABSENT')),
+    CONSTRAINT fk_rdv_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_rdv_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+) ENGINE = InnoDB;
 
 -- ===== 5. CONSULTATIONS ET ACTES (Marouan) ==============================
--- À ajouter par Marouan : acte, consultation, intervention.
+-- Règles : RG-06 (un RDV -> au plus une consultation), RG-07 (l'intervention garde l'acte, la dent,
+-- la quantité et le prix appliqué), RG-08 (montants en DECIMAL(12,2), total jamais stocké).
+-- Pas de suppression physique d'acte ni de consultation : désactivation / clôture.
+
+-- Catalogue des actes et de leurs tarifs de référence (BF-22)
+CREATE TABLE acte (
+    id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    libelle     VARCHAR(150)  NOT NULL,
+    categorie   VARCHAR(60)   NULL,
+    prix_base   DECIMAL(12,2) NOT NULL,
+    localise    BOOLEAN       NOT NULL DEFAULT FALSE,     -- TRUE : une dent est obligatoire (BF-24)
+    actif       BOOLEAN       NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_acte_libelle UNIQUE (libelle),
+    CONSTRAINT ck_acte_prix CHECK (prix_base > 0)
+) ENGINE = InnoDB;
+
+-- Rencontre clinique : un dossier, un médecin, éventuellement un RDV (BF-20, BF-21)
+CREATE TABLE consultation (
+    id                 BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    dossier_id         BIGINT      NOT NULL,
+    medecin_id         BIGINT      NOT NULL,
+    rdv_id             BIGINT      NULL,
+    date_consultation  DATETIME    NOT NULL,
+    observation        TEXT        NULL,
+    statut             VARCHAR(20) NOT NULL DEFAULT 'BROUILLON',
+    date_validation    DATETIME    NULL,
+    CONSTRAINT uq_consultation_rdv UNIQUE (rdv_id),                          -- RG-06
+    CONSTRAINT ck_consultation_statut CHECK (statut IN ('BROUILLON', 'VALIDEE')),
+    CONSTRAINT fk_consultation_dossier FOREIGN KEY (dossier_id) REFERENCES dossiers_medicaux (id_dossier),
+    CONSTRAINT fk_consultation_medecin FOREIGN KEY (medecin_id) REFERENCES utilisateur (id),
+    CONSTRAINT fk_consultation_rdv     FOREIGN KEY (rdv_id)     REFERENCES rendez_vous (id_rdv)
+) ENGINE = InnoDB;
+
+CREATE INDEX idx_consultation_dossier ON consultation (dossier_id, date_consultation);
+
+-- Acte réalisé pendant une consultation, avec libellé et prix figés (BF-23, BF-24)
+CREATE TABLE intervention (
+    id                     BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    consultation_id        BIGINT        NOT NULL,
+    acte_id                BIGINT        NOT NULL,
+    libelle_acte_snapshot  VARCHAR(150)  NOT NULL,
+    dent                   VARCHAR(2)    NULL,         -- numéro FDI, NULL pour un acte global
+    quantite               INT           NOT NULL,
+    prix_unitaire          DECIMAL(12,2) NOT NULL,
+    CONSTRAINT ck_intervention_quantite CHECK (quantite > 0),
+    CONSTRAINT ck_intervention_prix CHECK (prix_unitaire >= 0),
+    CONSTRAINT fk_intervention_consultation FOREIGN KEY (consultation_id) REFERENCES consultation (id),
+    CONSTRAINT fk_intervention_acte FOREIGN KEY (acte_id) REFERENCES acte (id)
+) ENGINE = InnoDB;
 
 -- ===== 6. CHARGES DU CABINET (Aya) ======================================
--- À ajouter par Aya : charge.
+CREATE TABLE charge (
+    id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    auteur_id   BIGINT        NOT NULL,                 -- médecin qui a saisi la dépense
+    titre       VARCHAR(150)  NOT NULL,
+    description VARCHAR(255),
+    montant     DECIMAL(12,2) NOT NULL CHECK (montant > 0),
+    date_charge DATETIME      NOT NULL,
+    CONSTRAINT fk_charge_auteur FOREIGN KEY (auteur_id) REFERENCES utilisateur (id),
+    INDEX idx_charge_date (date_charge)
+) ENGINE = InnoDB;
 
 -- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
 -- À ajouter par Zakaria : factures, paiements.
@@ -60,3 +232,165 @@ INSERT INTO utilisateur (id, login, mot_de_passe, nom_complet, role) VALUES
     (2, 'dr.alami',   '$2a$10$RRSSer2dQa4H45iajpgcOOjeZUKghtJvF0cDGXxZ7qQUagPmRaGf6', 'Dr Youssef Alami', 'MEDECIN'),
     (3, 'sara',       '$2a$10$0GzdIecvtAj.GdqIiw/m/e/oSYOA8TpeZ6mPKAcW18vgBKSiVDieu', 'Sara Idrissi',     'SECRETAIRE'),
     (4, 'dr.bennani', '$2a$10$RRSSer2dQa4H45iajpgcOOjeZUKghtJvF0cDGXxZ7qQUagPmRaGf6', 'Dr Salma Bennani', 'MEDECIN');
+
+-- ----- 3. Patients, dossiers et antécédents : données de démonstration de DentalPro
+INSERT INTO patients (
+    id_patient, nom, prenom, age, date_naissance, sexe, cin,
+    telephone, email, adresse, profession, groupe_sanguin,
+    mutuelle, numero_assurance,
+    contact_urgence_nom, contact_urgence_telephone
+)
+VALUES
+    (1, 'Alami', 'Sara', 20, '2006-04-12', 'Femme', 'PA001001',
+     '0611000001', 'sara.alami@example.ma', '12 rue Al Massira, Casablanca',
+     'Étudiante', 'A_POSITIF', 'CNSS', 'ASS-PAT-001',
+     'Khadija Alami', '0621000001'),
+
+    (2, 'Badri', 'Youssef', 22, '2004-02-18', 'Homme', 'PA001002',
+     '0611000002', 'youssef.badri@example.ma', '8 avenue Mohammed V, Rabat',
+     'Technicien informatique', 'O_POSITIF', 'CNSS', 'ASS-PAT-002',
+     'Ahmed Badri', '0621000002'),
+
+    (4, 'Kamil', 'Mehdi', 23, '2003-07-09', 'Homme', 'PA001004',
+     '0611000004', 'mehdi.kamil@example.ma', '24 quartier Agdal, Rabat',
+     'Ingénieur', 'B_POSITIF', 'CNOPS', 'ASS-PAT-004',
+     'Nadia Kamil', '0621000004'),
+
+    (5, 'Rokh', 'Zakaria', 18, '2008-01-27', 'Homme', 'PA001005',
+     '0611000005', 'zakaria.rokh@example.ma', '5 boulevard Zerktouni, Casablanca',
+     'Étudiant', 'AB_POSITIF', 'RAMED', 'ASS-PAT-005',
+     'Samira Rokh', '0621000005'),
+
+    (6, 'Hasani', 'Ilyas', 17, '2009-03-14', 'Homme', 'PA001006',
+     '0611000006', 'ilyas.hasani@example.ma', '17 rue Ibn Sina, Mohammedia',
+     'Lycéen', 'O_NEGATIF', 'CNSS', 'ASS-PAT-006',
+     'Mustapha Hasani', '0621000006'),
+
+    (7, 'El Yadini', 'Salma', 20, '2006-08-22', 'Femme', 'PA001007',
+     '0611000007', 'salma.yadini@example.ma', '31 quartier Maarif, Casablanca',
+     'Étudiante', 'A_NEGATIF', 'CNOPS', 'ASS-PAT-007',
+     'Leïla Amine', '0621000007'),
+
+    (8, 'El Ghali', 'Tanae', 30, '1996-05-05', 'Femme', 'PA001008',
+     '0611000008', 'elghali.tanae@example.ma', '10 avenue Hassan II, Marrakech',
+     'Comptable', 'B_NEGATIF', 'CNSS', 'ASS-PAT-008',
+     'Aymane El Fassi', '0621000008'),
+
+    (9, 'Ayman', 'Hamza', 26, '2000-09-11', 'Homme', 'PA001009',
+     '0611000009', 'hamza.ayman@example.ma', '6 quartier Al Qods, Tanger',
+     'Commercial', 'AB_NEGATIF', 'Assurance privée', 'ASS-PAT-009',
+     'Meryem Ayman', '0621000009'),
+
+    (10, 'El Midaoui', 'Btihal', 27, '1999-06-19', 'Femme', 'PA001010',
+     '0611000010', 'midaoui.btihal@example.ma', '45 rue des FAR, Fès',
+     'Enseignante', 'INCONNU', 'CNOPS', 'ASS-PAT-010',
+     'Aziz El Ghali', '0621000010'),
+    (11, 'Bennani', 'Nora', 34, '1992-02-04', 'Femme', 'PA001011',
+     '0611000011', 'nora.bennani@example.ma', 'Hay Riad, Rabat', 'Architecte',
+     'O_POSITIF', 'CNSS', 'ASS-PAT-011', 'Karim Bennani', '0621000011'),
+    (12, 'Chraibi', 'Adil', 41, '1985-10-16', 'Homme', 'PA001012',
+     '0611000012', 'adil.chraibi@example.ma', 'Palmier, Casablanca', 'Pharmacien',
+     'A_POSITIF', 'CNOPS', 'ASS-PAT-012', 'Salma Chraibi', '0621000012'),
+    (13, 'Fassi', 'Meryem', 29, '1997-01-23', 'Femme', 'PA001013',
+     '0611000013', 'meryem.fassi@example.ma', 'Centre-ville, Meknès', 'Avocate',
+     'B_POSITIF', 'Assurance privée', 'ASS-PAT-013', 'Othmane Fassi', '0621000013'),
+    (14, 'Idrissi', 'Anas', 52, '1974-11-08', 'Homme', 'PA001014',
+     '0611000014', 'anas.idrissi@example.ma', 'Souissi, Rabat', 'Professeur',
+     'AB_POSITIF', 'CNOPS', 'ASS-PAT-014', 'Lamia Idrissi', '0621000014'),
+    (15, 'Lahlou', 'Imane', 38, '1988-07-30', 'Femme', 'PA001015',
+     '0611000015', 'imane.lahlou@example.ma', 'Gueliz, Marrakech', 'Médecin généraliste',
+     'O_NEGATIF', 'CNSS', 'ASS-PAT-015', 'Yassine Lahlou', '0621000015'),
+    (16, 'Mansouri', 'Rachid', 46, '1980-03-12', 'Homme', 'PA001016',
+     '0611000016', 'rachid.mansouri@example.ma', 'Malabata, Tanger', 'Entrepreneur',
+     'A_NEGATIF', 'Assurance privée', 'ASS-PAT-016', 'Souad Mansouri', '0621000016'),
+    (17, 'Naciri', 'Aya', 24, '2002-05-21', 'Femme', 'PA001017',
+     '0611000017', 'aya.naciri@example.ma', 'Narjiss, Fès', 'Designer',
+     'B_NEGATIF', 'CNSS', 'ASS-PAT-017', 'Hassan Naciri', '0621000017'),
+    (18, 'Ouazzani', 'Omar', 61, '1965-09-14', 'Homme', 'PA001018',
+     '0611000018', 'omar.ouazzani@example.ma', 'Californie, Casablanca', 'Retraité',
+     'AB_NEGATIF', 'CNOPS', 'ASS-PAT-018', 'Sara Ouazzani', '0621000018'),
+    (19, 'Tazi', 'Hiba', 31, '1995-12-03', 'Femme', 'PA001019',
+     '0611000019', 'hiba.tazi@example.ma', 'Agdal, Rabat', 'Journaliste',
+     'O_POSITIF', 'CNSS', 'ASS-PAT-019', 'Mehdi Tazi', '0621000019'),
+    (20, 'Zerouali', 'Samir', 36, '1990-06-25', 'Homme', 'PA001020',
+     '0611000020', 'samir.zerouali@example.ma', 'Bourgogne, Casablanca', 'Consultant',
+     'A_POSITIF', 'Assurance privée', 'ASS-PAT-020', 'Nadia Zerouali', '0621000020');
+
+-- Dossier initial de chaque patient, créé par dr.alami (utilisateur 2).
+INSERT INTO dossiers_medicaux (
+    numero_dossier, id_patient, id_medecin_createur
+)
+SELECT CONCAT('DM-', LPAD(id_patient, 8, '0')), id_patient, 2
+FROM patients;
+
+-- Référentiel initial des antécédents.
+INSERT INTO antecedents (id_antecedent, code, type, libelle, description, priorite)
+VALUES
+    (1, 'ALLERGIE_ANESTHESIQUE', 'ALLERGIE',
+     'Allergie aux anesthésiques locaux',
+     'Risque de réaction grave pendant une anesthésie dentaire.', 'CRITIQUE'),
+    (2, 'ALLERGIE_PENICILLINE', 'ALLERGIE',
+     'Allergie à la pénicilline ou aux antibiotiques',
+     'À vérifier avant toute prescription antibiotique.', 'CRITIQUE'),
+    (3, 'CONTRE_INDICATION_ASPIRINE', 'CONTRE_INDICATION',
+     'Contre-indication ou allergie à l’aspirine',
+     'À vérifier avant prescription et en cas de risque hémorragique.', 'CRITIQUE'),
+    (4, 'ALLERGIE_LATEX', 'ALLERGIE',
+     'Allergie au latex ou aux matériaux dentaires', NULL, 'ELEVEE'),
+    (5, 'ANTICOAGULANT', 'TRAITEMENT_EN_COURS',
+     'Traitement anticoagulant ou antiagrégant',
+     'Influence le risque hémorragique pendant et après les soins.', 'CRITIQUE'),
+    (6, 'BISPHOSPHONATES', 'TRAITEMENT_EN_COURS',
+     'Traitement par bisphosphonates ou anti-résorptifs',
+     'Risque d’ostéonécrose lors de certains actes invasifs.', 'CRITIQUE'),
+    (7, 'TROUBLE_COAGULATION', 'MALADIE_CHRONIQUE',
+     'Trouble de coagulation ou risque hémorragique', NULL, 'CRITIQUE'),
+    (8, 'CARDIOPATHIE', 'MALADIE_CHRONIQUE',
+     'Maladie cardiovasculaire, valve ou pacemaker', NULL, 'ELEVEE'),
+    (9, 'DIABETE', 'MALADIE_CHRONIQUE', 'Diabète',
+     'Peut modifier la cicatrisation et le risque infectieux.', 'ELEVEE'),
+    (10, 'GROSSESSE', 'CONTRE_INDICATION', 'Grossesse ou allaitement',
+     'À prendre en compte pour la radiologie et les prescriptions.', 'ELEVEE'),
+    (11, 'MALADIE_INFECTIEUSE', 'MALADIE_CHRONIQUE',
+     'Hépatite, VIH ou autre maladie infectieuse', NULL, 'ELEVEE'),
+    (12, 'ASTHME', 'MALADIE_CHRONIQUE', 'Asthme ou maladie respiratoire', NULL, 'MOYENNE'),
+    (13, 'EPILEPSIE', 'MALADIE_CHRONIQUE', 'Épilepsie ou trouble neurologique', NULL, 'ELEVEE'),
+    (14, 'MALADIE_RENALE_HEPATIQUE', 'MALADIE_CHRONIQUE',
+     'Maladie rénale ou hépatique', 'Peut modifier le choix et le dosage des médicaments.', 'ELEVEE'),
+    (15, 'REACTION_SOIN_DENTAIRE', 'CONTRE_INDICATION',
+     'Réaction antérieure à une anesthésie ou à un soin dentaire', NULL, 'ELEVEE'),
+    (16, 'MALADIE_HEREDITAIRE', 'MALADIE_HEREDITAIRE',
+     'Maladie héréditaire importante', NULL, 'MOYENNE'),
+    (17, 'CHIRURGIE_IMPORTANTE', 'CHIRURGIE_ANTERIEURE',
+     'Intervention chirurgicale ou hospitalisation importante', NULL, 'MOYENNE'),
+    (18, 'TABAC_ALCOOL', 'HABITUDE_A_RISQUE',
+     'Tabac, alcool ou autre habitude à risque', NULL, 'MOYENNE'),
+    (19, 'AUTRE_ANTECEDENT', 'AUTRE', 'Autre information médicale importante', NULL, 'FAIBLE');
+
+-- ----- 4. Rendez-vous PROVISOIRES (à remplacer par les données de Souhaila)
+-- Datés d'AUJOURD'HUI pour que la démonstration marche quel que soit le jour où la base est créée.
+-- (colonnes de la table de Souhaila : ces lignes restent valides quand sa table remplace la provisoire)
+INSERT INTO rendez_vous (id_rdv, id_patient, id_medecin, debut, fin, motif, statut, heure_arrivee) VALUES
+    (1, 1, 2, CURRENT_DATE + INTERVAL 9 HOUR,  CURRENT_DATE + INTERVAL 570 MINUTE,  'Douleur dentaire', 'ARRIVE',   CURRENT_DATE + INTERVAL 535 MINUTE),
+    (2, 2, 2, CURRENT_DATE + INTERVAL 10 HOUR, CURRENT_DATE + INTERVAL 630 MINUTE,  'Contrôle',         'ARRIVE',   CURRENT_DATE + INTERVAL 595 MINUTE),
+    (3, 4, 4, CURRENT_DATE + INTERVAL 11 HOUR, CURRENT_DATE + INTERVAL 690 MINUTE,  'Détartrage',       'ARRIVE',   CURRENT_DATE + INTERVAL 655 MINUTE),
+    (4, 1, 2, CURRENT_DATE + INTERVAL 16 HOUR, CURRENT_DATE + INTERVAL 990 MINUTE,  'Suivi',            'PLANIFIE', NULL);
+
+-- ----- 5. Consultations et actes (Marouan)
+INSERT INTO acte (id, libelle, categorie, prix_base, localise) VALUES
+    (1, 'Consultation et examen',        'Diagnostic',  200.00, FALSE),
+    (2, 'Radiographie panoramique',      'Diagnostic',  300.00, FALSE),
+    (3, 'Détartrage complet',            'Prévention',  400.00, FALSE),
+    (4, 'Obturation composite',          'Soins',       450.00, TRUE),
+    (5, 'Traitement de canal (molaire)', 'Endodontie', 1200.00, TRUE),
+    (6, 'Extraction simple',             'Chirurgie',   350.00, TRUE),
+    (7, 'Couronne céramo-métallique',    'Prothèse',   2500.00, TRUE);
+
+-- Historique : consultation clôturée de Sara Alami (dossier 1) par Dr Alami, 400 + 450 = 850 MAD
+INSERT INTO consultation (id, dossier_id, medecin_id, rdv_id, date_consultation, observation, statut, date_validation)
+VALUES (1, 1, 2, NULL, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR,
+        'Tartre abondant, carie occlusale sur 36.', 'VALIDEE', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 640 MINUTE);
+
+INSERT INTO intervention (consultation_id, acte_id, libelle_acte_snapshot, dent, quantite, prix_unitaire) VALUES
+    (1, 3, 'Détartrage complet',   NULL, 1, 400.00),
+    (1, 4, 'Obturation composite', '36', 1, 450.00);

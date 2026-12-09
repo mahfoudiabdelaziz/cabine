@@ -25,12 +25,37 @@ service.utilisateur           = ma.emsi.cabinet.service.impl.UtilisateurServiceI
 controller.login              = ma.emsi.cabinet.controller.LoginController
 controller.utilisateur        = ma.emsi.cabinet.controller.UtilisateurController
 
-# Tableau de bord et charges (Aya) : à ajouter dans sa Pull Request
+# Tableau de bord et charges (Aya)
+dao.chargeRepository          = ma.emsi.cabinet.repository.mysql.MySqlChargeRepository
+dao.dashboardRepository       = ma.emsi.cabinet.repository.mysql.MySqlDashboardRepository
+service.charge                = ma.emsi.cabinet.service.impl.ChargeServiceImpl
+service.dashboard             = ma.emsi.cabinet.service.impl.DashboardServiceImpl
+controller.charge             = ma.emsi.cabinet.controller.ChargeController
+controller.dashboard          = ma.emsi.cabinet.controller.DashboardController
 
-# Patients et dossiers (Hamza) : à ajouter dans sa Pull Request
+# Patients, dossiers médicaux et antécédents : module Patient de DentalPro (professeur), intégré par Abdelaziz
+# (les repositories reçoivent la connexion partagée ; JdbcTransactionManager est créé automatiquement)
+dao.patientRepository         = ma.emsi.cabinet.repository.mysql.patient.PatientRepoImpl
+dao.antecedentRepository      = ma.emsi.cabinet.repository.mysql.patient.AntecedentRepoImpl
+dao.dossierMedicalRepository  = ma.emsi.cabinet.repository.mysql.patient.DossierMedicalRepoImpl
+service.patientFormValidator  = ma.emsi.cabinet.service.impl.patient.PatientFormValidatorImpl
+service.antecedent            = ma.emsi.cabinet.service.impl.patient.AntecedentServiceImpl
+service.dossierMedical        = ma.emsi.cabinet.service.impl.patient.DossierMedicalServiceImpl
+service.patient               = ma.emsi.cabinet.service.impl.patient.PatientServiceImpl
+service.patientRegistration   = ma.emsi.cabinet.service.impl.patient.PatientRegistrationServiceImpl
+controller.patient            = ma.emsi.cabinet.controller.patient.PatientControllerImpl
 
 # Rendez-vous et file d'attente (Souhaila) : à ajouter dans sa Pull Request
 
-# Consultations et actes (Marouan) : à ajouter dans sa Pull Request
+# Consultations et actes (Marouan) : rôle MEDECIN uniquement (secret médical)
+# (les repositories reçoivent la connexion partagée ; JdbcTransactionManager est créé automatiquement)
+dao.consultationRepository        = ma.emsi.cabinet.repository.mysql.consultation.ConsultationRepoImpl
+dao.interventionRepository        = ma.emsi.cabinet.repository.mysql.consultation.InterventionRepoImpl
+dao.acteRepository                = ma.emsi.cabinet.repository.mysql.consultation.ActeRepoImpl
+dao.consultationLookupRepository  = ma.emsi.cabinet.repository.mysql.consultation.ConsultationLookupRepoImpl
+service.consultationValidator     = ma.emsi.cabinet.service.impl.consultation.ConsultationValidatorImpl
+service.acte                      = ma.emsi.cabinet.service.impl.consultation.ActeServiceImpl
+service.consultation              = ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl
+controller.consultation           = ma.emsi.cabinet.controller.consultation.ConsultationControllerImpl
 
 # Factures et paiements (Zakaria) : à ajouter dans sa Pull Request

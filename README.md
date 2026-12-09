@@ -14,12 +14,13 @@ L'ancienne application `cabine_dont` sert seulement de référence (écrans, rè
 
 | Membre | Module | Branche |
 |---|---|---|
-| Abdelaziz | Socle : configuration, IoC, connexion MySQL, utilisateurs, authentification | `feature/abdelaziz-socle` |
+| Abdelaziz | Socle : configuration, IoC, connexion MySQL, utilisateurs, authentification ; intégration | `feature/abdelaziz-socle`, `feature/abdelaziz-patient` |
 | Aya | Fenêtre principale (design), tableau de bord, charges | `feature/aya-dashboard` |
-| Hamza | Patients et dossiers | `feature/hamza-patients` |
+| Hamza | Ordonnances et médicaments | `feature/hamza-ordonnances` |
 | Souhaila | Médecins, rendez-vous, file d'attente | `feature/souhaila-rendezvous` |
 | Marouan | Consultations et actes | `feature/marouan-consultations` |
 | Zakaria | Factures et paiements | `feature/zakaria-factures` |
+| (professeur) | Patients, dossiers médicaux, antécédents : module Patient de DentalPro, intégré par Abdelaziz | `feature/abdelaziz-patient` |
 
 ## Versions (les mêmes pour tous)
 
