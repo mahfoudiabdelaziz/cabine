@@ -7,8 +7,10 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableModel;
 import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.theme.BordureArrondie;
+import ma.emsi.cabinet.view.theme.Charte;
 
-/** JTable réutilisable, centrée et redimensionnée selon l'espace visible. */
+/** JTable réutilisable, dans un cadre arrondi, dont la hauteur des lignes suit l'espace visible. */
 public class DynamicDataTable extends JPanel {
     private final JTable table;
     private final JScrollPane scrollPane;
@@ -26,25 +28,25 @@ public class DynamicDataTable extends JPanel {
         table.setFillsViewportHeight(true);
         table.setShowHorizontalLines(true);
         table.setShowVerticalLines(false);
-        table.setGridColor(Theme.BORDER);
+        table.setGridColor(Charte.BORDURE);
 
-        var centered = new DefaultTableCellRenderer();
-        centered.setHorizontalAlignment(SwingConstants.CENTER);
-        centered.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
-        table.setDefaultRenderer(Object.class, centered);
-        table.setDefaultRenderer(Number.class, centered);
+        // Texte aligné à gauche, comme les en-têtes : plus facile à lire qu'un tableau centré.
+        var aligned = new DefaultTableCellRenderer();
+        aligned.setHorizontalAlignment(SwingConstants.LEADING);
+        table.setDefaultRenderer(Object.class, aligned);
+        table.setDefaultRenderer(Number.class, aligned);
 
         var header = table.getTableHeader();
-        header.setFont(Theme.font(java.awt.Font.BOLD, 15));
-        header.setForeground(Theme.TEXT);
-        header.setBackground(Theme.ACCENT_SOFT);
-        header.setPreferredSize(new Dimension(0, 52));
+        header.setFont(Theme.font(java.awt.Font.BOLD, 12));
+        header.setForeground(Theme.TEXT_MUTED);
+        header.setBackground(Charte.SURFACE_ALTERNEE);
+        header.setPreferredSize(new Dimension(0, 42));
         ((DefaultTableCellRenderer) header.getDefaultRenderer())
-                .setHorizontalAlignment(JLabel.CENTER);
+                .setHorizontalAlignment(JLabel.LEADING);
         header.setReorderingAllowed(false);
 
         scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(Theme.cardBorder());
+        scrollPane.setBorder(BordureArrondie.zone());
         scrollPane.getViewport().setBackground(Theme.SURFACE);
         add(scrollPane, BorderLayout.CENTER);
         scrollPane.getViewport().addComponentListener(new ComponentAdapter() {
@@ -68,9 +70,9 @@ public class DynamicDataTable extends JPanel {
 
     public void adjustRowHeight() {
         int available = scrollPane.getViewport().getExtentSize().height;
-        int calculated = available <= 0 ? 46 : available / targetVisibleRows;
-        table.setRowHeight(Math.max(36, Math.min(62, calculated)));
-        float fontSize = table.getRowHeight() >= 50 ? 15F : 14F;
+        int calculated = available <= 0 ? 44 : available / targetVisibleRows;
+        table.setRowHeight(Math.max(38, Math.min(52, calculated)));
+        float fontSize = 14F;
         table.setFont(Theme.font(java.awt.Font.PLAIN, fontSize));
     }
 }

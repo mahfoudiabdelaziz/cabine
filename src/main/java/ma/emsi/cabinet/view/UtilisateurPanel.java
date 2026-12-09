@@ -1,6 +1,8 @@
 package ma.emsi.cabinet.view;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -22,6 +24,9 @@ import ma.emsi.cabinet.controller.UtilisateurController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.model.UtilisateurTableModel;
+import ma.emsi.cabinet.view.theme.BoutonUI;
+import ma.emsi.cabinet.view.theme.Charte;
+import ma.emsi.cabinet.view.theme.PanneauCarte;
 
 /**
  * Écran « Utilisateurs » (ADMIN) : liste, création, modification, activation / désactivation.
@@ -48,10 +53,16 @@ public class UtilisateurPanel extends JPanel {
 
     public UtilisateurPanel(UtilisateurController controller, UtilisateurDetailsDto connecte) {
         this.controller = controller;
-        setLayout(new BorderLayout(0, 12));
+        setLayout(new BorderLayout(0, 18));
         setBackground(Ui.FOND);
-        Ui.marge(this, 24);
-        add(Ui.titre("Utilisateurs"), BorderLayout.NORTH);
+        setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
+        JPanel titres = new JPanel(new GridLayout(2, 1, 0, 2));
+        titres.setOpaque(false);
+        titres.add(Ui.titre("Utilisateurs"));
+        JLabel sousTitre = new JLabel("Comptes de l'équipe, rôles et accès à l'application");
+        sousTitre.setForeground(Charte.TEXTE_DOUX);
+        titres.add(sousTitre);
+        add(titres, BorderLayout.NORTH);
 
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
@@ -61,33 +72,49 @@ public class UtilisateurPanel extends JPanel {
             }
         });
         table.setAutoCreateRowSorter(true);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        PanneauCarte liste = new PanneauCarte(new BorderLayout(0, 12));
+        liste.add(sousTitre("Comptes", "Cliquez sur une ligne pour la modifier"), BorderLayout.NORTH);
+        liste.add(new JScrollPane(table), BorderLayout.CENTER);
 
+        PanneauCarte carteFormulaire = new PanneauCarte(new BorderLayout(0, 14));
+        carteFormulaire.setPreferredSize(new Dimension(360, 0));
+        carteFormulaire.add(sousTitre("Compte", "Créer un compte ou modifier la sélection"), BorderLayout.NORTH);
         JPanel formulaire = new JPanel(new GridBagLayout());
         formulaire.setOpaque(false);
-        formulaire.setBorder(BorderFactory.createTitledBorder("Compte"));
         GridBagConstraints g = new GridBagConstraints();
-        g.insets = new Insets(4, 6, 4, 6);
-        g.anchor = GridBagConstraints.WEST;
-        ligne(formulaire, g, 0, "Login *", login);
-        ligne(formulaire, g, 1, "Nom complet *", nomComplet);
-        ligne(formulaire, g, 2, "Rôle *", role);
-        ligne(formulaire, g, 3, "Mot de passe", motDePasse);
-        g.gridx = 1;
-        g.gridy = 4;
+        g.gridx = 0;
+        g.weightx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.anchor = GridBagConstraints.NORTHWEST;
+        ligne(formulaire, g, "Login *", login);
+        ligne(formulaire, g, "Nom complet *", nomComplet);
+        ligne(formulaire, g, "Rôle *", role);
+        ligne(formulaire, g, "Mot de passe", motDePasse);
+        aideMotDePasse.setFont(Charte.police(java.awt.Font.PLAIN, 12));
+        aideMotDePasse.setForeground(Charte.TEXTE_DOUX);
+        g.insets = new Insets(0, 0, 10, 0);
         formulaire.add(aideMotDePasse, g);
-        g.gridy = 5;
+        actif.setOpaque(false);
         formulaire.add(actif, g);
-        JPanel boutons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel boutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         boutons.setOpaque(false);
-        boutons.add(nouveau);
+        nouveau.putClientProperty(BoutonUI.VARIANTE, BoutonUI.SECONDAIRE);
+        basculer.putClientProperty(BoutonUI.VARIANTE, BoutonUI.SECONDAIRE);
         boutons.add(enregistrer);
+        boutons.add(nouveau);
         boutons.add(basculer);
-        g.gridy = 6;
+        g.insets = new Insets(6, 0, 8, 0);
         formulaire.add(boutons, g);
-        g.gridy = 7;
         formulaire.add(message, g);
-        add(formulaire, BorderLayout.SOUTH);
+        g.weighty = 1;
+        formulaire.add(new JPanel() { { setOpaque(false); } }, g);
+        carteFormulaire.add(formulaire, BorderLayout.CENTER);
+
+        JPanel centre = new JPanel(new BorderLayout(16, 0));
+        centre.setOpaque(false);
+        centre.add(liste, BorderLayout.CENTER);
+        centre.add(carteFormulaire, BorderLayout.EAST);
+        add(centre, BorderLayout.CENTER);
 
         nouveau.addActionListener(e -> viderFormulaire());
         enregistrer.addActionListener(e -> enregistrer());
@@ -154,11 +181,27 @@ public class UtilisateurPanel extends JPanel {
         basculer.setText("Désactiver");
     }
 
-    private static void ligne(JPanel p, GridBagConstraints g, int y, String libelle, java.awt.Component champ) {
-        g.gridx = 0;
-        g.gridy = y;
-        p.add(new JLabel(libelle), g);
-        g.gridx = 1;
+    /** Libellé au-dessus du champ, comme dans les formulaires web. */
+    private static void ligne(JPanel p, GridBagConstraints g, String libelle, java.awt.Component champ) {
+        JLabel l = new JLabel(libelle);
+        l.setFont(Charte.police(java.awt.Font.BOLD, 13));
+        l.setForeground(Charte.TEXTE_MOYEN);
+        g.insets = new Insets(0, 0, 6, 0);
+        p.add(l, g);
+        g.insets = new Insets(0, 0, 14, 0);
         p.add(champ, g);
+    }
+
+    private static JPanel sousTitre(String titre, String detail) {
+        JPanel p = new JPanel(new GridLayout(2, 1, 0, 2));
+        p.setOpaque(false);
+        JLabel t = new JLabel(titre);
+        t.setFont(Charte.gras(16));
+        JLabel d = new JLabel(detail);
+        d.setFont(Charte.police(java.awt.Font.PLAIN, 12));
+        d.setForeground(Charte.TEXTE_DOUX);
+        p.add(t);
+        p.add(d);
+        return p;
     }
 }
