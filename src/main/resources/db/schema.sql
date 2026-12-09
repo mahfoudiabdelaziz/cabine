@@ -135,10 +135,75 @@ CREATE INDEX idx_patient_antecedents_antecedent
     ON patient_antecedents (id_antecedent);
 
 -- ===== 4. RENDEZ-VOUS ET FILE D'ATTENTE (Souhaila) ======================
--- À ajouter par Souhaila : rendez_vous (id_rdv, id_patient, id_medecin, debut, statut, heure_arrivee...).
+-- PROVISOIRE (ajouté par Marouan pour tester le lien Consultation -> RDV) : à REMPLACER par la table
+-- de Souhaila (branche feature/rdv-souhaila, integration/agenda/schema_agenda_sections.sql). Mêmes
+-- colonnes que la sienne ; seule différence : id_medecin référence utilisateur(id) ici, medecin(id_medecin)
+-- chez elle (même valeur). Statuts utilisés par Consultations : ARRIVE -> EN_COURS -> TERMINE.
+CREATE TABLE rendez_vous (
+    id_rdv         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_patient     BIGINT       NOT NULL,
+    id_medecin     BIGINT       NOT NULL,                    -- utilisateur.id (rôle MEDECIN)
+    debut          DATETIME     NOT NULL,
+    fin            DATETIME     NOT NULL,
+    motif          VARCHAR(255) NULL,
+    statut         VARCHAR(20)  NOT NULL DEFAULT 'PLANIFIE',
+    heure_arrivee  DATETIME     NULL,
+    CONSTRAINT ck_rdv_dates CHECK (fin > debut),
+    CONSTRAINT ck_rdv_statut CHECK (statut IN ('PLANIFIE', 'CONFIRME', 'ARRIVE', 'EN_COURS', 'TERMINE', 'ANNULE', 'ABSENT')),
+    CONSTRAINT fk_rdv_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_rdv_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+) ENGINE = InnoDB;
 
 -- ===== 5. CONSULTATIONS ET ACTES (Marouan) ==============================
--- À ajouter par Marouan : acte, consultation, intervention.
+-- Règles : RG-06 (un RDV -> au plus une consultation), RG-07 (l'intervention garde l'acte, la dent,
+-- la quantité et le prix appliqué), RG-08 (montants en DECIMAL(12,2), total jamais stocké).
+-- Pas de suppression physique d'acte ni de consultation : désactivation / clôture.
+
+-- Catalogue des actes et de leurs tarifs de référence (BF-22)
+CREATE TABLE acte (
+    id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    libelle     VARCHAR(150)  NOT NULL,
+    categorie   VARCHAR(60)   NULL,
+    prix_base   DECIMAL(12,2) NOT NULL,
+    localise    BOOLEAN       NOT NULL DEFAULT FALSE,     -- TRUE : une dent est obligatoire (BF-24)
+    actif       BOOLEAN       NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_acte_libelle UNIQUE (libelle),
+    CONSTRAINT ck_acte_prix CHECK (prix_base > 0)
+) ENGINE = InnoDB;
+
+-- Rencontre clinique : un dossier, un médecin, éventuellement un RDV (BF-20, BF-21)
+CREATE TABLE consultation (
+    id                 BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    dossier_id         BIGINT      NOT NULL,
+    medecin_id         BIGINT      NOT NULL,
+    rdv_id             BIGINT      NULL,
+    date_consultation  DATETIME    NOT NULL,
+    observation        TEXT        NULL,
+    statut             VARCHAR(20) NOT NULL DEFAULT 'BROUILLON',
+    date_validation    DATETIME    NULL,
+    CONSTRAINT uq_consultation_rdv UNIQUE (rdv_id),                          -- RG-06
+    CONSTRAINT ck_consultation_statut CHECK (statut IN ('BROUILLON', 'VALIDEE')),
+    CONSTRAINT fk_consultation_dossier FOREIGN KEY (dossier_id) REFERENCES dossiers_medicaux (id_dossier),
+    CONSTRAINT fk_consultation_medecin FOREIGN KEY (medecin_id) REFERENCES utilisateur (id),
+    CONSTRAINT fk_consultation_rdv     FOREIGN KEY (rdv_id)     REFERENCES rendez_vous (id_rdv)
+) ENGINE = InnoDB;
+
+CREATE INDEX idx_consultation_dossier ON consultation (dossier_id, date_consultation);
+
+-- Acte réalisé pendant une consultation, avec libellé et prix figés (BF-23, BF-24)
+CREATE TABLE intervention (
+    id                     BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    consultation_id        BIGINT        NOT NULL,
+    acte_id                BIGINT        NOT NULL,
+    libelle_acte_snapshot  VARCHAR(150)  NOT NULL,
+    dent                   VARCHAR(2)    NULL,         -- numéro FDI, NULL pour un acte global
+    quantite               INT           NOT NULL,
+    prix_unitaire          DECIMAL(12,2) NOT NULL,
+    CONSTRAINT ck_intervention_quantite CHECK (quantite > 0),
+    CONSTRAINT ck_intervention_prix CHECK (prix_unitaire >= 0),
+    CONSTRAINT fk_intervention_consultation FOREIGN KEY (consultation_id) REFERENCES consultation (id),
+    CONSTRAINT fk_intervention_acte FOREIGN KEY (acte_id) REFERENCES acte (id)
+) ENGINE = InnoDB;
 
 -- ===== 6. CHARGES DU CABINET (Aya) ======================================
 -- À ajouter par Aya : charge.
@@ -292,3 +357,31 @@ VALUES
     (18, 'TABAC_ALCOOL', 'HABITUDE_A_RISQUE',
      'Tabac, alcool ou autre habitude à risque', NULL, 'MOYENNE'),
     (19, 'AUTRE_ANTECEDENT', 'AUTRE', 'Autre information médicale importante', NULL, 'FAIBLE');
+
+-- ----- 4. Rendez-vous PROVISOIRES (à remplacer par les données de Souhaila)
+-- Datés d'AUJOURD'HUI pour que la démonstration marche quel que soit le jour où la base est créée.
+-- (colonnes de la table de Souhaila : ces lignes restent valides quand sa table remplace la provisoire)
+INSERT INTO rendez_vous (id_rdv, id_patient, id_medecin, debut, fin, motif, statut, heure_arrivee) VALUES
+    (1, 1, 2, CURRENT_DATE + INTERVAL 9 HOUR,  CURRENT_DATE + INTERVAL 570 MINUTE,  'Douleur dentaire', 'ARRIVE',   CURRENT_DATE + INTERVAL 535 MINUTE),
+    (2, 2, 2, CURRENT_DATE + INTERVAL 10 HOUR, CURRENT_DATE + INTERVAL 630 MINUTE,  'Contrôle',         'ARRIVE',   CURRENT_DATE + INTERVAL 595 MINUTE),
+    (3, 4, 4, CURRENT_DATE + INTERVAL 11 HOUR, CURRENT_DATE + INTERVAL 690 MINUTE,  'Détartrage',       'ARRIVE',   CURRENT_DATE + INTERVAL 655 MINUTE),
+    (4, 1, 2, CURRENT_DATE + INTERVAL 16 HOUR, CURRENT_DATE + INTERVAL 990 MINUTE,  'Suivi',            'PLANIFIE', NULL);
+
+-- ----- 5. Consultations et actes (Marouan)
+INSERT INTO acte (id, libelle, categorie, prix_base, localise) VALUES
+    (1, 'Consultation et examen',        'Diagnostic',  200.00, FALSE),
+    (2, 'Radiographie panoramique',      'Diagnostic',  300.00, FALSE),
+    (3, 'Détartrage complet',            'Prévention',  400.00, FALSE),
+    (4, 'Obturation composite',          'Soins',       450.00, TRUE),
+    (5, 'Traitement de canal (molaire)', 'Endodontie', 1200.00, TRUE),
+    (6, 'Extraction simple',             'Chirurgie',   350.00, TRUE),
+    (7, 'Couronne céramo-métallique',    'Prothèse',   2500.00, TRUE);
+
+-- Historique : consultation clôturée de Sara Alami (dossier 1) par Dr Alami, 400 + 450 = 850 MAD
+INSERT INTO consultation (id, dossier_id, medecin_id, rdv_id, date_consultation, observation, statut, date_validation)
+VALUES (1, 1, 2, NULL, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR,
+        'Tartre abondant, carie occlusale sur 36.', 'VALIDEE', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 640 MINUTE);
+
+INSERT INTO intervention (consultation_id, acte_id, libelle_acte_snapshot, dent, quantite, prix_unitaire) VALUES
+    (1, 3, 'Détartrage complet',   NULL, 1, 400.00),
+    (1, 4, 'Obturation composite', '36', 1, 450.00);
