@@ -29,12 +29,20 @@ import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
+<<<<<<< HEAD
 import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
+=======
+import ma.emsi.cabinet.controller.facturation.FacturationController;
+>>>>>>> e3230c38eed31779542dc8eaf4e4e0ce49a23481
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
+<<<<<<< HEAD
 import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
+=======
+import ma.emsi.cabinet.view.facturation.FacturationPanel;
+>>>>>>> e3230c38eed31779542dc8eaf4e4e0ce49a23481
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 
 /**
@@ -131,14 +139,15 @@ public class MainFrame extends JFrame {
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
             ajouterModule("Charges", charges, charges::recharger);
         }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
+            FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
+            ajouterModule("Facturation", facturation, facturation::recharger);
+        }
         //
         // Souhaila : rendez-vous
         // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
         //     ajouterModule("Rendez-vous", new RendezVousPanel(contexte.getBean(RendezVousController.class)), null);
         // }
-        //
-        // Zakaria : facturation
-        // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) { ... }
     }
 
     /** Vrai si l'utilisateur connecté a l'un des rôles donnés. */
