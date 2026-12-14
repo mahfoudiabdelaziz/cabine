@@ -25,13 +25,7 @@ service.utilisateur           = ma.emsi.cabinet.service.impl.UtilisateurServiceI
 controller.login              = ma.emsi.cabinet.controller.LoginController
 controller.utilisateur        = ma.emsi.cabinet.controller.UtilisateurController
 
-# Tableau de bord et charges (Aya)
-dao.chargeRepository          = ma.emsi.cabinet.repository.mysql.MySqlChargeRepository
-dao.dashboardRepository       = ma.emsi.cabinet.repository.mysql.MySqlDashboardRepository
-service.charge                = ma.emsi.cabinet.service.impl.ChargeServiceImpl
-service.dashboard             = ma.emsi.cabinet.service.impl.DashboardServiceImpl
-controller.charge             = ma.emsi.cabinet.controller.ChargeController
-controller.dashboard          = ma.emsi.cabinet.controller.DashboardController
+# Tableau de bord et charges (Aya) : à ajouter dans sa Pull Request
 
 # Patients, dossiers médicaux et antécédents : module Patient de DentalPro (professeur), intégré par Abdelaziz
 # (les repositories reçoivent la connexion partagée ; JdbcTransactionManager est créé automatiquement)
@@ -58,21 +52,13 @@ service.acte                      = ma.emsi.cabinet.service.impl.consultation.Ac
 service.consultation              = ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl
 controller.consultation           = ma.emsi.cabinet.controller.consultation.ConsultationControllerImpl
 
-<<<<<<< HEAD
-# Ordonnances (Hamza) : role MEDECIN uniquement (secret medical)
-dao.medicamentRepository             = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlMedicamentRepository
-dao.consultationReferenceRepository  = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlConsultationReferenceRepository
-dao.ordonnanceRepository             = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlOrdonnanceRepository
-service.ordonnance                   = ma.emsi.cabinet.service.impl.ordonnance.OrdonnanceServiceImpl
-controller.ordonnance                = ma.emsi.cabinet.controller.ordonnance.OrdonnanceController
-
 # Factures et paiements (Zakaria) : à ajouter dans sa Pull Request
-=======
-# Factures et paiements (Zakaria)
-dao.factureRepository         = ma.emsi.cabinet.repository.mysql.facturation.MySqlFactureRepository
-dao.paiementRepository        = ma.emsi.cabinet.repository.mysql.facturation.MySqlPaiementRepository
-dao.consultationFacturable    = ma.emsi.cabinet.repository.mysql.facturation.MySqlConsultationFacturableRepository
-service.facture               = ma.emsi.cabinet.service.impl.facturation.FactureServiceImpl
-service.paiement              = ma.emsi.cabinet.service.impl.facturation.PaiementServiceImpl
-controller.facturation        = ma.emsi.cabinet.controller.facturation.FacturationController
->>>>>>> e3230c38eed31779542dc8eaf4e4e0ce49a23481
+
+# Ordonnances et médicaments (Hamza)
+dao.medicamentRepository      = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlMedicamentRepository
+dao.ordonnanceRepository      = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlOrdonnanceRepository
+# Consultations vues par les ordonnances : la table consultation du module de Marouan (intégré).
+# Pour une démonstration isolée sans consultation en base : ma.emsi.cabinet.repository.demo.ConsultationReferenceDeDemonstration
+dao.consultationReference     = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlConsultationReferenceRepository
+service.ordonnance            = ma.emsi.cabinet.service.impl.ordonnance.OrdonnanceServiceImpl
+controller.ordonnance         = ma.emsi.cabinet.controller.ordonnance.OrdonnanceController

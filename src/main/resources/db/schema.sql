@@ -14,11 +14,8 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-<<<<<<< HEAD
-DROP TABLE IF EXISTS ordonnance_medicaments, ordonnances, medicaments, paiements, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
-=======
-DROP TABLE IF EXISTS paiements, facture_lignes, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
->>>>>>> e3230c38eed31779542dc8eaf4e4e0ce49a23481
+DROP TABLE IF EXISTS ordonnance_medicaments, ordonnances, medicaments,
+                     paiements, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -210,61 +207,51 @@ CREATE TABLE intervention (
 ) ENGINE = InnoDB;
 
 -- ===== 6. CHARGES DU CABINET (Aya) ======================================
-CREATE TABLE charge (
-    id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    auteur_id   BIGINT        NOT NULL,                 -- médecin qui a saisi la dépense
-    titre       VARCHAR(150)  NOT NULL,
-    description VARCHAR(255),
-    montant     DECIMAL(12,2) NOT NULL CHECK (montant > 0),
-    date_charge DATETIME      NOT NULL,
-    CONSTRAINT fk_charge_auteur FOREIGN KEY (auteur_id) REFERENCES utilisateur (id),
-    INDEX idx_charge_date (date_charge)
-) ENGINE = InnoDB;
+-- À ajouter par Aya : charge.
 
 -- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
---   -- À ajouter par Zakaria : factures, paiements.
--- par tout ce qui suit :
+-- À ajouter par Zakaria : factures, paiements.
 
--- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
--- Une facture par consultation clôturée ; ses lignes sont les actes copiés au moment de la facturation.
--- id_consultation : clé étrangère vers consultation(id) du module Consultations (Marouan).
-CREATE TABLE factures (
-    id_facture      BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    numero          VARCHAR(30)   NOT NULL UNIQUE,                 -- ex. FAC-20261208-7B1E
-    id_consultation BIGINT        NOT NULL UNIQUE,                 -- une seule facture par consultation
-    id_patient      BIGINT        NOT NULL,
-    date_facture    DATE          NOT NULL,
-    montant_total   DECIMAL(12,2) NOT NULL,
-    statut          VARCHAR(20)   NOT NULL DEFAULT 'NON_PAYEE',
-    date_creation   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_factures_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
-    CONSTRAINT fk_factures_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
-    CONSTRAINT chk_factures_montant CHECK (montant_total > 0),
-    CONSTRAINT chk_factures_statut CHECK (statut IN ('NON_PAYEE', 'PARTIELLE', 'PAYEE')),
-    INDEX idx_factures_patient (id_patient)
+-- ===== 8. ORDONNANCES ET MÉDICAMENTS (Hamza) =============================
+-- Une ordonnance est émise par le médecin pour une consultation ; ses lignes sont les médicaments prescrits.
+-- id_consultation référence consultation(id) du module Consultations (Marouan).
+CREATE TABLE medicaments (
+    id_medicament BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nom           VARCHAR(120) NOT NULL,                 -- dénomination commune
+    forme         VARCHAR(40)  NOT NULL,                 -- comprimé, gélule, sirop, bain de bouche, gel...
+    dosage        VARCHAR(40),
+    actif         BOOLEAN      NOT NULL DEFAULT TRUE,    -- un médicament retiré n'est plus proposé
+    CONSTRAINT uk_medicaments UNIQUE (nom, forme, dosage)
 ) ENGINE = InnoDB;
 
-CREATE TABLE facture_lignes (
-    id_ligne      BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    id_facture    BIGINT        NOT NULL,
-    libelle       VARCHAR(150)  NOT NULL,
-    quantite      INT           NOT NULL,
-    prix_unitaire DECIMAL(12,2) NOT NULL,
-    CONSTRAINT fk_facture_lignes_facture FOREIGN KEY (id_facture) REFERENCES factures (id_facture) ON DELETE CASCADE,
-    CONSTRAINT chk_facture_lignes_quantite CHECK (quantite > 0),
-    CONSTRAINT chk_facture_lignes_prix CHECK (prix_unitaire >= 0)
+CREATE TABLE ordonnances (
+    id_ordonnance   BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    numero          VARCHAR(30)  NOT NULL UNIQUE,         -- ex. ORD-20261207-4F2A
+    id_consultation BIGINT       NOT NULL,
+    id_patient      BIGINT       NOT NULL,
+    id_medecin      BIGINT       NOT NULL,
+    date_emission   DATE         NOT NULL,
+    remarques       VARCHAR(500),
+    date_creation   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_ordonnances_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_ordonnances_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id),
+    CONSTRAINT fk_ordonnances_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
+    INDEX idx_ordonnances_consultation (id_consultation),
+    INDEX idx_ordonnances_medecin (id_medecin, date_emission)
 ) ENGINE = InnoDB;
 
-CREATE TABLE paiements (
-    id_paiement   BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    id_facture    BIGINT        NOT NULL,
-    date_paiement DATE          NOT NULL,
-    montant       DECIMAL(12,2) NOT NULL,
-    mode_paiement VARCHAR(20)   NOT NULL,
-    CONSTRAINT fk_paiements_facture FOREIGN KEY (id_facture) REFERENCES factures (id_facture),
-    CONSTRAINT chk_paiements_montant CHECK (montant > 0),
-    CONSTRAINT chk_paiements_mode CHECK (mode_paiement IN ('ESPECES', 'CARTE', 'CHEQUE', 'VIREMENT')),
-    INDEX idx_paiements_date (date_paiement)
+CREATE TABLE ordonnance_medicaments (
+    id_ligne      BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_ordonnance BIGINT       NOT NULL,
+    id_medicament BIGINT       NOT NULL,
+    posologie     VARCHAR(200) NOT NULL,
+    duree_jours   INT          NOT NULL,
+    quantite      INT          NOT NULL,
+    CONSTRAINT fk_lignes_ordonnance FOREIGN KEY (id_ordonnance) REFERENCES ordonnances (id_ordonnance) ON DELETE CASCADE,
+    CONSTRAINT fk_lignes_medicament FOREIGN KEY (id_medicament) REFERENCES medicaments (id_medicament),
+    CONSTRAINT uk_lignes_medicament UNIQUE (id_ordonnance, id_medicament),   -- pas deux fois le même médicament
+    CONSTRAINT chk_lignes_duree CHECK (duree_jours BETWEEN 1 AND 365),
+    CONSTRAINT chk_lignes_quantite CHECK (quantite BETWEEN 1 AND 99)
 ) ENGINE = InnoDB;
 
 -- =====================================================================
@@ -442,70 +429,15 @@ INSERT INTO intervention (consultation_id, acte_id, libelle_acte_snapshot, dent,
     (1, 3, 'Détartrage complet',   NULL, 1, 400.00),
     (1, 4, 'Obturation composite', '36', 1, 450.00);
 
-<<<<<<< HEAD
--- ===== ORDONNANCES ET MÉDICAMENTS (Hamza) =============================
--- Une ordonnance est émise par le médecin pour une consultation ; ses lignes sont les médicaments prescrits.
-CREATE TABLE medicaments (
-    id_medicament BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    nom           VARCHAR(120) NOT NULL,
-    forme         VARCHAR(40)  NOT NULL,
-    dosage        VARCHAR(40),
-    actif         BOOLEAN      NOT NULL DEFAULT TRUE,
-    CONSTRAINT uk_medicaments UNIQUE (nom, forme, dosage)
-) ENGINE = InnoDB;
-
-CREATE TABLE ordonnances (
-    id_ordonnance   BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    numero          VARCHAR(30)  NOT NULL UNIQUE,
-    id_consultation BIGINT       NOT NULL,
-    id_patient      BIGINT       NOT NULL,
-    id_medecin      BIGINT       NOT NULL,
-    date_emission   DATE         NOT NULL,
-    remarques       VARCHAR(500),
-    date_creation   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_ordonnances_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
-    CONSTRAINT fk_ordonnances_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
-    CONSTRAINT fk_ordonnances_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id),
-    INDEX idx_ordonnances_consultation (id_consultation),
-    INDEX idx_ordonnances_medecin (id_medecin, date_emission)
-) ENGINE = InnoDB;
-
-CREATE TABLE ordonnance_medicaments (
-    id_ligne      BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    id_ordonnance BIGINT       NOT NULL,
-    id_medicament BIGINT       NOT NULL,
-    posologie     VARCHAR(200) NOT NULL,
-    duree_jours   INT          NOT NULL,
-    quantite      INT          NOT NULL,
-    CONSTRAINT fk_lignes_ordonnance FOREIGN KEY (id_ordonnance) REFERENCES ordonnances (id_ordonnance) ON DELETE CASCADE,
-    CONSTRAINT fk_lignes_medicament FOREIGN KEY (id_medicament) REFERENCES medicaments (id_medicament),
-    CONSTRAINT uk_lignes_medicament UNIQUE (id_ordonnance, id_medicament),
-    CONSTRAINT chk_lignes_duree CHECK (duree_jours BETWEEN 1 AND 365),
-    CONSTRAINT chk_lignes_quantite CHECK (quantite BETWEEN 1 AND 99)
-) ENGINE = InnoDB;
-
--- Catalogue des médicaments : médicaments courants en cabinet dentaire (DCI)
+-- ----- 8. Catalogue des médicaments (Hamza) : médicaments courants en cabinet dentaire (DCI)
 INSERT INTO medicaments (id_medicament, nom, forme, dosage) VALUES
-    (1, 'Amoxicilline', 'comprimé', '1 g'),
-    (2, 'Amoxicilline', 'gélule', '500 mg'),
-    (3, 'Clindamycine', 'gélule', '300 mg'),
-    (4, 'Métronidazole', 'comprimé', '500 mg'),
-    (5, 'Paracétamol', 'comprimé', '1 g'),
-    (6, 'Ibuprofène', 'comprimé', '400 mg'),
-    (7, 'Chlorhexidine', 'bain de bouche', '0,12 %'),
-    (8, 'Acide hyaluronique', 'gel gingival', NULL),
-    (9, 'Fluorure de sodium', 'dentifrice', '1450 ppm');
-=======
--- ----- 7. Facturation (Zakaria) : la consultation 1 (clôturée) est facturée et a reçu un acompte ;
--- les consultations clôturées pendant la démonstration restent à facturer.
-INSERT INTO factures (id_facture, numero, id_consultation, id_patient, date_facture, montant_total, statut)
-SELECT 1, CONCAT('FAC-', DATE_FORMAT(c.date_validation, '%Y%m%d'), '-0001'), c.id, d.id_patient,
-       DATE(c.date_validation), 850.00, 'PARTIELLE'
-FROM consultation c JOIN dossiers_medicaux d ON d.id_dossier = c.dossier_id
-WHERE c.id = 1;
-INSERT INTO facture_lignes (id_facture, libelle, quantite, prix_unitaire) VALUES
-    (1, 'Détartrage complet', 1, 400.00),
-    (1, 'Obturation composite', 1, 450.00);
-INSERT INTO paiements (id_facture, date_paiement, montant, mode_paiement) VALUES
-    (1, CURRENT_DATE - INTERVAL 17 DAY, 300.00, 'ESPECES');
->>>>>>> e3230c38eed31779542dc8eaf4e4e0ce49a23481
+    (1,  'Amoxicilline',              'comprimé',       '1 g'),
+    (2,  'Amoxicilline',              'gélule',         '500 mg'),
+    (3,  'Clindamycine',              'gélule',         '300 mg'),
+    (4,  'Métronidazole',             'comprimé',       '500 mg'),
+    (5,  'Paracétamol',               'comprimé',       '1 g'),
+    (6,  'Ibuprofène',                'comprimé',       '400 mg'),
+    (7,  'Chlorhexidine',             'bain de bouche', '0,12 %'),
+    (8,  'Acide hyaluronique',        'gel gingival',   NULL),
+    (9,  'Fluorure de sodium',        'dentifrice',     '1450 ppm');
+
