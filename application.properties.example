@@ -58,4 +58,11 @@ service.acte                      = ma.emsi.cabinet.service.impl.consultation.Ac
 service.consultation              = ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl
 controller.consultation           = ma.emsi.cabinet.controller.consultation.ConsultationControllerImpl
 
+# Ordonnances (Hamza) : role MEDECIN uniquement (secret medical)
+dao.medicamentRepository             = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlMedicamentRepository
+dao.consultationReferenceRepository  = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlConsultationReferenceRepository
+dao.ordonnanceRepository             = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlOrdonnanceRepository
+service.ordonnance                   = ma.emsi.cabinet.service.impl.ordonnance.OrdonnanceServiceImpl
+controller.ordonnance                = ma.emsi.cabinet.controller.ordonnance.OrdonnanceController
+
 # Factures et paiements (Zakaria) : à ajouter dans sa Pull Request

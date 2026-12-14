@@ -29,10 +29,12 @@ import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
+import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
+import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 
 /**
@@ -111,6 +113,10 @@ public class MainFrame extends JFrame {
         if (autorise(Role.MEDECIN)) {                                        // Marouan : consultations (secret médical)
             ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class));
             ajouterModule("Consultations", consultations, consultations::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Hamza : ordonnances (secret medical)
+            OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
+            ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);
         }
         // Chaque membre ajoute ici le bloc de son écran, dans sa Pull Request. Exemples :
         //
