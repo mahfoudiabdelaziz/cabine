@@ -34,8 +34,11 @@ import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
+import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
+import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
+
 
 /**
  * Fenêtre principale (module d'Aya, migré de JavaFX vers Swing) : menu latéral selon le rôle + zone centrale.
@@ -126,6 +129,10 @@ public class MainFrame extends JFrame {
             Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
             ajouterModule("Charges", charges, charges::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Hamza (secret médical)
+            OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
+            ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);
         }
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
             FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
