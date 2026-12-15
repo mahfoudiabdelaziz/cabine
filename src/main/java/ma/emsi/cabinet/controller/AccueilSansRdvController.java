@@ -1,7 +1,6 @@
 package ma.emsi.cabinet.controller;
 
 import ma.emsi.cabinet.service.impl.AccueilSansRdvService;
-import java.sql.SQLException;
 import java.util.Objects;
 
 public class AccueilSansRdvController {
@@ -11,7 +10,7 @@ public class AccueilSansRdvController {
         this.service = Objects.requireNonNull(service);
     }
 
-    public long accueillir(long idPatient, long idMedecin, int duree, String motif) throws SQLException {
+    public long accueillir(long idPatient, long idMedecin, int duree, String motif) {
         return service.accueillir(idPatient, idMedecin, duree, motif);
     }
 }

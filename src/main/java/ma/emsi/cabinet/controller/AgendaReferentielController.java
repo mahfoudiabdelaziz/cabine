@@ -3,7 +3,6 @@ package ma.emsi.cabinet.controller;
 import ma.emsi.cabinet.dto.response.PersonneOptionDTO;
 import ma.emsi.cabinet.service.api.IAgendaReferentielService;
 
-import java.sql.SQLException;
 import java.util.List;
 
 public class AgendaReferentielController {
@@ -18,16 +17,14 @@ public class AgendaReferentielController {
 
     // LISTER LES PATIENTS
 
-    public List<PersonneOptionDTO> listerPatients()
-            throws SQLException {
+    public List<PersonneOptionDTO> listerPatients() {
 
         return service.listerPatients();
     }
 
     // LISTER LES MEDECINS
 
-    public List<PersonneOptionDTO> listerMedecins()
-            throws SQLException {
+    public List<PersonneOptionDTO> listerMedecins() {
 
         return service.listerMedecins();
     }

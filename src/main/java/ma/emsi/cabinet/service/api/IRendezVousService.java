@@ -4,7 +4,6 @@ import ma.emsi.cabinet.model.entity.RendezVous;
 import ma.emsi.cabinet.dto.response.RendezVousDTO;
 
 import java.time.LocalDateTime;
-import java.sql.SQLException;
 import java.util.List;
 
 public interface IRendezVousService {
@@ -13,46 +12,35 @@ public interface IRendezVousService {
             long idMedecin,
             LocalDateTime debut,
             LocalDateTime fin
-    ) throws SQLException;
+    );
 
-    void planifier(RendezVous rdv)
-            throws SQLException;
+    void planifier(RendezVous rdv);
 
     boolean deplacer(
             long idRdv,
             LocalDateTime debut,
             LocalDateTime fin
-    ) throws SQLException;
+    );
 
-    boolean enregistrerArrivee(long idRdv)
-            throws SQLException;
+    boolean enregistrerArrivee(long idRdv);
 
-    List<RendezVous> afficherFileAttente()
-            throws SQLException;
+    List<RendezVous> afficherFileAttente();
 
-    boolean commencerConsultation(long idRdv)
-            throws SQLException;
+    boolean commencerConsultation(long idRdv);
 
-    boolean confirmer(long idRdv)
-            throws SQLException;
+    boolean confirmer(long idRdv);
 
-    boolean annuler(long idRdv)
-            throws SQLException;
+    boolean annuler(long idRdv);
 
-    void planifierDTO(RendezVousDTO dto)
-            throws SQLException;
+    void planifierDTO(RendezVousDTO dto);
 
-    List<RendezVousDTO> listerRendezVous()
-            throws SQLException;
+    List<RendezVousDTO> listerRendezVous();
 
-    List<RendezVousDTO> listerFileAttente()
-            throws SQLException;
+    List<RendezVousDTO> listerFileAttente();
 
     // PATIENT ABSENT
-    boolean marquerAbsent(long idRdv)
-            throws SQLException;
+    boolean marquerAbsent(long idRdv);
 
     // TERMINER UNE CONSULTATION
-    boolean terminerConsultation(long idRdv)
-            throws SQLException;
+    boolean terminerConsultation(long idRdv);
 }

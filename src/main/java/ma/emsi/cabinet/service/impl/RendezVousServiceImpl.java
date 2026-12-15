@@ -7,10 +7,7 @@ import ma.emsi.cabinet.service.api.IRendezVousService;
 
 import ma.emsi.cabinet.repository.api.IRendezVousRepository;
 import ma.emsi.cabinet.model.entity.RendezVous;
-import ma.emsi.cabinet.config.DbConnection;
 import java.util.List;
-import java.sql.Connection;
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import ma.emsi.cabinet.dto.response.RendezVousDTO;
 import ma.emsi.cabinet.service.impl.RendezVousMapper;
@@ -19,9 +16,8 @@ public class RendezVousServiceImpl
         implements IRendezVousService {
 
     private final IRendezVousRepository dao;
-    private final DbConnection db;
     private final SessionService session;
-    public RendezVousServiceImpl(IRendezVousRepository dao, DbConnection db, SessionService session) { this.dao = dao; this.db = db; this.session = session; }
+    public RendezVousServiceImpl(IRendezVousRepository dao, SessionService session) { this.dao = dao; this.session = session; }
 
     // Vérifier les dates
     private void verifierDates(LocalDateTime debut,
@@ -43,7 +39,7 @@ public class RendezVousServiceImpl
     public boolean estDisponible(
             long idMedecin,
             LocalDateTime debut,
-            LocalDateTime fin) throws SQLException {
+            LocalDateTime fin) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (idMedecin <= 0) {
@@ -59,8 +55,7 @@ public class RendezVousServiceImpl
 
     // Planifier un rendez-vous
     @Override
-    public void planifier(RendezVous rdv)
-            throws SQLException {
+    public void planifier(RendezVous rdv) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (rdv == null) {
@@ -82,48 +77,17 @@ public class RendezVousServiceImpl
                     "Impossible de réserver dans le passé");
         }
 
-        try (Connection connexion =
-                     db.getConnection()) {
-
-            connexion.setAutoCommit(false);
-
-            try {
-
-                if (!dao.verrouillerMedecin(
-                        connexion, rdv.getIdMedecin())) {
-
-                    throw new IllegalArgumentException(
-                            "Médecin inexistant ou inactif");
-                }
-
-                if (dao.existeChevauchement(
-                        connexion,
-                        rdv.getIdMedecin(),
-                        rdv.getDebut(),
-                        rdv.getFin(),
-                        0)) {
-
-                    throw new IllegalArgumentException(
-                            "Ce créneau est déjà occupé");
-                }
-
-                dao.ajouter(connexion, rdv);
-
-                connexion.commit();
-
-            } catch (SQLException | RuntimeException e) {
-
-                connexion.rollback();
-                throw e;
-            }
+        if (rdv.getMotif() != null && rdv.getMotif().length() > 255) {
+            throw new IllegalArgumentException("Le motif dépasse 255 caractères.");
         }
+        dao.ajouter(rdv);
     }
 
     @Override
     public boolean deplacer(
             long idRdv,
             LocalDateTime debut,
-            LocalDateTime fin) throws SQLException {
+            LocalDateTime fin) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         verifierDates(debut, fin);
@@ -133,49 +97,13 @@ public class RendezVousServiceImpl
                     "Date passée interdite");
         }
 
-        try (Connection connexion =
-                     db.getConnection()) {
-
-            connexion.setAutoCommit(false);
-
-            try {
-                long idMedecin = dao.trouverIdMedecin(
-                        connexion, idRdv);
-
-                if (!dao.verrouillerMedecin(
-                        connexion, idMedecin)) {
-
-                    throw new IllegalArgumentException(
-                            "Médecin inexistant ou inactif");
-                }
-
-                if (dao.existeChevauchement(
-                        connexion, idMedecin,
-                        debut, fin, idRdv)) {
-
-                    throw new IllegalArgumentException(
-                            "Ce créneau est déjà occupé");
-                }
-
-                boolean resultat = dao.deplacer(
-                        connexion, idRdv,
-                        idMedecin, debut, fin);
-
-                connexion.commit();
-
-                return resultat;
-
-            } catch (SQLException | RuntimeException e) {
-                connexion.rollback();
-                throw e;
-            }
-        }
+        if (idRdv <= 0) throw new IllegalArgumentException("Rendez-vous invalide");
+        return dao.deplacer(idRdv, debut, fin);
     }
 
     // ENREGISTRER L'ARRIVEE
     @Override
-    public boolean enregistrerArrivee(long idRdv)
-            throws SQLException {
+    public boolean enregistrerArrivee(long idRdv) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (idRdv <= 0) {
@@ -188,8 +116,7 @@ public class RendezVousServiceImpl
 
     // AFFICHER LA FILE D'ATTENTE
     @Override
-    public List<RendezVous> afficherFileAttente()
-            throws SQLException {
+    public List<RendezVous> afficherFileAttente() {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         return dao.afficherFileAttente();
@@ -197,8 +124,7 @@ public class RendezVousServiceImpl
 
     // COMMENCER UNE CONSULTATION
     @Override
-    public boolean commencerConsultation(long idRdv)
-            throws SQLException {
+    public boolean commencerConsultation(long idRdv) {
         long medecinConnecte = session.exigerRole(Role.MEDECIN).id();
 
         if (idRdv <= 0) {
@@ -211,8 +137,7 @@ public class RendezVousServiceImpl
 
     // CONFIRMER UN RDV
     @Override
-    public boolean confirmer(long idRdv)
-            throws SQLException {
+    public boolean confirmer(long idRdv) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (idRdv <= 0) {
@@ -225,8 +150,7 @@ public class RendezVousServiceImpl
 
     // ANNULER UN RDV
     @Override
-    public boolean annuler(long idRdv)
-            throws SQLException {
+    public boolean annuler(long idRdv) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (idRdv <= 0) {
@@ -239,8 +163,7 @@ public class RendezVousServiceImpl
 
     // PLANIFIER A PARTIR DU DTO
     @Override
-    public void planifierDTO(RendezVousDTO dto)
-            throws SQLException {
+    public void planifierDTO(RendezVousDTO dto) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (dto == null) {
@@ -253,8 +176,7 @@ public class RendezVousServiceImpl
 
     // LISTER LES RENDEZ-VOUS
     @Override
-    public List<RendezVousDTO> listerRendezVous()
-            throws SQLException {
+    public List<RendezVousDTO> listerRendezVous() {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         return dao.afficherTous()
@@ -265,8 +187,7 @@ public class RendezVousServiceImpl
 
     // LISTER LA FILE D'ATTENTE
     @Override
-    public List<RendezVousDTO> listerFileAttente()
-            throws SQLException {
+    public List<RendezVousDTO> listerFileAttente() {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         return dao.afficherFileAttente()
@@ -276,8 +197,7 @@ public class RendezVousServiceImpl
     }
     // MARQUER UN PATIENT ABSENT
     @Override
-    public boolean marquerAbsent(long idRdv)
-            throws SQLException {
+    public boolean marquerAbsent(long idRdv) {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         if (idRdv <= 0) {
@@ -290,16 +210,10 @@ public class RendezVousServiceImpl
 
     // TERMINER UNE CONSULTATION
     @Override
-    public boolean terminerConsultation(long idRdv)
-            throws SQLException {
-        long medecinConnecte = session.exigerRole(Role.MEDECIN).id();
-
-        if (idRdv <= 0) {
-            throw new IllegalArgumentException(
-                    "Rendez-vous invalide");
-        }
-
-        return dao.terminerConsultation(idRdv, medecinConnecte);
+    public boolean terminerConsultation(long idRdv) {
+        session.exigerRole(Role.MEDECIN);
+        // Le module M3 clôture la consultation et son rendez-vous dans la même transaction.
+        throw new IllegalArgumentException("Clôturez la consultation dans le module Consultations.");
     }
 
 }

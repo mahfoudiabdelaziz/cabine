@@ -8,7 +8,6 @@ import ma.emsi.cabinet.service.api.IAgendaReferentielService;
 import ma.emsi.cabinet.repository.api.IAgendaReferentielRepository;
 import ma.emsi.cabinet.dto.response.PersonneOptionDTO;
 
-import java.sql.SQLException;
 import java.util.List;
 
 public class AgendaReferentielServiceImpl
@@ -27,8 +26,7 @@ public class AgendaReferentielServiceImpl
     // LISTER LES PATIENTS
 
     @Override
-    public List<PersonneOptionDTO> listerPatients()
-            throws SQLException {
+    public List<PersonneOptionDTO> listerPatients() {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         return dao.listerPatients();
@@ -37,8 +35,7 @@ public class AgendaReferentielServiceImpl
     // LISTER LES MEDECINS
 
     @Override
-    public List<PersonneOptionDTO> listerMedecins()
-            throws SQLException {
+    public List<PersonneOptionDTO> listerMedecins() {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
 
         return dao.listerMedecins();
