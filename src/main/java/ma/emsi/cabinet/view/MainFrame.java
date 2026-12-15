@@ -29,10 +29,12 @@ import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
+import ma.emsi.cabinet.controller.facturation.FacturationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
+import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 
 /**
@@ -124,6 +126,10 @@ public class MainFrame extends JFrame {
             Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
             ajouterModule("Charges", charges, charges::recharger);
+        }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
+            FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
+            ajouterModule("Facturation", facturation, facturation::recharger);
         }
         //
         // Souhaila : rendez-vous (CalendarFX embarqué dans Swing)
