@@ -14,7 +14,8 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS paiements, facture_lignes, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
+DROP TABLE IF EXISTS certificats, ordonnance_medicaments, ordonnances, medicaments, paiements, facture_lignes, factures,
+                     paiement, charge, intervention, consultation, acte, indisponibilite_medecin, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -263,6 +264,35 @@ CREATE TABLE paiements (
     INDEX idx_paiements_date (date_paiement)
 ) ENGINE = InnoDB;
 
+-- ===== 9. CERTIFICATS MÉDICAUX (Abdelaziz) ==============================
+-- Rédigé par un médecin pour un patient, éventuellement à la suite d'une consultation (lien facultatif).
+-- Jamais supprimé : une erreur se corrige en l'annulant (motif obligatoire), puis en rédigeant un autre certificat.
+CREATE TABLE certificats (
+    id_certificat    BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    numero           VARCHAR(30)   NOT NULL UNIQUE,                 -- ex. CERT-20261220-4F2A
+    type_certificat  VARCHAR(30)   NOT NULL,
+    id_patient       BIGINT        NOT NULL,
+    id_medecin       BIGINT        NOT NULL,                        -- médecin signataire (utilisateur connecté)
+    id_consultation  BIGINT        NULL,
+    date_emission    DATE          NOT NULL,
+    date_debut       DATE          NULL,                            -- repos et dispense seulement
+    nombre_jours     INT           NULL,
+    observations     VARCHAR(1000) NULL,
+    statut           VARCHAR(20)   NOT NULL DEFAULT 'VALIDE',
+    motif_annulation VARCHAR(255)  NULL,
+    date_creation    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_certificats_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_certificats_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id),
+    CONSTRAINT fk_certificats_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
+    CONSTRAINT chk_certificats_type CHECK (type_certificat IN ('PRESENCE', 'REPOS', 'DISPENSE_SPORT', 'SOINS')),
+    CONSTRAINT chk_certificats_jours CHECK (nombre_jours IS NULL OR nombre_jours BETWEEN 1 AND 90),
+    CONSTRAINT chk_certificats_periode CHECK ((date_debut IS NULL) = (nombre_jours IS NULL)),
+    CONSTRAINT chk_certificats_statut CHECK (statut IN ('VALIDE', 'ANNULE')),
+    CONSTRAINT chk_certificats_annulation CHECK (statut = 'VALIDE' OR motif_annulation IS NOT NULL),
+    INDEX idx_certificats_patient (id_patient),
+    INDEX idx_certificats_date (date_emission)
+) ENGINE = InnoDB;
+
 -- =====================================================================
 -- DONNÉES DE DÉMONSTRATION
 -- Chacun ajoute ses données à la suite, dans l'ordre des sections ci-dessus.
@@ -450,3 +480,12 @@ INSERT INTO facture_lignes (id_facture, libelle, quantite, prix_unitaire) VALUES
     (1, 'Obturation composite', 1, 450.00);
 INSERT INTO paiements (id_facture, date_paiement, montant, mode_paiement) VALUES
     (1, CURRENT_DATE - INTERVAL 17 DAY, 300.00, 'ESPECES');
+
+-- ----- 9. Certificats (Abdelaziz)
+INSERT INTO certificats (numero, type_certificat, id_patient, id_medecin, date_emission, date_debut, nombre_jours,
+                         observations, statut, motif_annulation) VALUES
+    ('CERT-DEMO-0001', 'PRESENCE', 1, 2, CURRENT_DATE - INTERVAL 3 DAY, NULL, NULL, NULL, 'VALIDE', NULL),
+    ('CERT-DEMO-0002', 'REPOS', 2, 2, CURRENT_DATE - INTERVAL 1 DAY, CURRENT_DATE - INTERVAL 1 DAY, 2,
+     'Extraction de la dent de sagesse inférieure droite.', 'VALIDE', NULL),
+    ('CERT-DEMO-0003', 'DISPENSE_SPORT', 4, 4, CURRENT_DATE, CURRENT_DATE, 7, NULL, 'ANNULE',
+     'Erreur sur la durée : certificat refait.');

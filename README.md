@@ -20,6 +20,7 @@ L'ancienne application `cabine_dont` sert seulement de référence (écrans, rè
 | Souhaila | Médecins, rendez-vous, file d'attente | `feature/souhaila-rendezvous` |
 | Marouan | Consultations et actes | `feature/marouan-consultations` |
 | Zakaria | Factures et paiements | `feature/zakaria-factures` |
+| Abdelaziz | Certificats médicaux (rédaction, aperçu, impression, annulation) | `feature/abdelaziz-certificat` |
 | (professeur) | Patients, dossiers médicaux, antécédents : module Patient de DentalPro, intégré par Abdelaziz | `feature/abdelaziz-patient` |
 
 ## Versions (les mêmes pour tous)

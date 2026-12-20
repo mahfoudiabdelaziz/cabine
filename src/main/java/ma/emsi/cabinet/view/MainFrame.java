@@ -31,11 +31,13 @@ import ma.emsi.cabinet.controller.ChargeController;
 import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.UtilisateurController;
+import ma.emsi.cabinet.controller.certificat.CertificatController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
 import ma.emsi.cabinet.controller.facturation.FacturationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.view.certificat.CertificatPanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.palette.Theme;
@@ -120,6 +122,10 @@ public class MainFrame extends JFrame {
         if (autorise(Role.MEDECIN)) {                                        // Marouan : consultations (secret médical)
             ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class));
             ajouterModule("Consultations", consultations, consultations::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Abdelaziz : certificats (secret médical)
+            CertificatPanel certificats = new CertificatPanel(contexte.getBean(CertificatController.class));
+            ajouterModule("Certificats", certificats, certificats::recharger);
         }
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
             FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));

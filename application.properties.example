@@ -65,3 +65,15 @@ dao.consultationFacturable    = ma.emsi.cabinet.repository.mysql.facturation.MyS
 service.facture               = ma.emsi.cabinet.service.impl.facturation.FactureServiceImpl
 service.paiement              = ma.emsi.cabinet.service.impl.facturation.PaiementServiceImpl
 controller.facturation        = ma.emsi.cabinet.controller.facturation.FacturationController
+
+# Certificats médicaux (Abdelaziz) : rôle MEDECIN uniquement (secret médical)
+dao.certificatRepository          = ma.emsi.cabinet.repository.mysql.certificat.MySqlCertificatRepository
+dao.certificatReferenceRepository = ma.emsi.cabinet.repository.mysql.certificat.MySqlCertificatReferenceRepository
+service.certificat                = ma.emsi.cabinet.service.impl.certificat.CertificatServiceImpl
+controller.certificat             = ma.emsi.cabinet.controller.certificat.CertificatController
+
+# En-tête imprimé sur les certificats (facultatif : valeurs par défaut si absent)
+cabinet.nom       = Cabinet dentaire DentalSoft
+cabinet.adresse   = 12, avenue Mohammed V
+cabinet.telephone = 05 37 00 00 00
+cabinet.ville     = Rabat
