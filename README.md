@@ -61,6 +61,7 @@ src/main/java/ma/emsi/cabinet/
 ├── service/api|impl/    cas d'utilisation : validation, droits (SessionService.exigerRole), transactions
 ├── controller/          reçoit les actions des écrans, construit les DTO, appelle les services
 ├── view/                Swing : LoginFrame, MainFrame, un JPanel par module, view/model = modèles de table
+│   └── theme/           thème de l'application : Charte (couleurs, police), dessin des boutons, champs, tableaux…
 ├── util/                PasswordEncoder (BCrypt), Validation
 └── exception/           CabinetException, ValidationException, AuthException, AccessDeniedException...
 ```
@@ -83,6 +84,11 @@ implémentation = changer une ligne du fichier, sans recompiler.
 6. Déclarer ses classes dans **sa section** de `application.properties.example`, et son écran dans
    `MainFrame.enregistrerModules()` (un exemple commenté est prévu pour chacun).
 7. Tests JUnit du service avec de faux repositories (voir `src/test/java/.../support`).
+
+**Apparence** : le thème (`view/theme`, Swing pur, installé par `Main`) s'applique tout seul aux composants standard.
+Dans un écran, prendre les couleurs dans `Charte` (pas de `new Color(...)` en dur), `Ui.bouton(...)` pour l'action
+principale, `Ui.boutonSecondaire(...)` pour les autres, `PanneauCarte` pour un bloc blanc arrondi, et
+`champ.putClientProperty(ChampUI.INDICATION, "texte d'aide")` pour un texte grisé dans un champ vide.
 
 Modèle à suivre : le module Utilisateurs (`UtilisateurController` → `UtilisateurService` → `UtilisateurRepository` →
 `MySqlUtilisateurRepository`).

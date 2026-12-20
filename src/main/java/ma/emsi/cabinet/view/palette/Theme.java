@@ -19,29 +19,33 @@ import ma.emsi.cabinet.view.palette.fields.CustomPasswordField;
 import ma.emsi.cabinet.view.palette.fields.CustomTextField;
 import ma.emsi.cabinet.view.palette.icons.ToothLogoIcon;
 import ma.emsi.cabinet.view.palette.utils.ImageTools;
+import ma.emsi.cabinet.view.theme.BordureArrondie;
+import ma.emsi.cabinet.view.theme.BoutonUI;
+import ma.emsi.cabinet.view.theme.Charte;
 
 /** Design system commun à toutes les vues Swing de DentalPro. */
 public class Theme {
 
     private static final String OPTIMA = "Optima";
     private static final String FALLBACK_FONT = Font.SANS_SERIF;
-    private static String preferredFontFamily = OPTIMA;
+    private static String preferredFontFamily = Charte.famille();
 
-    public static Color PRIMARY = new Color(11, 47, 89);
-    public static Color PRIMARY_HOVER = new Color(17, 69, 119);
-    public static Color ACCENT = new Color(0, 172, 169);
-    public static Color ACCENT_SOFT = new Color(221, 247, 246);
-    public static Color BACKGROUND = new Color(241, 247, 250);
-    public static Color SURFACE = Color.WHITE;
-    public static Color TEXT = new Color(24, 44, 62);
-    public static Color TEXT_MUTED = new Color(102, 119, 132);
-    public static Color FIELD_BACKGROUND = new Color(247, 250, 252);
-    public static Color BORDER = new Color(200, 218, 228);
-    public static Color ERROR = new Color(207, 75, 82);
-    public static Color SUCCESS = new Color(32, 145, 102);
-    public static Color WARNING = new Color(222, 151, 47);
-    public static Color SIDEBAR = new Color(8, 36, 69);
-    public static Color SIDEBAR_HOVER = new Color(18, 65, 105);
+    // Couleurs alignées sur la charte de DentalSoft (view.theme.Charte).
+    public static Color PRIMARY = Charte.PRIMAIRE;
+    public static Color PRIMARY_HOVER = Charte.PRIMAIRE_SURVOL;
+    public static Color ACCENT = Charte.DEGRADE_DEBUT;
+    public static Color ACCENT_SOFT = Charte.PRIMAIRE_DOUX;
+    public static Color BACKGROUND = Charte.FOND;
+    public static Color SURFACE = Charte.SURFACE;
+    public static Color TEXT = Charte.TEXTE;
+    public static Color TEXT_MUTED = Charte.TEXTE_DOUX;
+    public static Color FIELD_BACKGROUND = Charte.SURFACE;
+    public static Color BORDER = Charte.BORDURE_CHAMP;
+    public static Color ERROR = Charte.ROUGE;
+    public static Color SUCCESS = Charte.VERT;
+    public static Color WARNING = Charte.ORANGE;
+    public static Color SIDEBAR = Charte.TEXTE;
+    public static Color SIDEBAR_HOVER = Charte.TEXTE_MOYEN;
     /** Couleurs indépendantes de SURFACE afin de rester lisibles dans tous les thèmes. */
     public static Color SIDEBAR_TEXT = Color.WHITE;
     public static Color SIDEBAR_TEXT_MUTED = new Color(174, 202, 224);
@@ -50,7 +54,7 @@ public class Theme {
     public static final int SPACE_SM = 12;
     public static final int SPACE_MD = 20;
     public static final int SPACE_LG = 32;
-    public static final int FIELD_HEIGHT = 54;
+    public static final int FIELD_HEIGHT = 44;
 
     private static final String LUCIDE_ICON_ROOT = "/assets/icons/lucide/";
     private static final String AUTH_IMAGE_ROOT = "/assets/images/auth";
@@ -74,7 +78,8 @@ public class Theme {
         PROFILE("circle-user-round"), PASSWORD("lock-keyhole"),
         LOGIN("log-in"), CANCEL_CIRCLE("circle-x"), MINIMIZE("minus"),
         MAXIMIZE("maximize"), RESTORE("minimize"), EXIT("power"),
-        CHEVRON_DOWN("chevron-down");
+        CHEVRON_DOWN("chevron-down"), DASHBOARD("layout-dashboard"), INVOICE("receipt"),
+        USER_CHECK("user-check");
 
         private final String resourceName;
         Symbol(String resourceName) { this.resourceName = resourceName; }
@@ -126,7 +131,7 @@ public class Theme {
 
     /** Définit la police globale utilisée lors de la construction des composants. */
     public static void setPreferredFontFamily(String family) {
-        preferredFontFamily = family == null || family.isBlank() ? OPTIMA : family.trim();
+        preferredFontFamily = family == null || family.isBlank() ? Charte.famille() : family.trim();
         install();
     }
 
@@ -135,15 +140,15 @@ public class Theme {
     }
 
     public static Font titleFont() {
-        return font(Font.BOLD, 32);
+        return font(Font.BOLD, 26);
     }
 
     public static Font subtitleFont() {
-        return font(Font.PLAIN, 16);
+        return font(Font.PLAIN, 14);
     }
 
     public static Font fieldFont() {
-        return font(Font.PLAIN, 17);
+        return font(Font.PLAIN, 15);
     }
 
     public static Font errorFont() {
@@ -183,20 +188,16 @@ public class Theme {
 
     public static javax.swing.Icon logo(int size) { return new ToothLogoIcon(size); }
 
+    /** Bouton d'action : plein (primaire) ou blanc à contour fin (secondaire), dessiné par view.theme.BoutonUI. */
     public static JButton actionButton(String text, Symbol symbol, boolean primary) {
-        var button = new JButton(text, symbol(symbol, 20, primary ? SURFACE : PRIMARY));
-        button.setFont(font(Font.BOLD, 14));
-        button.setForeground(primary ? SURFACE : PRIMARY);
-        button.setBackground(primary ? PRIMARY : SURFACE);
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
-        button.setBorderPainted(true);
+        var button = new JButton(text, symbol(symbol, 18, primary ? SURFACE : PRIMARY));
+        button.setFont(font(Font.BOLD, 13));
+        button.putClientProperty(BoutonUI.VARIANTE, primary ? BoutonUI.PRIMAIRE : BoutonUI.SECONDAIRE);
+        button.setForeground(primary ? SURFACE : TEXT);
         button.setFocusPainted(false);
         button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-        button.setIconTextGap(SPACE_SM);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(primary ? PRIMARY : BORDER),
-                new EmptyBorder(9, 14, 9, 14)));
+        button.setIconTextGap(8);
+        button.setBorder(new EmptyBorder(10, 14, 10, 14));
         return button;
     }
 
@@ -246,38 +247,30 @@ public class Theme {
     public static JButton primaryButton(String text, Icon icon) {
         var button = baseButton(text, icon, SURFACE);
         button.setForeground(SURFACE);
-        button.setBackground(PRIMARY);
+        button.putClientProperty(BoutonUI.VARIANTE, BoutonUI.PRIMAIRE);
         return button;
     }
 
     public static JButton secondaryButton(String text, Icon icon) {
         var button = baseButton(text, icon, PRIMARY);
-        button.setForeground(PRIMARY);
-        button.setBackground(ACCENT_SOFT);
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                new EmptyBorder(10, 18, 10, 18)
-        ));
+        button.setForeground(TEXT);
+        button.putClientProperty(BoutonUI.VARIANTE, BoutonUI.SECONDAIRE);
         return button;
     }
 
+    /** Contour arrondi d'une carte blanche, avec une marge intérieure. */
     public static Border cardBorder() {
-        return BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                new EmptyBorder(SPACE_LG, SPACE_LG, SPACE_LG, SPACE_LG)
-        );
+        return new BordureArrondie(Charte.ARRONDI_CARTE, new Insets(24, 24, 24, 24), false);
     }
 
     private static JButton baseButton(String text, Icon icon, Color iconColor) {
-        var button = new JButton(text, lucideIcon(icon.symbol, 26, iconColor));
-        button.setFont(font(Font.BOLD, 16));
-        button.setPreferredSize(new Dimension(176, 48));
-        button.setMinimumSize(new Dimension(150, 48));
+        var button = new JButton(text, lucideIcon(icon.symbol, 20, iconColor));
+        button.setFont(font(Font.BOLD, 14));
+        button.setPreferredSize(new Dimension(176, 44));
+        button.setMinimumSize(new Dimension(150, 44));
         button.setFocusPainted(false);
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
         button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
-        button.setIconTextGap(SPACE_SM);
+        button.setIconTextGap(10);
         button.setBorder(new EmptyBorder(10, 18, 10, 18));
         return button;
     }

@@ -14,7 +14,8 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS paiements,facture_lignes, factures, paiement, charge, intervention, consultation, acte, indisponibilite_medecin, rendez_vous,
+DROP TABLE IF EXISTS certificats, ordonnance_medicaments, ordonnances, medicaments, paiements, facture_lignes, factures,
+                     paiement, charge, intervention, consultation, acte, indisponibilite_medecin, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
