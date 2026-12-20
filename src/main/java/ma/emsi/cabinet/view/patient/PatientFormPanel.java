@@ -22,6 +22,8 @@ import ma.emsi.cabinet.view.palette.alert.Alert;
 import ma.emsi.cabinet.view.palette.combos.CustomEnumComboBox;
 import ma.emsi.cabinet.view.palette.fields.CustomDateField;
 import ma.emsi.cabinet.view.palette.fields.CustomTextField;
+import ma.emsi.cabinet.view.theme.BordureArrondie;
+import ma.emsi.cabinet.view.theme.PanneauDefilant;
 
 /** Formulaire patient intégré à la zone centrale du shell principal. */
 public final class PatientFormPanel extends JPanel {
@@ -127,7 +129,7 @@ public final class PatientFormPanel extends JPanel {
     }
 
     private Component buildCenter() {
-        var page = new JPanel();
+        var page = new PanneauDefilant();             // suit la largeur visible : pas de défilement horizontal
         page.setLayout(new BoxLayout(page, BoxLayout.Y_AXIS));
         page.setBackground(Theme.BACKGROUND);
         page.setBorder(BorderFactory.createEmptyBorder(
@@ -168,7 +170,7 @@ public final class PatientFormPanel extends JPanel {
         section.setBackground(Theme.SURFACE); section.setBorder(Theme.cardBorder());
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
         section.setMaximumSize(new Dimension(Integer.MAX_VALUE, 560));
-        section.setPreferredSize(new Dimension(1200, 470));
+        section.setPreferredSize(new Dimension(600, 470));
         var heading = new JPanel(new BorderLayout(Theme.SPACE_SM, 0)); heading.setOpaque(false);
         var title = new JLabel("Antécédents médicaux du patient",
                 Theme.symbol(Theme.Symbol.ANTECEDENT, 20, Theme.ACCENT), JLabel.LEFT);
@@ -189,9 +191,9 @@ public final class PatientFormPanel extends JPanel {
         section.add(top, BorderLayout.NORTH);
         antecedentList.setBackground(Theme.SURFACE);
         var listScroll = new JScrollPane(antecedentList);
-        listScroll.setPreferredSize(new Dimension(1100, 330));
+        listScroll.setPreferredSize(new Dimension(500, 330));
         listScroll.getVerticalScrollBar().setUnitIncrement(18);
-        listScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        listScroll.setBorder(BordureArrondie.zone());
         section.add(listScroll, BorderLayout.CENTER);
         var help = new JLabel("Cochez tous les risques connus. Utilisez le filtre pour une liste longue.");
         help.setForeground(Theme.TEXT_MUTED); section.add(help, BorderLayout.SOUTH);
