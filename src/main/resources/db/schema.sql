@@ -14,7 +14,8 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS paiements, facture_lignes, factures, paiement, charge, intervention, consultation, acte, rendez_vous,
+DROP TABLE IF EXISTS certificats, ordonnance_medicaments, ordonnances, medicaments, paiements, facture_lignes, factures,
+                     paiement, charge, intervention, consultation, acte, indisponibilite_medecin, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -32,7 +33,7 @@ CREATE TABLE utilisateur (
 
 
 -- ===== 2. MÉDECINS (Souhaila) ===========================================
--- À ajouter par Souhaila : table medecin (id_medecin = utilisateur.id, nom, prenom, actif).
+-- Les médecins sont les utilisateurs de rôle MEDECIN. Aucune table medecin distincte.
 
 -- ===== 3. PATIENTS, DOSSIERS MÉDICAUX ET ANTÉCÉDENTS ======================
 -- Module Patient de DentalPro (fourni par le professeur), intégré par Abdelaziz, avec une seule adaptation :
@@ -135,10 +136,8 @@ CREATE INDEX idx_patient_antecedents_antecedent
     ON patient_antecedents (id_antecedent);
 
 -- ===== 4. RENDEZ-VOUS ET FILE D'ATTENTE (Souhaila) ======================
--- PROVISOIRE (ajouté par Marouan pour tester le lien Consultation -> RDV) : à REMPLACER par la table
--- de Souhaila (branche feature/rdv-souhaila, integration/agenda/schema_agenda_sections.sql). Mêmes
--- colonnes que la sienne ; seule différence : id_medecin référence utilisateur(id) ici, medecin(id_medecin)
--- chez elle (même valeur). Statuts utilisés par Consultations : ARRIVE -> EN_COURS -> TERMINE.
+-- Contrat partagé Agenda / Consultations : id_medecin référence utilisateur(id).
+-- Statuts partagés : ARRIVE -> EN_COURS -> TERMINE.
 CREATE TABLE rendez_vous (
     id_rdv         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_patient     BIGINT       NOT NULL,
@@ -151,7 +150,21 @@ CREATE TABLE rendez_vous (
     CONSTRAINT ck_rdv_dates CHECK (fin > debut),
     CONSTRAINT ck_rdv_statut CHECK (statut IN ('PLANIFIE', 'CONFIRME', 'ARRIVE', 'EN_COURS', 'TERMINE', 'ANNULE', 'ABSENT')),
     CONSTRAINT fk_rdv_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
-    CONSTRAINT fk_rdv_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+    CONSTRAINT fk_rdv_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id),
+    INDEX idx_rdv_medecin_dates (id_medecin, debut, fin),
+    INDEX idx_rdv_file (id_medecin, statut, heure_arrivee, id_rdv),
+    INDEX idx_rdv_patient (id_patient)
+) ENGINE = InnoDB;
+
+CREATE TABLE indisponibilite_medecin (
+    id_indisponibilite BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_medecin BIGINT NOT NULL,
+    debut DATETIME NOT NULL,
+    fin DATETIME NOT NULL,
+    motif VARCHAR(255) NOT NULL,
+    CONSTRAINT fk_indispo_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur(id),
+    CONSTRAINT ck_indispo_dates CHECK (fin > debut),
+    INDEX idx_indispo_dates (id_medecin, debut, fin)
 ) ENGINE = InnoDB;
 
 -- ===== 5. CONSULTATIONS ET ACTES (Marouan) ==============================
@@ -410,9 +423,9 @@ VALUES
      'Tabac, alcool ou autre habitude à risque', NULL, 'MOYENNE'),
     (19, 'AUTRE_ANTECEDENT', 'AUTRE', 'Autre information médicale importante', NULL, 'FAIBLE');
 
--- ----- 4. Rendez-vous PROVISOIRES (à remplacer par les données de Souhaila)
+-- ----- 4. Rendez-vous de démonstration (conservés pour les consultations de Marouan)
 -- Datés d'AUJOURD'HUI pour que la démonstration marche quel que soit le jour où la base est créée.
--- (colonnes de la table de Souhaila : ces lignes restent valides quand sa table remplace la provisoire)
+-- Identifiants et statuts conservés pour les scénarios de démonstration.
 INSERT INTO rendez_vous (id_rdv, id_patient, id_medecin, debut, fin, motif, statut, heure_arrivee) VALUES
     (1, 1, 2, CURRENT_DATE + INTERVAL 9 HOUR,  CURRENT_DATE + INTERVAL 570 MINUTE,  'Douleur dentaire', 'ARRIVE',   CURRENT_DATE + INTERVAL 535 MINUTE),
     (2, 2, 2, CURRENT_DATE + INTERVAL 10 HOUR, CURRENT_DATE + INTERVAL 630 MINUTE,  'Contrôle',         'ARRIVE',   CURRENT_DATE + INTERVAL 595 MINUTE),

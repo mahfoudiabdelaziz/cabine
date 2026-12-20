@@ -135,10 +135,19 @@ public class MainFrame extends JFrame {
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
         }
         //
-        // Souhaila : rendez-vous
-        // if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
-        //     ajouterModule("Rendez-vous", new RendezVousPanel(contexte.getBean(RendezVousController.class)), null);
-        // }
+        // Souhaila : rendez-vous (CalendarFX embarqué dans Swing)
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
+            var agenda = new ma.emsi.cabinet.view.agenda.AgendaPanel(
+                    contexte.getBean(ma.emsi.cabinet.controller.RendezVousController.class),
+                    contexte.getBean(ma.emsi.cabinet.controller.AgendaReferentielController.class),
+                    contexte.getBean(ma.emsi.cabinet.controller.AccueilSansRdvController.class),
+                    contexte.getBean(ma.emsi.cabinet.controller.IndisponibiliteController.class),
+                    contexte.getBean(ma.emsi.cabinet.controller.ModificationRdvController.class),
+                    contexte.getBean(ma.emsi.cabinet.service.api.SessionService.class),
+                    contexte.getBean(ma.emsi.cabinet.view.agenda.AgendaPatientBridge.class),
+                    () -> { JButton b = boutons.get("Consultations"); if (b != null) b.doClick(); });
+            ajouterModule("Rendez-vous", agenda, agenda::recharger);
+        }
 
         if (dashboard != null) {                                             // raccourcis du tableau de bord
             for (String module : List.of("Patients", "Consultations", "Facturation", "Charges")) {
