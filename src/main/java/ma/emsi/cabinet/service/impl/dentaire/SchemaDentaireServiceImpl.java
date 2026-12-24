@@ -76,6 +76,14 @@ public class SchemaDentaireServiceImpl implements SchemaDentaireService {
     }
 
     @Override
+    public SchemaDentaireDto schemaDuDossier(long idDossier) {
+        session.exigerRole(Role.MEDECIN);
+        long idPatient = references.patientDuDossier(idDossier)
+                .orElseThrow(() -> new ValidationException("Dossier médical introuvable."));
+        return schema(idPatient);
+    }
+
+    @Override
     public DentDto changerEtatDent(EtatDentRequest r) {
         UtilisateurDetailsDto medecin = session.exigerRole(Role.MEDECIN);
         if (r == null) {

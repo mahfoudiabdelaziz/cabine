@@ -13,6 +13,9 @@ public interface SchemaReferenceRepository {
 
     List<PatientDentaire> rechercherPatients(String texte, int limite);
 
+    /** Patient propriétaire d'un dossier médical (l'écran Consultations travaille par dossier). */
+    Optional<Long> patientDuDossier(long idDossier);
+
     /** Actes localisés sur une dent (intervention.dent renseignée), du plus récent au plus ancien. */
     List<ActeSurDent> actesDuPatient(long idPatient);
 }

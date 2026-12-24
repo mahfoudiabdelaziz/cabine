@@ -101,6 +101,13 @@ class SchemaDentaireMySqlTest {
     }
 
     @Test
+    void leDossierMedicalMeneAuSchemaDuPatient() {
+        SchemaDentaireDto s = controller.schemaDuDossier(1);
+        assertEquals(32, s.dents().size());
+        assertTrue(s.dent(36).nombreActes() >= 1, "l'obturation de la consultation 1 est comptée");
+    }
+
+    @Test
     void lHistoriqueLitLesActesDeLaConsultationDeDemonstration() {
         List<PatientDentaireDto> patients = controller.patients("Alami");
         assumeTrue(!patients.isEmpty(), "patient de démonstration absent");

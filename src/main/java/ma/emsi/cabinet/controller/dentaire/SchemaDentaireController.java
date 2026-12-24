@@ -30,6 +30,10 @@ public class SchemaDentaireController {
         return service.schema(idPatient);
     }
 
+    public SchemaDentaireDto schemaDuDossier(long idDossier) {
+        return service.schemaDuDossier(idDossier);
+    }
+
     public DentDto changerEtatDent(long idPatient, int dent, EtatDent etat, String remarque) {
         return service.changerEtatDent(new EtatDentRequest(idPatient, dent, etat, remarque));
     }

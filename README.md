@@ -22,7 +22,7 @@ L'ancienne application `cabine_dont` sert seulement de référence (écrans, rè
 | Zakaria | Factures et paiements | `feature/zakaria-factures` |
 | Abdelaziz | Certificats médicaux (rédaction, aperçu, impression, annulation) | `feature/abdelaziz-certificat` |
 | (professeur) | Patients, dossiers médicaux, antécédents : module Patient de DentalPro, intégré par Abdelaziz | `feature/abdelaziz-patient` |
-| Abdelaziz | Schéma dentaire : 32 dents FDI, 5 faces par dent, vue 3D (JavaFX) | `feature/abdelaziz-schema-dentaire` |
+| Abdelaziz | Schéma dentaire dans la consultation : 32 dents FDI, 5 faces par dent, vue 3D (JavaFX), choix de la dent d'un acte | `feature/abdelaziz-schema-dentaire` |
 | Abdelaziz | Rappels de rendez-vous par WhatsApp ou SMS (canal choisi par la secrétaire) | `feature/abdelaziz-rappels` |
 | Abdelaziz | Stock des médicaments et produits : lots, péremptions, alertes, entrées et sorties | `feature/abdelaziz-stock` |
 

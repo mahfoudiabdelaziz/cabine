@@ -79,6 +79,19 @@ public class MySqlSchemaReferenceRepository implements SchemaReferenceRepository
     }
 
     @Override
+    public Optional<Long> patientDuDossier(long idDossier) {
+        try (Connection c = db.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT id_patient FROM dossiers_medicaux WHERE id_dossier = ?")) {
+            ps.setLong(1, idDossier);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(rs.getLong(1)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Lecture du dossier médical impossible", e);
+        }
+    }
+
+    @Override
     public List<ActeSurDent> actesDuPatient(long idPatient) {
         List<ActeSurDent> liste = new ArrayList<>();
         try (Connection c = db.getConnection();

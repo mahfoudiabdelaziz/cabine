@@ -84,6 +84,13 @@ class SchemaDentaireServiceImplTest {
     }
 
     @Test
+    void laConsultationOuvreLeSchemaParLeDossierDuPatient() {
+        assertEquals("ALAMI Sara", service.schemaDuDossier(1).patient().nomComplet());
+        assertThrows(ValidationException.class, () -> service.schemaDuDossier(99));
+        assertThrows(AccessDeniedException.class, () -> avec(Role.SECRETAIRE).schemaDuDossier(1));
+    }
+
+    @Test
     void leSchemaCompteLesActesRealisesSurChaqueDent() {
         SchemaDentaireDto s = service.schema(1);
 

@@ -74,6 +74,12 @@ class SchemaEnMemoire implements SchemaDentaireRepository, SchemaReferenceReposi
     }
 
     @Override
+    public Optional<Long> patientDuDossier(long idDossier) {
+        // dans la fausse base, le dossier n porte le patient n
+        return patients.containsKey(idDossier) ? Optional.of(idDossier) : Optional.empty();
+    }
+
+    @Override
     public List<ActeSurDent> actesDuPatient(long idPatient) {
         // les actes de la fausse base appartiennent au patient 1
         return idPatient != 1 ? List.of()

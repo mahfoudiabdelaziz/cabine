@@ -18,6 +18,9 @@ public interface SchemaDentaireService {
     /** Les 32 dents du patient avec leur état et l'état de chacune de leurs cinq faces. */
     SchemaDentaireDto schema(long idPatient);
 
+    /** Schéma du patient d'un dossier médical : utilisé par l'écran Consultations. */
+    SchemaDentaireDto schemaDuDossier(long idDossier);
+
     /** Change l'état global d'une dent ; une dent marquée absente perd ses constats de faces. */
     DentDto changerEtatDent(EtatDentRequest requete);
 

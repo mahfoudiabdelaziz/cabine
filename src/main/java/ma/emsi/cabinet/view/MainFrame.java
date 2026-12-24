@@ -42,7 +42,6 @@ import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.certificat.CertificatPanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
-import ma.emsi.cabinet.view.dentaire.SchemaDentairePanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
@@ -126,16 +125,14 @@ public class MainFrame extends JFrame {
             ajouterModule("Patients", patients, patients::recharger);
         }
         if (autorise(Role.MEDECIN)) {                                        // Marouan : consultations (secret médical)
-            ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class));
+            // le schéma dentaire (Abdelaziz) s'affiche dans la consultation : onglet et choix de la dent d'un acte
+            ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class),
+                    contexte.getBean(SchemaDentaireController.class));
             ajouterModule("Consultations", consultations, consultations::recharger);
         }
         if (autorise(Role.MEDECIN)) {                                        // Abdelaziz : certificats (secret médical)
             CertificatPanel certificats = new CertificatPanel(contexte.getBean(CertificatController.class));
             ajouterModule("Certificats", certificats, certificats::recharger);
-        }
-        if (autorise(Role.MEDECIN)) {                                        // Abdelaziz : schéma dentaire (secret médical)
-            SchemaDentairePanel schemaDentaire = new SchemaDentairePanel(contexte.getBean(SchemaDentaireController.class));
-            ajouterModule("Schéma dentaire", schemaDentaire, schemaDentaire::recharger);
         }
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
             FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
@@ -240,7 +237,6 @@ public class MainFrame extends JFrame {
             case "Tableau de bord" -> Symbol.DASHBOARD;
             case "Patients" -> Symbol.SEX;
             case "Consultations" -> Symbol.CONSULTATION;
-            case "Schéma dentaire" -> Symbol.TOOTH;
             case "Facturation" -> Symbol.INVOICE;
             case "Rappels" -> Symbol.PHONE;
             case "Charges" -> Symbol.FINANCE;
