@@ -45,6 +45,7 @@ import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.model.dentaire.ActeDentTableModel;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.ChampUI;
 import ma.emsi.cabinet.view.theme.Charte;
@@ -59,7 +60,7 @@ import ma.emsi.cabinet.view.theme.WrapLayout;
 public class Dent3DDialog extends JDialog {
 
     private static final long serialVersionUID = 1L;
-    private static final DateTimeFormatter HORODATAGE = DateTimeFormatter.ofPattern("dd/MM/yyyy 'à' HH:mm");
+    private static final DateTimeFormatter HORODATAGE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final String RAPPEL_REMARQUE =
             "Remarque facultative, " + SchemaDentaireServiceImpl.REMARQUE_MAX + " caractères au plus.";
 
@@ -335,7 +336,9 @@ public class Dent3DDialog extends JDialog {
         for (Face f : Face.values()) {
             FaceDto fd = dent.face(f);
             JToggleButton b = boutonsFaces.get(f);
-            b.setText(fd.code() + "  " + fd.libelle() + (fd.etat() == EtatFace.SAINE ? "" : " · " + fd.etat().libelle()));
+            // texte déjà traduit morceau par morceau (le code V/L/M/D/O reste, c'est la notation dentaire)
+            b.setText(fd.code() + "  " + Traducteur.t(fd.libelle())
+                    + (fd.etat() == EtatFace.SAINE ? "" : " · " + Traducteur.t(fd.etat().libelle())));
             b.setIcon(CarreCouleur.plein(faces ? CouleursDentaires.face(fd.etat()) : Charte.SURFACE_ALTERNEE));
             b.setEnabled(faces);
         }
@@ -383,7 +386,7 @@ public class Dent3DDialog extends JDialog {
             return;
         }
         FaceDto fd = dent.face(f);
-        survol.setText(fd.libelle() + " : " + fd.etat().libelle());
+        survol.setText(Traducteur.t(fd.libelle()) + " : " + Traducteur.t(fd.etat().libelle()));
     }
 
     private static Face premiereFaceANoter(DentDto d) {

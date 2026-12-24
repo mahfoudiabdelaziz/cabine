@@ -97,6 +97,15 @@ principale, `Ui.boutonSecondaire(...)` pour les autres, `PanneauCarte` pour un b
 Modèle à suivre : le module Utilisateurs (`UtilisateurController` → `UtilisateurService` → `UtilisateurRepository` →
 `MySqlUtilisateurRepository`).
 
+**Langues (français, anglais, arabe)** : le code et les écrans s'écrivent en français, comme avant. La langue se
+choisit en haut à droite (et sur l'écran de connexion) ; elle est mémorisée sur le poste. Les textes des écrans
+(libellés, boutons, titres, tableaux, listes, messages) sont traduits au moment de l'affichage par
+`view/langue/TraductionAutomatique`, à partir du dictionnaire `src/main/resources/i18n/traductions.tsv`
+(une ligne par texte : `français<TAB>anglais<TAB>arabe`, avec `{0}`, `{1}` pour une valeur variable). En arabe,
+l'écran passe de droite à gauche (le schéma dentaire et la dent 3D gardent leur sens). Pour son module : ajouter
+ses textes au dictionnaire ; un texte dessiné à la main (`drawString`) passe par `Traducteur.t("...")`. Un texte
+absent du dictionnaire reste en français. Les certificats, factures imprimées et SMS restent en français.
+
 ## Pousser son travail (chacun avec son compte)
 
 Une seule fois :

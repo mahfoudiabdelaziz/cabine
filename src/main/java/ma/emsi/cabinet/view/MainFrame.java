@@ -13,7 +13,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -40,6 +39,8 @@ import ma.emsi.cabinet.controller.rappel.RappelController;
 import ma.emsi.cabinet.controller.stock.StockController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.view.langue.ChoixLangue;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.certificat.CertificatPanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
@@ -50,6 +51,7 @@ import ma.emsi.cabinet.view.rappel.RappelPanel;
 import ma.emsi.cabinet.view.stock.StockPanel;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
+import ma.emsi.cabinet.view.theme.DentalTheme;
 import ma.emsi.cabinet.view.theme.Pastille;
 import ma.emsi.cabinet.view.theme.Pictos;
 
@@ -64,7 +66,7 @@ public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter JOUR =
-            DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE);
+            DateTimeFormatter.ofPattern("EEEE d MMMM yyyy");                 // + langue choisie (voir barre du haut)
 
     private final transient ApplicationContext contexte;
     private final transient LoginController loginController;
@@ -261,12 +263,13 @@ public class MainFrame extends JFrame {
         JPanel accueil = new JPanel(new GridLayout(2, 1, 0, 2));
         accueil.setOpaque(false);
         accueil.add(texte("Bonjour, " + utilisateur.nomComplet(), Font.BOLD, 19, Charte.TEXTE));
-        String jour = JOUR.format(LocalDate.now());
+        String jour = JOUR.withLocale(Traducteur.langue().locale()).format(LocalDate.now());
         accueil.add(texte(Character.toUpperCase(jour.charAt(0)) + jour.substring(1), Font.PLAIN, 13, Charte.TEXTE_DOUX));
         barre.add(accueil, BorderLayout.WEST);
 
         JPanel droite = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         droite.setOpaque(false);
+        droite.add(new ChoixLangue(this::rouvrirDansLaLangue));            // français, anglais, arabe
         droite.add(new Pastille(libelleRole(utilisateur.role()), Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX));
         JLabel avatar = new JLabel(Pictos.avatarDegrade(utilisateur.nomComplet(), 38));
         avatar.setToolTipText(utilisateur.nomComplet() + " (" + utilisateur.login() + ")");
@@ -276,6 +279,16 @@ public class MainFrame extends JFrame {
         aligne.add(droite);
         barre.add(aligne, BorderLayout.EAST);
         return barre;
+    }
+
+    /** Nouvelle langue : la fenêtre est reconstruite (textes, police, sens d'écriture), la session reste ouverte. */
+    private void rouvrirDansLaLangue() {
+        DentalTheme.reinstaller();
+        MainFrame nouvelle = new MainFrame(contexte);
+        nouvelle.setBounds(getBounds());
+        nouvelle.setExtendedState(getExtendedState());
+        nouvelle.setVisible(true);
+        dispose();
     }
 
     // ------------------------------------------------------------------ menu latéral
@@ -302,7 +315,9 @@ public class MainFrame extends JFrame {
         entrees.setLayout(new BoxLayout(entrees, BoxLayout.Y_AXIS));
         entrees.setOpaque(false);
         JLabel section = texte("MENU", Font.BOLD, 11, Charte.TEXTE_DOUX);
-        section.setFont(section.getFont().deriveFont(Map.of(TextAttribute.TRACKING, 0.12)));
+        if (!Traducteur.langue().droiteAGauche()) {           // l'espacement des lettres casserait l'arabe
+            section.setFont(section.getFont().deriveFont(Map.of(TextAttribute.TRACKING, 0.12)));
+        }
         section.setBorder(BorderFactory.createEmptyBorder(0, 10, 8, 0));
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
         entrees.add(section);

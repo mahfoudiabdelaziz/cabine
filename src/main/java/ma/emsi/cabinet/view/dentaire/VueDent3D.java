@@ -38,6 +38,7 @@ import ma.emsi.cabinet.dto.response.dentaire.DentDto;
 import ma.emsi.cabinet.model.entity.dentaire.Dent;
 import ma.emsi.cabinet.model.entity.dentaire.EtatDent;
 import ma.emsi.cabinet.model.entity.dentaire.Face;
+import ma.emsi.cabinet.view.langue.TraductionAutomatique;
 import ma.emsi.cabinet.view.theme.Charte;
 
 /**
@@ -85,6 +86,7 @@ public class VueDent3D extends JPanel {
         this.auClic = auClic;
         this.auSurvol = auSurvol;
         setOpaque(false);
+        putClientProperty(TraductionAutomatique.SENS_FIXE, Boolean.TRUE);   // la dent 3D garde son sens
         add(panneau, BorderLayout.CENTER);
         Platform.runLater(this::creerScene);
     }

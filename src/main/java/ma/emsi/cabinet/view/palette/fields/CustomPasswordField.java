@@ -31,7 +31,7 @@ public class CustomPasswordField extends JPasswordField {
     }
 
     public CustomPasswordField(String hint) {
-        this.hint = hint;
+        this.hint = ma.emsi.cabinet.view.langue.Traducteur.t(hint);
         lostFont = new Font("Optima", Font.ITALIC, 15) ;// Utiliser la police par défaut comme `lostFont`
         gainFont = lostFont.deriveFont(Font.BOLD, 18); // Police en gras pour le focus
         setOpaque(false); // Rendre le champ transparent pour dessiner le fond nous-mêmes

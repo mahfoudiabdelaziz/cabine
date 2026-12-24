@@ -23,6 +23,8 @@ import ma.emsi.cabinet.model.entity.dentaire.EtatDent;
 import ma.emsi.cabinet.model.entity.dentaire.EtatFace;
 import ma.emsi.cabinet.model.entity.dentaire.Face;
 import ma.emsi.cabinet.view.Ui;
+import ma.emsi.cabinet.view.langue.Langue;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.WrapLayout;
 
@@ -136,6 +138,9 @@ public class SchemaDentaireVue extends JPanel {
 
     /** « 1 carie », « 3 caries », « 2 à surveiller » (les expressions en « à » restent invariables). */
     static String nombre(long n, String libelle) {
+        if (Traducteur.langue() != Langue.FRANCAIS) {             // anglais, arabe : « 2 caries », « 2 تسوس »
+            return n + " " + Traducteur.t(libelle).toLowerCase(Traducteur.langue().locale());
+        }
         String l = libelle.toLowerCase();
         return n + " " + (n > 1 && !l.startsWith("à ") ? l + "s" : l);
     }

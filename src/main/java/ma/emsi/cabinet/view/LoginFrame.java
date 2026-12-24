@@ -28,6 +28,8 @@ import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.ChampUI;
+import ma.emsi.cabinet.view.langue.ChoixLangue;
+import ma.emsi.cabinet.view.theme.DentalTheme;
 
 /** Fenêtre de connexion. Elle ne parle qu'au LoginController, fourni par l'ApplicationContext. */
 public class LoginFrame extends JFrame {
@@ -145,6 +147,13 @@ public class LoginFrame extends JFrame {
         g.fill = GridBagConstraints.HORIZONTAL;
         g.insets = new Insets(0, 0, 4, 0);
 
+        JPanel ligneLangue = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
+        ligneLangue.setOpaque(false);
+        ligneLangue.add(new ChoixLangue(this::rouvrirDansLaLangue));
+        g.insets = new Insets(0, 0, 18, 0);
+        carte.add(ligneLangue, g);
+        g.insets = new Insets(0, 0, 4, 0);
+
         JLabel titre = new JLabel("Connexion");
         titre.setFont(Charte.police(Font.BOLD, 26));
         titre.setForeground(Charte.TEXTE);
@@ -179,6 +188,15 @@ public class LoginFrame extends JFrame {
         g.insets = new Insets(6, 0, 0, 0);
         carte.add(boutonConnexion, g);
         return carte;
+    }
+
+    /** Nouvelle langue : l'écran de connexion est reconstruit (textes, police, sens d'écriture). */
+    private void rouvrirDansLaLangue() {
+        DentalTheme.reinstaller();
+        LoginFrame nouvelle = new LoginFrame(contexte);
+        nouvelle.setBounds(getBounds());
+        nouvelle.setVisible(true);
+        dispose();
     }
 
     private static JLabel etiquette(String texte) {

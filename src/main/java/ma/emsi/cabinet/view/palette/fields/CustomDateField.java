@@ -143,7 +143,7 @@ public final class CustomDateField extends JPanel {
         for (var day : new DayOfWeek[]{DayOfWeek.MONDAY, DayOfWeek.TUESDAY,
                 DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY,
                 DayOfWeek.SATURDAY, DayOfWeek.SUNDAY}) {
-            var label = new JLabel(day.getDisplayName(TextStyle.SHORT, Locale.FRENCH), SwingConstants.CENTER);
+            var label = new JLabel(day.getDisplayName(TextStyle.SHORT, ma.emsi.cabinet.view.langue.Traducteur.langue().locale()), SwingConstants.CENTER);
             label.setFont(Theme.font(java.awt.Font.BOLD, 12));
             label.setForeground(Theme.TEXT_MUTED);
             grid.add(label);
@@ -202,7 +202,7 @@ public final class CustomDateField extends JPanel {
     }
 
     private String monthLabel() {
-        var month = displayedMonth.getMonth().getDisplayName(TextStyle.FULL, Locale.FRENCH);
+        var month = displayedMonth.getMonth().getDisplayName(TextStyle.FULL, ma.emsi.cabinet.view.langue.Traducteur.langue().locale());
         return Character.toUpperCase(month.charAt(0)) + month.substring(1) + " " + displayedMonth.getYear();
     }
 

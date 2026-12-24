@@ -1,5 +1,7 @@
 package ma.emsi.cabinet;
 
+import ma.emsi.cabinet.view.langue.TraductionAutomatique;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import java.nio.file.Path;
 
 import javax.swing.JOptionPane;
@@ -24,6 +26,8 @@ public final class Main {
 
     public static void main(String[] args) {
         Path configuration = Path.of(args.length > 0 ? args[0] : "application.properties");
+        Traducteur.choisir(Traducteur.preference());        // français, anglais ou arabe (choix mémorisé)
+        TraductionAutomatique.installer();
         appliquerLookAndFeel();
         ApplicationContext contexte;
         try {

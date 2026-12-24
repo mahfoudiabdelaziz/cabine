@@ -36,6 +36,8 @@ import ma.emsi.cabinet.model.entity.dentaire.EtatFace;
 import ma.emsi.cabinet.model.entity.dentaire.Face;
 import ma.emsi.cabinet.model.entity.dentaire.TypeDent;
 import ma.emsi.cabinet.view.dentaire.GeometrieDent.Zone;
+import ma.emsi.cabinet.view.langue.TraductionAutomatique;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.theme.Charte;
 
 /**
@@ -67,6 +69,7 @@ public class OdontogrammeComponent extends JComponent {
         setOpaque(false);
         setFocusable(true);
         setToolTipText("");
+        putClientProperty(TraductionAutomatique.SENS_FIXE, Boolean.TRUE);   // schéma dentaire : jamais en miroir
         setPreferredSize(new Dimension(1060, 380));
         setMinimumSize(new Dimension(760, 320));
         MouseAdapter souris = new MouseAdapter() {
@@ -216,19 +219,20 @@ public class OdontogrammeComponent extends JComponent {
             return null;
         }
         DentDto d = schema.dent(c.dent().numero());
-        StringBuilder s = new StringBuilder("<html><b>").append(d.numero()).append("</b> · ").append(d.nom());
+        // chaque morceau passe par le Traducteur : l'infobulle est construite à la demande, pas par un JLabel
+        StringBuilder s = new StringBuilder("<html><b>").append(d.numero()).append("</b> · ").append(Traducteur.t(d.nom()));
         if (d.etat() != EtatDent.PRESENTE) {
-            s.append("<br>État : ").append(d.etat().libelle());
+            s.append("<br>").append(Traducteur.t("État : " + d.etat().libelle()));
         }
         Face f = faceA(c, e.getPoint());
         if (f != null && d.etat().aDesFaces()) {
             FaceDto fd = d.face(f);
-            s.append("<br>Face ").append(fd.libelle().toLowerCase()).append(" : ").append(fd.etat().libelle());
+            s.append("<br>").append(Traducteur.t("Face " + fd.libelle().toLowerCase() + " : " + fd.etat().libelle()));
         }
         if (d.nombreActes() > 0) {
-            s.append("<br>").append(d.nombreActes()).append(" acte(s) réalisé(s)");
+            s.append("<br>").append(Traducteur.t(d.nombreActes() + " acte(s) réalisé(s)"));
         }
-        return s.append("<br><i>Cliquez pour ouvrir la dent en 3D</i></html>").toString();
+        return s.append("<br><i>").append(Traducteur.t("Cliquez pour ouvrir la dent en 3D")).append("</i></html>").toString();
     }
 
     private void clavier(KeyEvent e) {
@@ -270,7 +274,7 @@ public class OdontogrammeComponent extends JComponent {
         if (schema == null) {
             g.setColor(Charte.TEXTE_DOUX);
             g.setFont(Charte.police(Font.PLAIN, 15));
-            String t = "Choisissez un patient pour afficher son schéma dentaire.";
+            String t = Traducteur.t("Choisissez un patient pour afficher son schéma dentaire.");
             FontMetrics fm = g.getFontMetrics();
             g.drawString(t, (getWidth() - fm.stringWidth(t)) / 2, getHeight() / 2);
             g.dispose();
@@ -299,12 +303,12 @@ public class OdontogrammeComponent extends JComponent {
         g.setFont(Charte.police(Font.BOLD, 11));
         FontMetrics fm = g.getFontMetrics();
         g.setColor(Charte.TEXTE_DOUX);
-        String droite = "DROITE DU PATIENT";
-        String gauche = "GAUCHE DU PATIENT";
+        String droite = Traducteur.t("DROITE DU PATIENT");
+        String gauche = Traducteur.t("GAUCHE DU PATIENT");
         int yt = (int) yMilieu - 6;
         int yb = (int) yMilieu + 4 + fm.getAscent();
-        g.drawString("MAXILLAIRE (HAUT)", MARGE, yt);
-        g.drawString("MANDIBULE (BAS)", MARGE, yb);
+        g.drawString(Traducteur.t("MAXILLAIRE (HAUT)"), MARGE, yt);
+        g.drawString(Traducteur.t("MANDIBULE (BAS)"), MARGE, yb);
         g.drawString(droite, (int) xm - 14 - fm.stringWidth(droite), yb);
         g.drawString(gauche, (int) xm + 14, yb);
     }
