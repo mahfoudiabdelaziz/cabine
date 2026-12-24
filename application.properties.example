@@ -83,3 +83,13 @@ dao.schemaDentaireRepository  = ma.emsi.cabinet.repository.mysql.dentaire.MySqlS
 dao.schemaReferenceRepository = ma.emsi.cabinet.repository.mysql.dentaire.MySqlSchemaReferenceRepository
 service.schemaDentaire        = ma.emsi.cabinet.service.impl.dentaire.SchemaDentaireServiceImpl
 controller.schemaDentaire     = ma.emsi.cabinet.controller.dentaire.SchemaDentaireController
+
+# Rappels de rendez-vous (Abdelaziz) : secrétaire et médecin ; WhatsApp (lien wa.me) ou SMS
+# Fournisseur SMS : SmsSimule n'envoie rien (démonstration). Un vrai fournisseur = une autre classe ici.
+component.envoiSms            = ma.emsi.cabinet.service.impl.rappel.SmsSimule
+dao.rappelRepository          = ma.emsi.cabinet.repository.mysql.rappel.MySqlRappelRepository
+dao.rendezVousRappel          = ma.emsi.cabinet.repository.mysql.rappel.MySqlRendezVousRappelRepository
+service.rappel                = ma.emsi.cabinet.service.impl.rappel.RappelServiceImpl
+controller.rappel             = ma.emsi.cabinet.controller.rappel.RappelController
+# Modèle du message (facultatif). Variables : {patient} {date} {heure} {medecin} {cabinet}
+# rappel.modele = Bonjour {patient}, rappel de votre rendez-vous le {date} à {heure} avec {medecin}.

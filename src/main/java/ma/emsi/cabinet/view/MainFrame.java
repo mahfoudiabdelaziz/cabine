@@ -36,6 +36,7 @@ import ma.emsi.cabinet.controller.consultation.ConsultationController;
 import ma.emsi.cabinet.controller.dentaire.SchemaDentaireController;
 import ma.emsi.cabinet.controller.facturation.FacturationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
+import ma.emsi.cabinet.controller.rappel.RappelController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.certificat.CertificatPanel;
@@ -45,6 +46,7 @@ import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
+import ma.emsi.cabinet.view.rappel.RappelPanel;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.Pastille;
@@ -136,6 +138,10 @@ public class MainFrame extends JFrame {
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
             FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
             ajouterModule("Facturation", facturation, facturation::recharger);
+        }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Abdelaziz : rappels WhatsApp / SMS
+            RappelPanel rappels = new RappelPanel(contexte.getBean(RappelController.class));
+            ajouterModule("Rappels", rappels, rappels::recharger);
         }
         if (autorise(Role.MEDECIN)) {                                        // Aya
             Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
@@ -230,6 +236,7 @@ public class MainFrame extends JFrame {
             case "Consultations" -> Symbol.CONSULTATION;
             case "Schéma dentaire" -> Symbol.TOOTH;
             case "Facturation" -> Symbol.INVOICE;
+            case "Rappels" -> Symbol.PHONE;
             case "Charges" -> Symbol.FINANCE;
             case "Utilisateurs" -> Symbol.INSURANCE;
             case "Rendez-vous" -> Symbol.APPOINTMENT;

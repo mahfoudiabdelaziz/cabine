@@ -333,6 +333,30 @@ CREATE TABLE faces_dent (
     CONSTRAINT fk_faces_dent_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
 ) ENGINE = InnoDB;
 
+-- ===== 11. RAPPELS DE RENDEZ-VOUS (Abdelaziz) ===========================
+-- Une ligne par tentative (canal choisi par la secrétaire, numéro, message, résultat) : rien n'est effacé.
+-- OUVERT = message préparé dans WhatsApp (la secrétaire appuie sur Envoyer) ; ENVOYE = SMS accepté.
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS rappels;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE rappels (
+    id_rappel       BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_rdv          BIGINT       NOT NULL,
+    canal           VARCHAR(10)  NOT NULL,
+    telephone       VARCHAR(20)  NOT NULL,
+    message         VARCHAR(500) NOT NULL,
+    statut          VARCHAR(10)  NOT NULL,
+    envoye_le       DATETIME     NOT NULL,
+    id_utilisateur  BIGINT       NOT NULL,
+    detail          VARCHAR(255) NULL,
+    CONSTRAINT chk_rappels_canal CHECK (canal IN ('WHATSAPP', 'SMS')),
+    CONSTRAINT chk_rappels_statut CHECK (statut IN ('ENVOYE', 'OUVERT', 'ECHEC')),
+    CONSTRAINT fk_rappels_rdv FOREIGN KEY (id_rdv) REFERENCES rendez_vous (id_rdv) ON DELETE CASCADE,
+    CONSTRAINT fk_rappels_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id),
+    INDEX idx_rappels_rdv (id_rdv, statut)
+) ENGINE = InnoDB;
+
 -- =====================================================================
 -- DONNÉES DE DÉMONSTRATION
 -- Chacun ajoute ses données à la suite, dans l'ordre des sections ci-dessus.
@@ -545,3 +569,15 @@ INSERT INTO faces_dent (id_patient, dent, face, etat, remarque, constate_le, id_
     (1, 11, 'VESTIBULAIRE', 'FRACTURE',     'Petit éclat d''émail.',            CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
     (1, 24, 'DISTALE',      'OBTURATION',   NULL,                               CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
     (2, 37, 'OCCLUSALE',    'CARIE',        NULL,                               CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 11 HOUR, 2);
+
+-- ----- 11. Rappels (Abdelaziz) : rendez-vous de DEMAIN à rappeler ; celui de Zakaria Rokh l'a déjà été par SMS.
+INSERT INTO rendez_vous (id_patient, id_medecin, debut, fin, motif, statut) VALUES
+    (5, 2, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 9 HOUR,  CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 570 MINUTE, 'Contrôle',            'CONFIRME'),
+    (6, 2, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 10 HOUR, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 630 MINUTE, 'Détartrage',          'PLANIFIE'),
+    (7, 4, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 11 HOUR, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 690 MINUTE, 'Douleur molaire',     'PLANIFIE'),
+    (8, 2, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 15 HOUR, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 930 MINUTE, 'Suivi orthodontique', 'PLANIFIE');
+INSERT INTO rappels (id_rdv, canal, telephone, message, statut, envoye_le, id_utilisateur, detail)
+SELECT r.id_rdv, 'SMS', '+212611000005',
+       'Bonjour Zakaria Rokh, nous vous rappelons votre rendez-vous au cabinet dentaire DentalSoft demain à 09h00 avec Dr Youssef Alami.',
+       'ENVOYE', NOW() - INTERVAL 1 HOUR, 3, 'SIMU-DEMO-1'
+FROM rendez_vous r WHERE r.id_patient = 5 AND r.debut >= CURRENT_DATE + INTERVAL 1 DAY ORDER BY r.debut LIMIT 1;
