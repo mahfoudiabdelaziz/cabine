@@ -38,6 +38,14 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Schéma dentaire (Abdelaziz) : vue 3D JavaFX intégrée dans Swing via JFXPanel
+             (mêmes versions que le module Agenda de Souhaila). -->
+        <dependency>
+            <groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId><version>23.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId><artifactId>javafx-swing</artifactId><version>23.0.2</version>
+        </dependency>
     </dependencies>
 
     <build>

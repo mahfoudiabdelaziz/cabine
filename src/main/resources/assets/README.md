@@ -11,3 +11,6 @@ socle du projet (`LoginFrame`).
 
 Les PNG Lucide sont distribués sous licence ISC, reproduite dans
 `icons/lucide/LICENSE-LUCIDE.txt`.
+
+Exception : `icons/lucide/tooth.png` (menu « Schéma dentaire ») n'est pas une icône Lucide. Elle a été dessinée
+pour le projet au même format (PNG 96 × 96, trait noir sur fond transparent) pour être teintée par `Theme`.

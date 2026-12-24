@@ -22,6 +22,7 @@ L'ancienne application `cabine_dont` sert seulement de référence (écrans, rè
 | Zakaria | Factures et paiements | `feature/zakaria-factures` |
 | Abdelaziz | Certificats médicaux (rédaction, aperçu, impression, annulation) | `feature/abdelaziz-certificat` |
 | (professeur) | Patients, dossiers médicaux, antécédents : module Patient de DentalPro, intégré par Abdelaziz | `feature/abdelaziz-patient` |
+| Abdelaziz | Schéma dentaire : 32 dents FDI, 5 faces par dent, vue 3D (JavaFX) | `feature/abdelaziz-schema-dentaire` |
 
 ## Versions (les mêmes pour tous)
 

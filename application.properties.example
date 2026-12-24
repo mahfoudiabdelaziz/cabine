@@ -77,3 +77,9 @@ cabinet.nom       = Cabinet dentaire DentalSoft
 cabinet.adresse   = 12, avenue Mohammed V
 cabinet.telephone = 05 37 00 00 00
 cabinet.ville     = Rabat
+
+# Schéma dentaire (Abdelaziz) : rôle MEDECIN uniquement ; vue 3D JavaFX dans Swing (JFXPanel)
+dao.schemaDentaireRepository  = ma.emsi.cabinet.repository.mysql.dentaire.MySqlSchemaDentaireRepository
+dao.schemaReferenceRepository = ma.emsi.cabinet.repository.mysql.dentaire.MySqlSchemaReferenceRepository
+service.schemaDentaire        = ma.emsi.cabinet.service.impl.dentaire.SchemaDentaireServiceImpl
+controller.schemaDentaire     = ma.emsi.cabinet.controller.dentaire.SchemaDentaireController

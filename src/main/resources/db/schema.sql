@@ -293,6 +293,46 @@ CREATE TABLE certificats (
     INDEX idx_certificats_date (date_emission)
 ) ENGINE = InnoDB;
 
+-- ===== 10. SCHÉMA DENTAIRE (Abdelaziz) =================================
+-- Numérotation FDI des dents permanentes : 11-18, 21-28, 31-38, 41-48.
+-- Seules les dents et les faces notées par le médecin ont une ligne :
+-- pas de ligne = dent présente, face saine. L'historique des actes reste dans intervention.dent (Marouan).
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS faces_dent, dents_patient;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE dents_patient (
+    id_patient  BIGINT       NOT NULL,
+    dent        TINYINT      NOT NULL,
+    etat        VARCHAR(20)  NOT NULL,
+    remarque    VARCHAR(255) NULL,
+    maj_le      DATETIME     NOT NULL,
+    id_medecin  BIGINT       NOT NULL,
+    CONSTRAINT pk_dents_patient PRIMARY KEY (id_patient, dent),
+    CONSTRAINT chk_dents_patient_numero CHECK (dent DIV 10 BETWEEN 1 AND 4 AND dent % 10 BETWEEN 1 AND 8),
+    CONSTRAINT chk_dents_patient_etat CHECK (etat IN ('PRESENTE', 'ABSENTE', 'IMPLANT', 'COURONNE', 'A_EXTRAIRE')),
+    CONSTRAINT fk_dents_patient_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient) ON DELETE CASCADE,
+    CONSTRAINT fk_dents_patient_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+) ENGINE = InnoDB;
+
+-- V vestibulaire (joue / lèvre), L linguale ou palatine (langue / palais), M mésiale (vers le milieu),
+-- D distale (vers le fond), O occlusale ou bord incisif (face qui mastique).
+CREATE TABLE faces_dent (
+    id_patient   BIGINT       NOT NULL,
+    dent         TINYINT      NOT NULL,
+    face         VARCHAR(12)  NOT NULL,
+    etat         VARCHAR(15)  NOT NULL,
+    remarque     VARCHAR(255) NULL,
+    constate_le  DATETIME     NOT NULL,
+    id_medecin   BIGINT       NOT NULL,
+    CONSTRAINT pk_faces_dent PRIMARY KEY (id_patient, dent, face),
+    CONSTRAINT chk_faces_dent_numero CHECK (dent DIV 10 BETWEEN 1 AND 4 AND dent % 10 BETWEEN 1 AND 8),
+    CONSTRAINT chk_faces_dent_face CHECK (face IN ('VESTIBULAIRE', 'LINGUALE', 'MESIALE', 'DISTALE', 'OCCLUSALE')),
+    CONSTRAINT chk_faces_dent_etat CHECK (etat IN ('SAINE', 'CARIE', 'OBTURATION', 'FRACTURE', 'A_SURVEILLER')),
+    CONSTRAINT fk_faces_dent_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient) ON DELETE CASCADE,
+    CONSTRAINT fk_faces_dent_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+) ENGINE = InnoDB;
+
 -- =====================================================================
 -- DONNÉES DE DÉMONSTRATION
 -- Chacun ajoute ses données à la suite, dans l'ordre des sections ci-dessus.
@@ -489,3 +529,19 @@ INSERT INTO certificats (numero, type_certificat, id_patient, id_medecin, date_e
      'Extraction de la dent de sagesse inférieure droite.', 'VALIDE', NULL),
     ('CERT-DEMO-0003', 'DISPENSE_SPORT', 4, 4, CURRENT_DATE, CURRENT_DATE, 7, NULL, 'ANNULE',
      'Erreur sur la durée : certificat refait.');
+
+-- ----- 10. Schéma dentaire (Abdelaziz) : Dr Alami (id 2).
+-- Patient 1 : la carie occlusale de la 36 a été obturée à la consultation 1 (voir intervention).
+INSERT INTO dents_patient (id_patient, dent, etat, remarque, maj_le, id_medecin) VALUES
+    (1, 18, 'ABSENTE',  'Dent de sagesse extraite en 2023.',  CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 21, 'COURONNE', 'Couronne céramique.',                CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 38, 'A_EXTRAIRE', 'Dent de sagesse incluse, à revoir.', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (2, 26, 'IMPLANT',  NULL,                                  CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 11 HOUR, 2);
+INSERT INTO faces_dent (id_patient, dent, face, etat, remarque, constate_le, id_medecin) VALUES
+    (1, 36, 'OCCLUSALE',    'OBTURATION',   'Composite, consultation du jour.', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 46, 'MESIALE',      'CARIE',        'Carie débutante.',                 CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 46, 'OCCLUSALE',    'CARIE',        NULL,                               CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 16, 'DISTALE',      'A_SURVEILLER', 'Sillon coloré.',                   CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 11, 'VESTIBULAIRE', 'FRACTURE',     'Petit éclat d''émail.',            CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 24, 'DISTALE',      'OBTURATION',   NULL,                               CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (2, 37, 'OCCLUSALE',    'CARIE',        NULL,                               CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 11 HOUR, 2);

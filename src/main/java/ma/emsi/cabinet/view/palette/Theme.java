@@ -79,7 +79,7 @@ public class Theme {
         LOGIN("log-in"), CANCEL_CIRCLE("circle-x"), MINIMIZE("minus"),
         MAXIMIZE("maximize"), RESTORE("minimize"), EXIT("power"),
         CHEVRON_DOWN("chevron-down"), DASHBOARD("layout-dashboard"), INVOICE("receipt"),
-        USER_CHECK("user-check");
+        USER_CHECK("user-check"), TOOTH("tooth");
 
         private final String resourceName;
         Symbol(String resourceName) { this.resourceName = resourceName; }
