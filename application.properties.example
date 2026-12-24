@@ -93,3 +93,8 @@ service.rappel                = ma.emsi.cabinet.service.impl.rappel.RappelServic
 controller.rappel             = ma.emsi.cabinet.controller.rappel.RappelController
 # Modèle du message (facultatif). Variables : {patient} {date} {heure} {medecin} {cabinet}
 # rappel.modele = Bonjour {patient}, rappel de votre rendez-vous le {date} à {heure} avec {medecin}.
+
+# Stock des médicaments et produits du cabinet (Abdelaziz) : médecin et secrétaire
+dao.stockRepository           = ma.emsi.cabinet.repository.mysql.stock.MySqlStockRepository
+service.stock                 = ma.emsi.cabinet.service.impl.stock.StockServiceImpl
+controller.stock              = ma.emsi.cabinet.controller.stock.StockController

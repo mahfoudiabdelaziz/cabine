@@ -357,6 +357,55 @@ CREATE TABLE rappels (
     INDEX idx_rappels_rdv (id_rdv, statut)
 ) ENGINE = InnoDB;
 
+-- ===== 12. STOCK DES MÉDICAMENTS ET PRODUITS (Abdelaziz) =================
+-- Stock tenu par lot (péremption) ; chaque entrée, sortie ou retrait de lot périmé laisse une trace.
+-- Tables préfixées stock_ : le catalogue des médicaments prescrits reste celui de Hamza (medicaments).
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS stock_mouvements, stock_lots, stock_produits;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE stock_produits (
+    id_produit    BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nom           VARCHAR(120) NOT NULL,
+    categorie     VARCHAR(20)  NOT NULL,
+    unite         VARCHAR(30)  NOT NULL,
+    seuil_alerte  INT          NOT NULL DEFAULT 0,
+    fournisseur   VARCHAR(120) NULL,
+    actif         BOOLEAN      NOT NULL DEFAULT TRUE,     -- pas de suppression : un produit épuisé est retiré
+    CONSTRAINT uk_stock_produits_nom UNIQUE (nom),
+    CONSTRAINT chk_stock_produits_categorie CHECK (categorie IN ('MEDICAMENT', 'CONSOMMABLE', 'HYGIENE', 'MATERIEL')),
+    CONSTRAINT chk_stock_produits_seuil CHECK (seuil_alerte BETWEEN 0 AND 10000)
+) ENGINE = InnoDB;
+
+CREATE TABLE stock_lots (
+    id_lot           BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_produit       BIGINT      NOT NULL,
+    numero_lot       VARCHAR(40) NULL,
+    date_peremption  DATE        NULL,                     -- NULL : produit qui ne périme pas
+    quantite         INT         NOT NULL,
+    date_entree      DATE        NOT NULL,
+    CONSTRAINT fk_stock_lots_produit FOREIGN KEY (id_produit) REFERENCES stock_produits (id_produit),
+    CONSTRAINT chk_stock_lots_quantite CHECK (quantite >= 0),
+    INDEX idx_stock_lots_produit (id_produit, date_peremption)
+) ENGINE = InnoDB;
+
+CREATE TABLE stock_mouvements (
+    id_mouvement    BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_produit      BIGINT       NOT NULL,
+    id_lot          BIGINT       NULL,
+    type            VARCHAR(10)  NOT NULL,
+    quantite        INT          NOT NULL,
+    date_mouvement  DATETIME     NOT NULL,
+    motif           VARCHAR(255) NULL,
+    id_utilisateur  BIGINT       NOT NULL,
+    CONSTRAINT fk_stock_mouvements_produit FOREIGN KEY (id_produit) REFERENCES stock_produits (id_produit),
+    CONSTRAINT fk_stock_mouvements_lot FOREIGN KEY (id_lot) REFERENCES stock_lots (id_lot),
+    CONSTRAINT fk_stock_mouvements_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id),
+    CONSTRAINT chk_stock_mouvements_type CHECK (type IN ('ENTREE', 'SORTIE', 'PERIME')),
+    CONSTRAINT chk_stock_mouvements_quantite CHECK (quantite > 0),
+    INDEX idx_stock_mouvements_produit (id_produit, date_mouvement)
+) ENGINE = InnoDB;
+
 -- =====================================================================
 -- DONNÉES DE DÉMONSTRATION
 -- Chacun ajoute ses données à la suite, dans l'ordre des sections ci-dessus.
@@ -581,3 +630,34 @@ SELECT r.id_rdv, 'SMS', '+212611000005',
        'Bonjour Zakaria Rokh, nous vous rappelons votre rendez-vous au cabinet dentaire DentalSoft demain à 09h00 avec Dr Youssef Alami.',
        'ENVOYE', NOW() - INTERVAL 1 HOUR, 3, 'SIMU-DEMO-1'
 FROM rendez_vous r WHERE r.id_patient = 5 AND r.debut >= CURRENT_DATE + INTERVAL 1 DAY ORDER BY r.debut LIMIT 1;
+
+-- ----- 12. Stock (Abdelaziz) : un produit de chaque situation (en stock, péremption proche, à commander,
+-- lot périmé à retirer, rupture). Dates relatives au jour de création de la base.
+INSERT INTO stock_produits (id_produit, nom, categorie, unite, seuil_alerte, fournisseur) VALUES
+    (1, 'Articaïne 4 % adrénalinée',        'MEDICAMENT',  'carpule',          50, 'Dépôt dentaire de Rabat'),
+    (2, 'Lidocaïne 2 %',                     'MEDICAMENT',  'carpule',          30, 'Dépôt dentaire de Rabat'),
+    (3, 'Amoxicilline 1 g',                  'MEDICAMENT',  'boîte',             5, 'Pharmacie Agdal'),
+    (4, 'Chlorhexidine 0,12 % bain de bouche', 'MEDICAMENT', 'flacon',            6, 'Pharmacie Agdal'),
+    (5, 'Gants nitrile taille M',            'CONSOMMABLE', 'boîte de 100',     10, 'Medica Distribution'),
+    (6, 'Composite teinte A2',               'CONSOMMABLE', 'seringue',          4, 'Dépôt dentaire de Rabat'),
+    (7, 'Sachets de stérilisation',          'HYGIENE',     'paquet de 200',     5, 'Medica Distribution'),
+    (8, 'Fraises diamantées assorties',      'MATERIEL',    'boîte',             3, 'Dépôt dentaire de Rabat');
+INSERT INTO stock_lots (id_lot, id_produit, numero_lot, date_peremption, quantite, date_entree) VALUES
+    (1, 1, 'AR-2311', CURRENT_DATE + INTERVAL 200 DAY, 110, CURRENT_DATE - INTERVAL 20 DAY),
+    (2, 2, 'LI-0907', CURRENT_DATE + INTERVAL 18 DAY,   40, CURRENT_DATE - INTERVAL 60 DAY),
+    (3, 3, 'AM-1102', CURRENT_DATE + INTERVAL 300 DAY,   4, CURRENT_DATE - INTERVAL 30 DAY),
+    (4, 4, 'CH-0415', CURRENT_DATE - INTERVAL 10 DAY,    3, CURRENT_DATE - INTERVAL 200 DAY),
+    (5, 4, 'CH-0821', CURRENT_DATE + INTERVAL 150 DAY,  10, CURRENT_DATE - INTERVAL 15 DAY),
+    (6, 5, NULL,      NULL,                             25, CURRENT_DATE - INTERVAL 12 DAY),
+    (7, 7, NULL,      NULL,                             12, CURRENT_DATE - INTERVAL 40 DAY),
+    (8, 8, NULL,      NULL,                              6, CURRENT_DATE - INTERVAL 90 DAY);
+INSERT INTO stock_mouvements (id_produit, id_lot, type, quantite, date_mouvement, motif, id_utilisateur) VALUES
+    (1, 1, 'ENTREE', 120, CURRENT_DATE - INTERVAL 20 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (1, 1, 'SORTIE',  10, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 'Utilisation au cabinet', 2),
+    (2, 2, 'ENTREE',  40, CURRENT_DATE - INTERVAL 60 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (3, 3, 'ENTREE',   4, CURRENT_DATE - INTERVAL 30 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (4, 4, 'ENTREE',   3, CURRENT_DATE - INTERVAL 200 DAY + INTERVAL 9 HOUR, 'Livraison',              3),
+    (4, 5, 'ENTREE',  10, CURRENT_DATE - INTERVAL 15 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (5, 6, 'ENTREE',  25, CURRENT_DATE - INTERVAL 12 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (7, 7, 'ENTREE',  12, CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (8, 8, 'ENTREE',   6, CURRENT_DATE - INTERVAL 90 DAY + INTERVAL 9 HOUR,  'Livraison',              3);

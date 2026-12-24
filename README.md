@@ -24,6 +24,7 @@ L'ancienne application `cabine_dont` sert seulement de référence (écrans, rè
 | (professeur) | Patients, dossiers médicaux, antécédents : module Patient de DentalPro, intégré par Abdelaziz | `feature/abdelaziz-patient` |
 | Abdelaziz | Schéma dentaire : 32 dents FDI, 5 faces par dent, vue 3D (JavaFX) | `feature/abdelaziz-schema-dentaire` |
 | Abdelaziz | Rappels de rendez-vous par WhatsApp ou SMS (canal choisi par la secrétaire) | `feature/abdelaziz-rappels` |
+| Abdelaziz | Stock des médicaments et produits : lots, péremptions, alertes, entrées et sorties | `feature/abdelaziz-stock` |
 
 ## Versions (les mêmes pour tous)
 

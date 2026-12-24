@@ -37,6 +37,7 @@ import ma.emsi.cabinet.controller.dentaire.SchemaDentaireController;
 import ma.emsi.cabinet.controller.facturation.FacturationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.controller.rappel.RappelController;
+import ma.emsi.cabinet.controller.stock.StockController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.certificat.CertificatPanel;
@@ -47,6 +48,7 @@ import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 import ma.emsi.cabinet.view.rappel.RappelPanel;
+import ma.emsi.cabinet.view.stock.StockPanel;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.Pastille;
@@ -148,6 +150,10 @@ public class MainFrame extends JFrame {
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
             ajouterModule("Charges", charges, charges::recharger);
         }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Abdelaziz : stock des produits
+            StockPanel stock = new StockPanel(contexte.getBean(StockController.class));
+            ajouterModule("Stock", stock, stock::recharger);
+        }
         if (autorise(Role.ADMIN)) {                                          // Abdelaziz
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
@@ -238,6 +244,7 @@ public class MainFrame extends JFrame {
             case "Facturation" -> Symbol.INVOICE;
             case "Rappels" -> Symbol.PHONE;
             case "Charges" -> Symbol.FINANCE;
+            case "Stock" -> Symbol.PACKAGE;
             case "Utilisateurs" -> Symbol.INSURANCE;
             case "Rendez-vous" -> Symbol.APPOINTMENT;
             case "Ordonnances" -> Symbol.PRESCRIPTION;
