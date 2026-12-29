@@ -8,19 +8,20 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
-import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.ChargeController;
+import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.dto.response.*;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.view.model.*;
-import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
+import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.theme.Bandeau;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.Pastille;
 import ma.emsi.cabinet.view.theme.Pictos;
 import static ma.emsi.cabinet.view.DashboardStyle.*;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 
 /** BF-33/BF-34 : présentation du tableau de bord, sans SQL ni règle métier dans la vue. */
 public class DashboardPanel extends JPanel {

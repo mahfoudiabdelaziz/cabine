@@ -13,7 +13,7 @@ import ma.emsi.cabinet.dto.request.PeriodeRequest;
 import ma.emsi.cabinet.dto.response.ChargeDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.service.impl.ChargeServiceImpl;
 import ma.emsi.cabinet.support.FakeChargeRepository;
 import ma.emsi.cabinet.support.Sessions;

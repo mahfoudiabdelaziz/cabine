@@ -17,13 +17,13 @@ dataSource.pass   = dentalsoft_dev
 # Les dépendances de chaque classe sont injectées par son constructeur.
 
 # Socle : utilisateurs et authentification (Abdelaziz)
-component.passwordEncoder     = ma.emsi.cabinet.util.BCryptPasswordEncoder
-service.session               = ma.emsi.cabinet.service.impl.SessionServiceImpl
-dao.utilisateurRepository     = ma.emsi.cabinet.repository.mysql.MySqlUtilisateurRepository
-service.auth                  = ma.emsi.cabinet.service.impl.AuthServiceImpl
-service.utilisateur           = ma.emsi.cabinet.service.impl.UtilisateurServiceImpl
-controller.login              = ma.emsi.cabinet.controller.LoginController
-controller.utilisateur        = ma.emsi.cabinet.controller.UtilisateurController
+component.passwordEncoder     = ma.emsi.cabinet.util.utilisateur.BCryptPasswordEncoder
+service.session               = ma.emsi.cabinet.service.impl.utilisateur.SessionServiceImpl
+dao.utilisateurRepository     = ma.emsi.cabinet.repository.mysql.utilisateur.MySqlUtilisateurRepository
+service.auth                  = ma.emsi.cabinet.service.impl.utilisateur.AuthServiceImpl
+service.utilisateur           = ma.emsi.cabinet.service.impl.utilisateur.UtilisateurServiceImpl
+controller.login              = ma.emsi.cabinet.controller.utilisateur.LoginController
+controller.utilisateur        = ma.emsi.cabinet.controller.utilisateur.UtilisateurController
 
 # Tableau de bord et charges (Aya)
 dao.chargeRepository          = ma.emsi.cabinet.repository.mysql.MySqlChargeRepository

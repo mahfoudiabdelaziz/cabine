@@ -1,7 +1,7 @@
 package ma.emsi.cabinet;
 
-import ma.emsi.cabinet.view.langue.TraductionAutomatique;
 import ma.emsi.cabinet.view.langue.Traducteur;
+import ma.emsi.cabinet.view.langue.TraductionAutomatique;
 import java.nio.file.Path;
 
 import javax.swing.JOptionPane;
@@ -9,8 +9,8 @@ import javax.swing.SwingUtilities;
 
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.exception.ConfigurationException;
-import ma.emsi.cabinet.view.LoginFrame;
 import ma.emsi.cabinet.view.theme.DentalTheme;
+import ma.emsi.cabinet.view.utilisateur.LoginFrame;
 
 /**
  * Point d'entrée. Lit application.properties (à côté du JAR, ou chemin donné en argument),

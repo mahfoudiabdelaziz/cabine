@@ -15,7 +15,7 @@ import ma.emsi.cabinet.dto.request.PeriodeRequest;
 import ma.emsi.cabinet.dto.response.DashboardDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
 import ma.emsi.cabinet.model.entity.Charge;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.service.impl.DashboardServiceImpl;
 import ma.emsi.cabinet.support.FakeChargeRepository;
 import ma.emsi.cabinet.support.FakeDashboardRepository;

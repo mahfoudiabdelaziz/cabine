@@ -8,16 +8,16 @@ import ma.emsi.cabinet.dto.request.consultation.ActeRequest;
 import ma.emsi.cabinet.dto.request.consultation.ConsultationCreateRequest;
 import ma.emsi.cabinet.dto.request.consultation.ConsultationUpdateRequest;
 import ma.emsi.cabinet.dto.request.consultation.InterventionRequest;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.consultation.ActeDto;
 import ma.emsi.cabinet.dto.response.consultation.ConsultationDetailsDto;
 import ma.emsi.cabinet.dto.response.consultation.ConsultationSummaryDto;
 import ma.emsi.cabinet.dto.response.consultation.DossierOptionDto;
 import ma.emsi.cabinet.dto.response.consultation.InterventionDto;
 import ma.emsi.cabinet.dto.response.consultation.RdvOptionDto;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.service.api.consultation.ActeService;
 import ma.emsi.cabinet.service.api.consultation.ConsultationService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 
 /** Contrôleur de l'écran Consultations : aucune règle métier ici, seulement la traduction écran -> services. */
 public class ConsultationControllerImpl implements ConsultationController {

@@ -11,23 +11,23 @@ import java.util.Map;
 import ma.emsi.cabinet.config.TransactionManager;
 import ma.emsi.cabinet.dto.request.dentaire.EtatDentRequest;
 import ma.emsi.cabinet.dto.request.dentaire.EtatFaceRequest;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.dentaire.ActeDentDto;
 import ma.emsi.cabinet.dto.response.dentaire.DentDto;
 import ma.emsi.cabinet.dto.response.dentaire.PatientDentaireDto;
 import ma.emsi.cabinet.dto.response.dentaire.SchemaDentaireDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.dentaire.ActeSurDent;
 import ma.emsi.cabinet.model.entity.dentaire.Dent;
 import ma.emsi.cabinet.model.entity.dentaire.EtatDentPatient;
 import ma.emsi.cabinet.model.entity.dentaire.EtatFacePatient;
 import ma.emsi.cabinet.model.entity.dentaire.Face;
 import ma.emsi.cabinet.model.entity.dentaire.PatientDentaire;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.dentaire.SchemaDentaireRepository;
 import ma.emsi.cabinet.repository.api.dentaire.SchemaReferenceRepository;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.dentaire.SchemaDentaireService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.util.Validation;
 
 /**

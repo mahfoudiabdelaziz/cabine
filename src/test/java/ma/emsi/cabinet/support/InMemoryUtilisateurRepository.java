@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import ma.emsi.cabinet.model.entity.Utilisateur;
-import ma.emsi.cabinet.repository.api.UtilisateurRepository;
+import ma.emsi.cabinet.model.entity.utilisateur.Utilisateur;
+import ma.emsi.cabinet.repository.api.utilisateur.UtilisateurRepository;
 
 /** Faux repository en mémoire : permet de tester les services sans MySQL. */
 public class InMemoryUtilisateurRepository implements UtilisateurRepository {

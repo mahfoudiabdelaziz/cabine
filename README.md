@@ -57,16 +57,16 @@ Comptes de démonstration (base de développement uniquement) : `admin` / `Admin
 src/main/java/ma/emsi/cabinet/
 ├── Main.java            lit application.properties, crée l'ApplicationContext, ouvre la connexion
 ├── config/              ApplicationContext (IoC par Reflection), DbConnection, TransactionManager
-├── model/entity/        entités (Domain)
-├── dto/request/         ...CreateRequest, ...UpdateRequest, LoginRequest
+├── model/entity/        entités (Domain), un sous-package par module (utilisateur, patient, certificat…)
+├── dto/request/         ...CreateRequest, ...UpdateRequest
 ├── dto/response/        ...DetailsDto (jamais de mot de passe)
 ├── repository/api/      CrudRepository<T> + une interface par entité
 ├── repository/mysql/    implémentations JDBC (PreparedStatement, try-with-resources)
 ├── service/api|impl/    cas d'utilisation : validation, droits (SessionService.exigerRole), transactions
 ├── controller/          reçoit les actions des écrans, construit les DTO, appelle les services
-├── view/                Swing : LoginFrame, MainFrame, un JPanel par module, view/model = modèles de table
+├── view/                Swing : MainFrame, un dossier par module (view/utilisateur = LoginFrame…), view/model = modèles de table
 │   └── theme/           thème de l'application : Charte (couleurs, police), dessin des boutons, champs, tableaux…
-├── util/                PasswordEncoder (BCrypt), Validation
+├── util/                Validation, TelephoneMaroc ; util/utilisateur = PasswordEncoder (BCrypt)
 └── exception/           CabinetException, ValidationException, AuthException, AccessDeniedException...
 ```
 
@@ -96,6 +96,22 @@ principale, `Ui.boutonSecondaire(...)` pour les autres, `PanneauCarte` pour un b
 
 Modèle à suivre : le module Utilisateurs (`UtilisateurController` → `UtilisateurService` → `UtilisateurRepository` →
 `MySqlUtilisateurRepository`).
+
+**Module M1 : authentification et gestion des utilisateurs** — chaque couche a son dossier `utilisateur` :
+
+| Couche | Dossier | Classes |
+|---|---|---|
+| Entités | `model/entity/utilisateur` | `Utilisateur`, `Role` (ADMIN, MEDECIN, SECRETAIRE) |
+| DTO | `dto/request/utilisateur`, `dto/response/utilisateur`, `dto/mapper/utilisateur` | `LoginRequest`, `UtilisateurCreateRequest`, `UtilisateurUpdateRequest`, `UtilisateurDetailsDto` (sans mot de passe), `UtilisateurMapper` |
+| Repository | `repository/api/utilisateur`, `repository/mysql/utilisateur` | `UtilisateurRepository`, `MySqlUtilisateurRepository` (table `utilisateur`) |
+| Service | `service/api/utilisateur`, `service/impl/utilisateur` | `AuthService` (connexion), `SessionService` (utilisateur connecté, `exigerRole`), `UtilisateurService` (comptes) |
+| Contrôleur | `controller/utilisateur` | `LoginController`, `UtilisateurController` |
+| Écrans | `view/utilisateur`, `view/model/utilisateur` | `LoginFrame` (connexion), `UtilisateurPanel` (comptes, admin), `UtilisateurTableModel` |
+| Sécurité | `util/utilisateur` | `PasswordEncoder`, `BCryptPasswordEncoder` (mots de passe hachés BCrypt) |
+| Tests | `src/test/.../{service,repository,util}/utilisateur` | `AuthServiceImplTest`, `UtilisateurServiceImplTest`, `MySqlUtilisateurRepositoryTest`, `BCryptPasswordEncoderTest` |
+
+Partagé avec tous les modules : `exception/AuthException` et `AccessDeniedException` (avec les autres exceptions), et les
+faux objets de test `support/Sessions`, `support/InMemoryUtilisateurRepository`, `support/FakePasswordEncoder`.
 
 **Langues (français, anglais, arabe)** : le code et les écrans s'écrivent en français, comme avant. La langue se
 choisit en haut à droite (et sur l'écran de connexion) ; elle est mémorisée sur le poste. Les textes des écrans

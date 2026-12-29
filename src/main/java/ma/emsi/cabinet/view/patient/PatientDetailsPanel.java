@@ -52,7 +52,7 @@ public class PatientDetailsPanel extends JPanel {
                 ? "Aucun" : patient.antecedents().stream().map(a -> a.libelle())
                 .reduce((a, b) -> a + ", " + b).orElse(""), Theme.Symbol.ANTECEDENT);
         var profile = new JPanel(new BorderLayout(Theme.SPACE_LG, 0)); profile.setOpaque(false);
-        var avatar = new JLabel(Theme.avatar(ma.emsi.cabinet.model.entity.Role.SECRETAIRE,
+        var avatar = new JLabel(Theme.avatar(ma.emsi.cabinet.model.entity.utilisateur.Role.SECRETAIRE,
                 patient.sexe(), 180), JLabel.CENTER);
         avatar.setPreferredSize(new java.awt.Dimension(220, 0));
         profile.add(avatar, BorderLayout.WEST); profile.add(content, BorderLayout.CENTER);

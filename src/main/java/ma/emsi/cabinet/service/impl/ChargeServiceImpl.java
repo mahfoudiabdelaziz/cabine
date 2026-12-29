@@ -5,13 +5,13 @@ import java.util.List;
 import ma.emsi.cabinet.dto.request.ChargeCreateRequest;
 import ma.emsi.cabinet.dto.request.PeriodeRequest;
 import ma.emsi.cabinet.dto.response.ChargeDto;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.ValidationException;
 import ma.emsi.cabinet.model.entity.Charge;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.ChargeRepository;
 import ma.emsi.cabinet.service.api.ChargeService;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.util.Validation;
 
 /** Charges du cabinet (module d'Aya) : création et historique, médecin uniquement. */

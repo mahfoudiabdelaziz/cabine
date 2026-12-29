@@ -1,13 +1,12 @@
 package ma.emsi.cabinet.service.impl.patient;
 
 import java.util.Comparator;
-import ma.emsi.cabinet.model.entity.Role;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import ma.emsi.cabinet.model.entity.patient.Patient;
 import ma.emsi.cabinet.dto.mapper.patient.PatientDtoMapper;
 import ma.emsi.cabinet.dto.request.patient.PatientGroupField;
 import ma.emsi.cabinet.dto.request.patient.PatientSortField;
@@ -16,6 +15,7 @@ import ma.emsi.cabinet.dto.request.patient.SortDirection;
 import ma.emsi.cabinet.dto.response.patient.PatientDetailsDto;
 import ma.emsi.cabinet.dto.response.patient.PatientPageDto;
 import ma.emsi.cabinet.dto.response.patient.PatientSummaryDto;
+import ma.emsi.cabinet.model.entity.patient.Patient;
 import ma.emsi.cabinet.repository.api.patient.PatientRepo;
 import ma.emsi.cabinet.service.api.patient.AntecedentService;
 import ma.emsi.cabinet.service.api.patient.PatientFormValidator;

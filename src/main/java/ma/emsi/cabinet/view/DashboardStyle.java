@@ -14,7 +14,7 @@ import ma.emsi.cabinet.view.theme.PanneauCarte;
 import ma.emsi.cabinet.view.theme.Pictos;
 
 /** Présentation Swing/Java2D dédiée au module Dashboard et Charges (couleurs et police : {@link Charte}). */
-final class DashboardStyle {
+public final class DashboardStyle {
     static final Color INK = Charte.TEXTE, MUTED = Charte.TEXTE_DOUX,
         TEAL = Charte.PRIMAIRE, AQUA = Charte.DEGRADE_DEBUT, PINK = Charte.ROUGE,
         BG = Charte.FOND, LINE = Charte.BORDURE, NAV = Charte.TEXTE;
@@ -44,7 +44,8 @@ final class DashboardStyle {
         JScrollPane s = new JScrollPane(t); s.setBorder(BordureArrondie.zone()); s.getViewport().setBackground(Color.WHITE); return s;
     }
     static void smooth(Graphics2D g) { g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON); g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON); }
-    static Icon icon(String name, Color color, int size) {
+    /** Icône dessinée en traits ; utilisée aussi par l'écran de connexion (view/utilisateur). */
+    public static Icon icon(String name, Color color, int size) {
         return new Icon() {
             public int getIconWidth(){return size;} public int getIconHeight(){return size;}
             public void paintIcon(Component c,Graphics g,int x,int y){

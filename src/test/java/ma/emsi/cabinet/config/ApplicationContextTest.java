@@ -16,11 +16,11 @@ import ma.emsi.cabinet.config.fixtures.Garage;
 import ma.emsi.cabinet.config.fixtures.Moteur;
 import ma.emsi.cabinet.config.fixtures.MoteurElectrique;
 import ma.emsi.cabinet.config.fixtures.Voiture;
-import ma.emsi.cabinet.controller.LoginController;
+import ma.emsi.cabinet.controller.utilisateur.LoginController;
 import ma.emsi.cabinet.exception.ConfigurationException;
-import ma.emsi.cabinet.service.api.AuthService;
-import ma.emsi.cabinet.service.api.SessionService;
-import ma.emsi.cabinet.service.impl.AuthServiceImpl;
+import ma.emsi.cabinet.service.api.utilisateur.AuthService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
+import ma.emsi.cabinet.service.impl.utilisateur.AuthServiceImpl;
 
 /** Tests de l'IoC par Reflection : création, injection par constructeur, singletons et erreurs de configuration. */
 class ApplicationContextTest {

@@ -21,14 +21,14 @@ import org.junit.jupiter.api.Test;
 
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.controller.rappel.RappelController;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.rappel.RappelDto;
 import ma.emsi.cabinet.dto.response.rappel.RendezVousRappelDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.rappel.Canal;
 import ma.emsi.cabinet.model.entity.rappel.StatutRappel;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 
 /**
  * Test d'intégration avec la vraie base (schema.sql chargé), assemblée comme l'application.

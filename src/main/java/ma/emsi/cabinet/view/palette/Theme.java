@@ -11,7 +11,7 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.model.enums.Sexe;
 import ma.emsi.cabinet.view.palette.combos.CustomEnumComboBox;
 import ma.emsi.cabinet.view.palette.fields.CustomDateField;

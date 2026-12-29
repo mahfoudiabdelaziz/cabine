@@ -7,11 +7,11 @@ import java.util.List;
 import ma.emsi.cabinet.dto.request.PeriodeRequest;
 import ma.emsi.cabinet.dto.response.DashboardDto;
 import ma.emsi.cabinet.dto.response.RendezVousLigneDto;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.ChargeRepository;
 import ma.emsi.cabinet.repository.api.DashboardRepository;
 import ma.emsi.cabinet.service.api.DashboardService;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.util.Validation;
 
 /**

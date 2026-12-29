@@ -1,14 +1,14 @@
 package ma.emsi.cabinet.service.impl.patient;
 
 import java.util.List;
-import ma.emsi.cabinet.model.entity.Role;
-import ma.emsi.cabinet.service.api.SessionService;
-import ma.emsi.cabinet.model.enums.TypeAntecedent;
-import ma.emsi.cabinet.model.entity.patient.Antecedent;
 import ma.emsi.cabinet.dto.mapper.patient.PatientDtoMapper;
 import ma.emsi.cabinet.dto.response.patient.AntecedentDto;
+import ma.emsi.cabinet.model.entity.patient.Antecedent;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.model.enums.TypeAntecedent;
 import ma.emsi.cabinet.repository.api.patient.AntecedentRepo;
 import ma.emsi.cabinet.service.api.patient.AntecedentService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.service.shared.exception.ServiceException;
 
 public class AntecedentServiceImpl implements AntecedentService {

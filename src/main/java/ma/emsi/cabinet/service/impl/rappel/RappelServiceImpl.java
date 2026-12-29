@@ -11,21 +11,21 @@ import java.util.Properties;
 import java.util.Set;
 
 import ma.emsi.cabinet.dto.request.rappel.EnvoiRappelRequest;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.rappel.ApercuMessageDto;
 import ma.emsi.cabinet.dto.response.rappel.RappelDto;
 import ma.emsi.cabinet.dto.response.rappel.RendezVousRappelDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.rappel.Canal;
 import ma.emsi.cabinet.model.entity.rappel.Rappel;
 import ma.emsi.cabinet.model.entity.rappel.RendezVousARappeler;
 import ma.emsi.cabinet.model.entity.rappel.StatutRappel;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.rappel.RappelRepository;
 import ma.emsi.cabinet.repository.api.rappel.RendezVousRappelRepository;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.rappel.EnvoiSms;
 import ma.emsi.cabinet.service.api.rappel.RappelService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.util.TelephoneMaroc;
 
 /**

@@ -17,14 +17,14 @@ import org.junit.jupiter.api.Test;
 
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.controller.stock.StockController;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.stock.InventaireDto;
 import ma.emsi.cabinet.dto.response.stock.ProduitDetailDto;
 import ma.emsi.cabinet.dto.response.stock.ProduitStockDto;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.stock.CategorieProduit;
 import ma.emsi.cabinet.model.entity.stock.EtatStock;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 
 /**
  * Test d'intégration avec la vraie base (schema.sql chargé), assemblée comme l'application.

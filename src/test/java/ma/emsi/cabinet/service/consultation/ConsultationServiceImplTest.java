@@ -18,7 +18,7 @@ import ma.emsi.cabinet.dto.request.consultation.ConsultationUpdateRequest;
 import ma.emsi.cabinet.dto.request.consultation.InterventionRequest;
 import ma.emsi.cabinet.dto.response.consultation.ConsultationDetailsDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.model.enums.StatutConsultation;
 import ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl;
 import ma.emsi.cabinet.service.impl.consultation.ConsultationValidatorImpl;

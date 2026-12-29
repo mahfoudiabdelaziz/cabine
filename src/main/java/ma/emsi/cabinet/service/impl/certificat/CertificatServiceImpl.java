@@ -9,23 +9,23 @@ import java.util.UUID;
 import ma.emsi.cabinet.dto.request.PeriodeRequest;
 import ma.emsi.cabinet.dto.request.certificat.CertificatCreateRequest;
 import ma.emsi.cabinet.dto.request.certificat.CertificatFiltreRequest;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
 import ma.emsi.cabinet.dto.response.certificat.ConsultationOptionDto;
 import ma.emsi.cabinet.dto.response.certificat.PatientOptionDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
 import ma.emsi.cabinet.exception.CabinetException;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.certificat.Certificat;
 import ma.emsi.cabinet.model.entity.certificat.CertificatDetaille;
 import ma.emsi.cabinet.model.entity.certificat.ConsultationReference;
 import ma.emsi.cabinet.model.entity.certificat.PatientReference;
 import ma.emsi.cabinet.model.entity.certificat.TypeCertificat;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.certificat.CertificatReferenceRepository;
 import ma.emsi.cabinet.repository.api.certificat.CertificatRepository;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.certificat.CertificatService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.util.Validation;
 
 /**

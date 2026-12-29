@@ -2,7 +2,7 @@ package ma.emsi.cabinet.model.entity.patient;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
-import ma.emsi.cabinet.model.entity.Utilisateur;
+import ma.emsi.cabinet.model.entity.utilisateur.Utilisateur;
 
 /**
  * Dossier médical initial du patient. Il identifie son propriétaire, le

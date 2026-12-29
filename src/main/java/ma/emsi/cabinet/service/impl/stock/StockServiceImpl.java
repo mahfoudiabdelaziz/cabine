@@ -17,22 +17,22 @@ import ma.emsi.cabinet.dto.request.stock.EntreeStockRequest;
 import ma.emsi.cabinet.dto.request.stock.FiltreStockRequest;
 import ma.emsi.cabinet.dto.request.stock.ProduitRequest;
 import ma.emsi.cabinet.dto.request.stock.SortieStockRequest;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.dto.response.stock.InventaireDto;
 import ma.emsi.cabinet.dto.response.stock.LotDto;
 import ma.emsi.cabinet.dto.response.stock.MouvementDto;
 import ma.emsi.cabinet.dto.response.stock.ProduitDetailDto;
 import ma.emsi.cabinet.dto.response.stock.ProduitStockDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.stock.EtatStock;
 import ma.emsi.cabinet.model.entity.stock.Lot;
 import ma.emsi.cabinet.model.entity.stock.Mouvement;
 import ma.emsi.cabinet.model.entity.stock.Produit;
 import ma.emsi.cabinet.model.entity.stock.TypeMouvement;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.stock.StockRepository;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.stock.StockService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.util.Validation;
 
 /**

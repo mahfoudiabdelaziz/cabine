@@ -2,9 +2,9 @@ package ma.emsi.cabinet.model.entity.patient;
 
 import java.time.LocalDate;
 import java.util.*;
+import ma.emsi.cabinet.model.entity.utilisateur.Utilisateur;
 import ma.emsi.cabinet.model.enums.GroupeSanguin;
 import ma.emsi.cabinet.model.enums.Sexe;
-import ma.emsi.cabinet.model.entity.Utilisateur;
 
 /**
  * Patient du cabinet et propriétaire de son dossier médical.

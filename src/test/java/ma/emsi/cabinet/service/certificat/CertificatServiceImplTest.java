@@ -20,8 +20,8 @@ import ma.emsi.cabinet.dto.request.certificat.CertificatFiltreRequest;
 import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.certificat.TypeCertificat;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.service.impl.certificat.CertificatServiceImpl;
 import ma.emsi.cabinet.support.Sessions;
 

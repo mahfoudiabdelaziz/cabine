@@ -25,10 +25,10 @@ import ma.emsi.cabinet.dto.response.dentaire.PatientDentaireDto;
 import ma.emsi.cabinet.dto.response.dentaire.SchemaDentaireDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.dentaire.EtatDent;
 import ma.emsi.cabinet.model.entity.dentaire.EtatFace;
 import ma.emsi.cabinet.model.entity.dentaire.Face;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.service.impl.dentaire.SchemaDentaireServiceImpl;
 import ma.emsi.cabinet.support.Sessions;
 
