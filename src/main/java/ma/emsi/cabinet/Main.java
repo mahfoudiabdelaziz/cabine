@@ -4,11 +4,11 @@ import java.nio.file.Path;
 
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.exception.ConfigurationException;
 import ma.emsi.cabinet.view.LoginFrame;
+import ma.emsi.cabinet.view.theme.DentalTheme;
 
 /**
  * Point d'entrée. Lit application.properties (à côté du JAR, ou chemin donné en argument),
@@ -38,16 +38,9 @@ public final class Main {
         SwingUtilities.invokeLater(() -> new LoginFrame(contexte).setVisible(true));
     }
 
+    /** Thème DentalSoft (Swing pur, voir view.theme.Charte pour les couleurs et la police). */
     private static void appliquerLookAndFeel() {
-        try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    return;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException e) {
-            // apparence par défaut de Swing
-        }
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        DentalTheme.installer();
     }
 }

@@ -20,6 +20,8 @@ import javax.swing.SwingWorker;
 
 import ma.emsi.cabinet.exception.CabinetException;
 import ma.emsi.cabinet.exception.RepositoryException;
+import ma.emsi.cabinet.view.theme.BoutonUI;
+import ma.emsi.cabinet.view.theme.Charte;
 
 /**
  * Outils communs aux écrans Swing : couleurs de la charte, sélecteur de date,
@@ -27,20 +29,21 @@ import ma.emsi.cabinet.exception.RepositoryException;
  */
 public final class Ui {
 
-    public static final Color PRIMAIRE = new Color(0x08, 0x7F, 0x83);
-    public static final Color MENU = new Color(0x12, 0x3B, 0x46);
-    public static final Color MENU_BOUTON = new Color(0x20, 0x54, 0x60);
-    public static final Color FOND = new Color(0xF3, 0xF7, 0xFA);
-    public static final Color ERREUR = new Color(0xDC, 0x26, 0x26);
-    public static final Color SUCCES = new Color(0x15, 0x80, 0x3D);
+    // Couleurs de la charte (view.theme.Charte), gardées ici pour les écrans qui les utilisent déjà.
+    public static final Color PRIMAIRE = Charte.PRIMAIRE;
+    public static final Color MENU = Charte.TEXTE;
+    public static final Color MENU_BOUTON = Charte.TEXTE_MOYEN;
+    public static final Color FOND = Charte.FOND;
+    public static final Color ERREUR = Charte.ROUGE;
+    public static final Color SUCCES = Charte.VERT;
 
     private Ui() {
     }
 
     public static JLabel titre(String texte) {
         JLabel l = new JLabel(texte);
-        l.setFont(l.getFont().deriveFont(Font.BOLD, 24f));
-        l.setForeground(MENU);
+        l.setFont(Charte.police(Font.BOLD, 24));
+        l.setForeground(Charte.TEXTE);
         return l;
     }
 
@@ -50,11 +53,18 @@ public final class Ui {
         return l;
     }
 
+    /** Bouton d'action principal (fond plein, couleur primaire). */
     public static JButton bouton(String texte) {
         JButton b = new JButton(texte);
-        b.setBackground(PRIMAIRE);
-        b.setForeground(Color.WHITE);
+        b.putClientProperty(BoutonUI.VARIANTE, BoutonUI.PRIMAIRE);
         b.setFocusPainted(false);
+        return b;
+    }
+
+    /** Bouton d'action secondaire (fond blanc, contour fin). */
+    public static JButton boutonSecondaire(String texte) {
+        JButton b = new JButton(texte);
+        b.putClientProperty(BoutonUI.VARIANTE, BoutonUI.SECONDAIRE);
         return b;
     }
 
@@ -84,7 +94,7 @@ public final class Ui {
         if (declencheur != null) {
             declencheur.setEnabled(false);
         }
-        message.setForeground(Color.GRAY);
+        message.setForeground(Charte.TEXTE_DOUX);
         message.setText("Chargement…");
         new SwingWorker<T, Void>() {
             @Override

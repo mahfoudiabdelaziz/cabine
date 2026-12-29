@@ -64,7 +64,7 @@ public class ChargePanel extends JPanel {
         JPanel champs=clear(new GridBagLayout());GridBagConstraints g=new GridBagConstraints();
         g.insets=new Insets(5,0,6,0);g.anchor=GridBagConstraints.WEST;g.fill=GridBagConstraints.HORIZONTAL;g.weightx=1;
         ligne(champs,g,0,"Titre *",titre);ligne(champs,g,2,"Description",description);ligne(champs,g,4,"Montant (MAD) *",montant);ligne(champs,g,6,"Date *",date);
-        for(JTextField champ:new JTextField[]{titre,description,montant}){champ.setColumns(16);champ.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(LINE),BorderFactory.createEmptyBorder(9,8,9,8)));}
+        for(JTextField champ:new JTextField[]{titre,description,montant}){champ.setColumns(16);champ.setBorder(ma.emsi.cabinet.view.theme.BordureArrondie.champ());}
         button(enregistrer);g.gridx=0;g.gridy=8;g.insets=new Insets(14,0,6,0);champs.add(enregistrer,g);
         g.gridy=9;g.insets=new Insets(4,0,4,0);messageSaisie.setPreferredSize(new Dimension(260,42));champs.add(messageSaisie,g);
         g.gridy=10;g.weighty=1;champs.add(clear(new BorderLayout()),g);

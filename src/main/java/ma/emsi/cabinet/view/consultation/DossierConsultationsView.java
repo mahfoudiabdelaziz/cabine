@@ -136,7 +136,7 @@ class DossierConsultationsView extends JPanel {
         p.add(sousTitre("Historique du patient"), BorderLayout.NORTH);
         tableHistorique.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tableHistorique.setFillsViewportHeight(true);
-        tableHistorique.setRowHeight(24);
+        tableHistorique.setRowHeight(32);
         ConsultationTables.largeurs(tableHistorique, 110, 125, 40, 100, 70);
         tableHistorique.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && !chargementHistorique && tableHistorique.getSelectedRow() >= 0) {
@@ -202,7 +202,7 @@ class DossierConsultationsView extends JPanel {
         formulaire.add(p, BorderLayout.NORTH);
         tableLignes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tableLignes.setFillsViewportHeight(true);
-        tableLignes.setRowHeight(24);
+        tableLignes.setRowHeight(32);
         ConsultationTables.largeurs(tableLignes, 260, 60, 45, 110, 110);
         tableLignes.getSelectionModel().addListSelectionListener(e -> majBoutons());
         JScrollPane defilementLignes = new JScrollPane(tableLignes);
