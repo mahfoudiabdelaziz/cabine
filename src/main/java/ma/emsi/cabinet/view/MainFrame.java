@@ -133,19 +133,13 @@ public class MainFrame extends JFrame {
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
             ajouterModule("Charges", charges, charges::recharger);
         }
-<<<<<<< HEAD
         if (autorise(Role.MEDECIN)) {                                        // Hamza (secret médical)
             OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
             ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);
         }
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
-            FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
-            ajouterModule("Facturation", facturation, facturation::recharger);
-=======
         if (autorise(Role.ADMIN)) {                                          // Abdelaziz
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
->>>>>>> dec5d52595efae3705f69cedc25ebbe4a7ec4789
         }
         //
         // Souhaila : rendez-vous
