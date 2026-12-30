@@ -463,7 +463,6 @@ INSERT INTO facture_lignes (id_facture, libelle, quantite, prix_unitaire) VALUES
     (1, 'Obturation composite', 1, 450.00);
 INSERT INTO paiements (id_facture, date_paiement, montant, mode_paiement) VALUES
     (1, CURRENT_DATE - INTERVAL 17 DAY, 300.00, 'ESPECES');
-]1341;command_started;command=6563686f
 -- ===== 8. ORDONNANCES ET MÉDICAMENTS (Hamza) =============================
 -- Une ordonnance est émise par le médecin pour une consultation ; ses lignes sont les médicaments prescrits.
 -- id_consultation référence consultation(id) du module Consultations (Marouan).

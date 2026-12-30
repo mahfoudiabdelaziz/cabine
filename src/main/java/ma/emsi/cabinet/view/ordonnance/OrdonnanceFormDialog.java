@@ -30,6 +30,7 @@ import ma.emsi.cabinet.dto.response.ordonnance.OrdonnanceDetailsDto;
 import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.model.ordonnance.LigneOrdonnanceTableModel;
 import ma.emsi.cabinet.view.model.ordonnance.LigneOrdonnanceTableModel.LigneSaisie;
+import ma.emsi.cabinet.view.theme.WrapLayout;
 
 /**
  * Formulaire « Nouvelle ordonnance » : choix de la consultation, ajout des médicaments, remarques.
@@ -95,7 +96,7 @@ public class OrdonnanceFormDialog extends JDialog {
     }
 
     private JComponent construireLignes() {
-        JPanel saisie = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
+        JPanel saisie = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 2));
         saisie.setOpaque(false);
         saisie.add(new JLabel("Médicament"));
         saisie.add(medicament);
