@@ -174,7 +174,7 @@ public class PatientsView extends JPanel {
     private DynamicDataTable buildTable() {
         var table = dataTable.getTable();
         dataTable.setTargetVisibleRows(10);
-        Ui.largeurs(table, 44, 155, 46, 68, 116, 106, 204, 120);
+        Ui.largeurs(table, 40, 150, 46, 84, 104, 110, 200, 128);
         table.getSelectionModel().addListSelectionListener(event -> updateActions());
         table.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent event) {

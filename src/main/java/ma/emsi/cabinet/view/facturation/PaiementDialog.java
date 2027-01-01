@@ -71,7 +71,7 @@ public class PaiementDialog extends JDialog {
         contenu.add(message, BorderLayout.CENTER);
         contenu.add(boutons, BorderLayout.SOUTH);
         setContentPane(contenu);
-        setSize(520, 372);
-        setLocationRelativeTo(parent);
+        getRootPane().setDefaultButton(encaisser);
+        Ui.ajuster(this, 520, 0);
     }
 }

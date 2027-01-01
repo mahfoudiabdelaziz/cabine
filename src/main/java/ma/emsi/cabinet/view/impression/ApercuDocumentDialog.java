@@ -21,6 +21,7 @@ import java.util.Locale;
 
 import javax.print.attribute.HashPrintRequestAttributeSet;
 import javax.print.attribute.PrintRequestAttributeSet;
+import javax.print.attribute.standard.DialogTypeSelection;
 import javax.print.attribute.standard.JobName;
 import javax.print.attribute.standard.MediaPrintableArea;
 import javax.print.attribute.standard.MediaSizeName;
@@ -42,7 +43,7 @@ import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.PanneauDefilant;
 
 /**
- * Aperçu d'un document (facture, ordonnance) sur une page blanche, avec deux sorties :
+ * Aperçu d'un document (facture, ordonnance, certificat) sur une page blanche, avec deux sorties :
  * « Imprimer » (boîte d'impression du système) et « Enregistrer en PDF » (fichier A4, sans imprimante).
  */
 public class ApercuDocumentDialog extends JDialog {
@@ -54,6 +55,9 @@ public class ApercuDocumentDialog extends JDialog {
 
     private final JEditorPane page;
     private final JLabel message = Ui.message();
+    private final JButton imprimer = Ui.bouton("Imprimer");
+    private final JButton pdf = Ui.boutonSecondaire("Enregistrer en PDF");
+    private final JButton fermer = Ui.boutonSecondaire("Fermer");
     private final String nomFichier;
 
     /** @param nomFichier numéro du document, utilisé pour le travail d'impression et le fichier PDF */
@@ -78,11 +82,8 @@ public class ApercuDocumentDialog extends JDialog {
         JScrollPane defilement = new JScrollPane(feuille);
         defilement.setBorder(null);
 
-        JButton imprimer = Ui.bouton("Imprimer");
         imprimer.setIcon(Theme.symbol(Symbol.PRINT, 17, Charte.TEXTE_INVERSE));
-        JButton pdf = Ui.boutonSecondaire("Enregistrer en PDF");
         pdf.setIcon(Theme.symbol(Symbol.SAVE, 17, Charte.PRIMAIRE));
-        JButton fermer = Ui.boutonSecondaire("Fermer");
         imprimer.addActionListener(e -> imprimer());
         pdf.addActionListener(e -> choisirPdf());
         fermer.addActionListener(e -> dispose());
@@ -104,13 +105,22 @@ public class ApercuDocumentDialog extends JDialog {
         add(defilement, BorderLayout.CENTER);
         add(bas, BorderLayout.SOUTH);
         getRootPane().setDefaultButton(imprimer);
-        int hauteurEcran = getToolkit().getScreenSize().height;
-        setSize(new Dimension(780, Math.min(860, hauteurEcran - 60)));
-        setLocationRelativeTo(parent);
+        defilement.setPreferredSize(new Dimension(780, 760));
+        Ui.ajuster(this, 780, 820);
+    }
+
+    /** Document à consulter seulement, par exemple un certificat annulé. */
+    protected void interdireImpression(String raison) {
+        for (JButton bouton : List.of(imprimer, pdf)) {
+            bouton.setEnabled(false);
+            bouton.setToolTipText(raison);
+        }
+        getRootPane().setDefaultButton(fermer);
     }
 
     private void imprimer() {
         PrintRequestAttributeSet reglages = new HashPrintRequestAttributeSet();
+        reglages.add(DialogTypeSelection.NATIVE);                // boîte d'impression de Windows, sinon celle de Java
         reglages.add(new JobName(nomFichier, Locale.getDefault()));
         reglages.add(MediaSizeName.ISO_A4);
         reglages.add(new MediaPrintableArea(MARGE_MM, MARGE_MM, 210 - 2 * MARGE_MM, 297 - 2 * MARGE_MM,

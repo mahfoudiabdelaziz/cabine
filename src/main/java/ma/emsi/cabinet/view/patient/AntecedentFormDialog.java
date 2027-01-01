@@ -10,6 +10,7 @@ import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.alert.Alert;
 import ma.emsi.cabinet.view.palette.combos.CustomEnumComboBox;
 import ma.emsi.cabinet.view.palette.fields.CustomTextField;
+import ma.emsi.cabinet.view.Ui;
 
 /** Formulaire large et structuré du référentiel d'antécédents. */
 public final class AntecedentFormDialog extends JDialog {
@@ -31,14 +32,12 @@ public final class AntecedentFormDialog extends JDialog {
                 current == null ? "Nouvel antécédent" : "Modifier l'antécédent",
                 ModalityType.APPLICATION_MODAL);
         this.current = current;
-        setMinimumSize(new Dimension(860, 680));
-        setSize(980, 760);
-        setLocationRelativeTo(owner);
         setLayout(new BorderLayout());
         getContentPane().setBackground(Theme.BACKGROUND);
         add(buildHeader(), BorderLayout.NORTH);
-        add(buildForm(), BorderLayout.CENTER);
+        add(Ui.defilant(buildForm()), BorderLayout.CENTER);
         add(buildFooter(action), BorderLayout.SOUTH);
+        Ui.ajuster(this, 980, 700);
         if (current != null) fill(current);
     }
 

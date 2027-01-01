@@ -10,6 +10,9 @@ import java.util.Date;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Rectangle;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -22,6 +25,7 @@ import javax.swing.SpinnerDateModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JDialog;
 
 import ma.emsi.cabinet.exception.CabinetException;
 import ma.emsi.cabinet.exception.RepositoryException;
@@ -94,6 +98,21 @@ public final class Ui {
         defilement.getViewport().setOpaque(false);
         defilement.getVerticalScrollBar().setUnitIncrement(18);
         return defilement;
+    }
+
+    /**
+     * Donne sa taille à une boîte de dialogue et la centre sur sa fenêtre : la place du contenu, au moins
+     * {@code largeur} × {@code hauteur}, sans dépasser l'écran. La barre de titre (différente sur chaque système)
+     * s'ajoute à cette taille : elle ne cache donc jamais les boutons du bas.
+     */
+    public static void ajuster(JDialog dialogue, int largeur, int hauteur) {
+        dialogue.pack();
+        Insets cadre = dialogue.getInsets();
+        Rectangle ecran = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        dialogue.setSize(
+                Math.min(ecran.width, Math.max(dialogue.getWidth(), largeur + cadre.left + cadre.right)),
+                Math.min(ecran.height, Math.max(dialogue.getHeight(), hauteur + cadre.top + cadre.bottom)));
+        dialogue.setLocationRelativeTo(dialogue.getOwner());
     }
 
     /** Largeurs souhaitées des colonnes, dans l'ordre du tableau. */

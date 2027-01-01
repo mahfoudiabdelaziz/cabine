@@ -43,8 +43,7 @@ public class ChoixDentDialog extends JDialog {
         setLayout(new BorderLayout());
         add(contenu, BorderLayout.CENTER);
         add(bas, BorderLayout.SOUTH);
-        setSize(new Dimension(1120, 560));
-        setLocationRelativeTo(parent);
+        Ui.ajuster(this, 1120, 530);
         vue.afficherDossier(idDossier);
     }
 }

@@ -119,9 +119,8 @@ public class Dent3DDialog extends JDialog {
         setLayout(new BorderLayout());
         add(contenu, BorderLayout.CENTER);
         add(bas, BorderLayout.SOUTH);
-        setSize(new Dimension(1200, 780));
-        setMinimumSize(new Dimension(980, 640));
-        setLocationRelativeTo(parent);
+        Ui.ajuster(this, 1200, 740);
+        setMinimumSize(new Dimension(980, 600));
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {

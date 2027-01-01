@@ -94,10 +94,9 @@ public class MouvementDialog extends JDialog {
         boutons.add(annuler);
         boutons.add(enregistrer);
         setLayout(new BorderLayout());
-        add(champs, BorderLayout.CENTER);
+        add(Ui.defilant(champs), BorderLayout.CENTER);
         add(boutons, BorderLayout.SOUTH);
         getRootPane().setDefaultButton(enregistrer);
-        setSize(new Dimension(520, entree ? 520 : 360));
-        setLocationRelativeTo(parent);
+        Ui.ajuster(this, 520, entree ? 480 : 330);
     }
 }

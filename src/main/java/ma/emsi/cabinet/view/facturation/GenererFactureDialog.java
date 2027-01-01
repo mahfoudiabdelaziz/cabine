@@ -64,7 +64,6 @@ public class GenererFactureDialog extends JDialog {
         contenu.add(boutons, BorderLayout.SOUTH);
         setContentPane(contenu);
         getRootPane().setDefaultButton(generer);
-        setSize(680, 190);
-        setLocationRelativeTo(parent);
+        Ui.ajuster(this, 680, 170);
     }
 }

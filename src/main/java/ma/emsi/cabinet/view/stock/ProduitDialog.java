@@ -81,11 +81,10 @@ public class ProduitDialog extends JDialog {
         boutons.add(annuler);
         boutons.add(enregistrer);
         setLayout(new BorderLayout());
-        add(champs, BorderLayout.CENTER);
+        add(Ui.defilant(champs), BorderLayout.CENTER);
         add(boutons, BorderLayout.SOUTH);
         getRootPane().setDefaultButton(enregistrer);
-        setSize(new Dimension(520, 520));
-        setLocationRelativeTo(parent);
+        Ui.ajuster(this, 520, 480);
     }
 
     static void ajouter(JPanel p, String libelle, JComponent champ) {

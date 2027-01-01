@@ -215,6 +215,12 @@ public class AgendaPanel extends JPanel {
         calendarView.setDate(LocalDate.now());
         calendarView.setTime(LocalTime.now());
         calendarView.showWeekPage();
+        // Nuit et heures de fermeture resserrées : la journée de travail tient à l'écran.
+        for (DayViewBase vue : List.of(calendarView.getWeekPage().getDetailedWeekView(),
+                calendarView.getDayPage().getDetailedDayView())) {
+            vue.setEarlyLateHoursStrategy(DayViewBase.EarlyLateHoursStrategy.SHOW_COMPRESSED);
+            vue.setHourHeightCompressed(6);
+        }
 
         racine = new BorderPane();
         racine.setPadding(new Insets(14));

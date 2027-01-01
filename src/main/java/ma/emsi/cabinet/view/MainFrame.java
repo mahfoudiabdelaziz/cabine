@@ -17,6 +17,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -93,6 +95,8 @@ import ma.emsi.cabinet.controller.patient.SuiviPatientController;
 public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
+    private static final int ESPACE_MENU = 4;
+    private static final int TAILLE_ICONE_MENU = 19;
     private static final String SALLE = "Salle d’attente";
     private static final DateTimeFormatter JOUR =
             DateTimeFormatter.ofPattern("EEEE d MMMM yyyy");                 // + langue choisie (voir barre du haut)
@@ -324,7 +328,7 @@ public class MainFrame extends JFrame {
     private void ajouterEntree(String nom, Runnable ouvrir) {
         ouvertures.put(nom, ouvrir);
         entrees.add(boutonMenu(nom, ouvrir));
-        entrees.add(Box.createVerticalStrut(4));
+        entrees.add(Box.createVerticalStrut(ESPACE_MENU));
     }
 
     /** Ouvre un écran comme un clic dans le menu (utilisé par les raccourcis du tableau de bord). */
@@ -492,16 +496,32 @@ public class MainFrame extends JFrame {
         defilement.setOpaque(false);
         defilement.getViewport().setOpaque(false);
         defilement.getVerticalScrollBar().setUnitIncrement(16);
+        defilement.getViewport().addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                resserrerMenu(defilement.getViewport().getHeight() - section.getHeight());
+            }
+        });
         menu.add(defilement, BorderLayout.CENTER);
 
         menu.add(construirePiedMenu(), BorderLayout.SOUTH);
         return menu;
     }
 
+    /** Écran peu haut : les entrées du menu se resserrent pour rester toutes visibles, avant de défiler. */
+    private void resserrerMenu(int hauteur) {
+        int parEntree = hauteur / Math.max(1, boutons.size()) - ESPACE_MENU;
+        int marge = Math.clamp((parEntree - TAILLE_ICONE_MENU) / 2, 5, 11);
+        for (JButton b : boutons.values()) {
+            b.setBorder(BorderFactory.createEmptyBorder(marge, 14, marge, 14));
+        }
+        entrees.revalidate();
+    }
+
     private JButton boutonMenu(String nom, Runnable action) {
         JButton b = new JButton(nom);
         b.putClientProperty(BoutonUI.VARIANTE, BoutonUI.MENU);
-        b.setIcon(Theme.symbol(iconeDuModule(nom), 19, Charte.TEXTE_DOUX));
+        b.setIcon(Theme.symbol(iconeDuModule(nom), TAILLE_ICONE_MENU, Charte.TEXTE_DOUX));
         b.setIconTextGap(12);
         b.setFont(Charte.police(Font.PLAIN, 14));
         b.setHorizontalAlignment(SwingConstants.LEADING);

@@ -82,7 +82,7 @@ public class CertificatFormDialog extends JDialog {
         contenu.setBackground(Charte.SURFACE);
         contenu.setBorder(BorderFactory.createEmptyBorder(22, 26, 8, 26));
         contenu.add(entete(), BorderLayout.NORTH);
-        contenu.add(formulaire(), BorderLayout.CENTER);
+        contenu.add(Ui.defilant(formulaire()), BorderLayout.CENTER);
 
         JButton annuler = Ui.boutonSecondaire("Annuler");
         annuler.addActionListener(e -> dispose());
@@ -97,8 +97,7 @@ public class CertificatFormDialog extends JDialog {
         add(contenu, BorderLayout.CENTER);
         add(boutons, BorderLayout.SOUTH);
         getRootPane().setDefaultButton(enregistrer);
-        setSize(new Dimension(600, 720));
-        setLocationRelativeTo(parent);
+        Ui.ajuster(this, 600, 690);
 
         brancher();
         adapterAuType();

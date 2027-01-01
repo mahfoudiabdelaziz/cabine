@@ -68,8 +68,8 @@ public class OrdonnanceFormDialog extends JDialog {
         contenu.add(construireLignes(), BorderLayout.CENTER);
         contenu.add(construireBas(), BorderLayout.SOUTH);
         setContentPane(contenu);
-        setSize(new Dimension(860, 640));
-        setLocationRelativeTo(parent);
+        tableLignes.setPreferredScrollableViewportSize(new Dimension(0, 150));
+        Ui.ajuster(this, 860, 610);
     }
 
     private JComponent construireEntete() {
