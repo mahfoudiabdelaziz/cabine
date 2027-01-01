@@ -15,6 +15,7 @@ import ma.emsi.cabinet.dto.response.consultation.RdvOptionDto;
 import ma.emsi.cabinet.exception.RepositoryException;
 import ma.emsi.cabinet.repository.api.consultation.ConsultationLookupRepo;
 import ma.emsi.cabinet.repository.jdbc.JdbcUtil;
+import ma.emsi.cabinet.repository.mysql.FileAttenteJdbc;
 
 /**
  * Lecture des tables des autres modules, avec leurs vrais noms :
@@ -85,7 +86,8 @@ public class ConsultationLookupRepoImpl implements ConsultationLookupRepo {
         String sql = """
                 SELECT r.id_rdv, r.debut, r.statut
                 FROM rendez_vous r JOIN dossiers_medicaux d ON d.id_patient = r.id_patient
-                WHERE d.id_dossier = ? AND r.id_medecin = ? AND r.statut IN ('ARRIVE', 'EN_COURS')
+                WHERE d.id_dossier = ? AND r.id_medecin = ?
+                  AND (r.statut='EN_COURS' OR (r.statut='ARRIVE' AND r.heure_arrivee BETWEEN CURRENT_DATE() AND NOW()))
                   AND NOT EXISTS (SELECT 1 FROM consultation c WHERE c.rdv_id = r.id_rdv)
                 ORDER BY r.debut
                 """;
@@ -104,13 +106,21 @@ public class ConsultationLookupRepoImpl implements ConsultationLookupRepo {
 
     @Override
     public RdvInfoDto findRdvPourMiseAJour(Long rdvId) {
+        // Même ordre de verrouillage que dans la salle, y compris depuis « Nouvelle consultation ».
+        Long medecin = medecinDuRdv(rdvId);
+        if (medecin == null) return null;
+        try {
+            if (!FileAttenteJdbc.verrouillerMedecin(connection, medecin)) return null;
+        } catch (SQLException e) {
+            throw new RepositoryException("Vérification du médecin impossible", e);
+        }
         // FOR UPDATE : deux postes ne peuvent pas lier le même RDV au même instant
         String sql = """
                 SELECT r.id_rdv, d.id_dossier, r.id_medecin, r.statut
                 FROM rendez_vous r LEFT JOIN dossiers_medicaux d ON d.id_patient = r.id_patient
-                WHERE r.id_rdv = ? FOR UPDATE
+                WHERE r.id_rdv = ? AND r.id_medecin = ? FOR UPDATE
                 """;
-        try (PreparedStatement ps = JdbcUtil.prepareStatement(connection, sql, false, rdvId);
+        try (PreparedStatement ps = JdbcUtil.prepareStatement(connection, sql, false, rdvId, medecin);
              ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
                 return null;
@@ -123,8 +133,26 @@ public class ConsultationLookupRepoImpl implements ConsultationLookupRepo {
         }
     }
 
+    private Long medecinDuRdv(Long rdvId) {
+        try (PreparedStatement ps = JdbcUtil.prepareStatement(connection,
+                "SELECT id_medecin FROM rendez_vous WHERE id_rdv = ?", false, rdvId);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getLong(1) : null;
+        } catch (SQLException e) {
+            throw new RepositoryException("Lecture du médecin impossible", e);
+        }
+    }
+
     @Override
     public boolean changerStatutRdv(Long rdvId, String statutAttendu, String nouveauStatut) {
+        if ("ARRIVE".equals(statutAttendu) && "EN_COURS".equals(nouveauStatut)) {
+            Long medecin = medecinDuRdv(rdvId);
+            try {
+                return medecin != null && FileAttenteJdbc.demarrer(connection, medecin, rdvId);
+            } catch (SQLException e) {
+                throw new RepositoryException("Prise en charge impossible", e);
+            }
+        }
         try (PreparedStatement ps = JdbcUtil.prepareStatement(connection,
                 "UPDATE rendez_vous SET statut = ? WHERE id_rdv = ? AND statut = ?", false,
                 nouveauStatut, rdvId, statutAttendu)) {

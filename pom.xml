@@ -11,7 +11,7 @@
     <description>Gestion de cabinet dentaire : Java Swing, JDBC, MySQL</description>
 
     <!-- Versions communes à toute l'équipe : ne pas les modifier sans en parler dans le groupe.
-         JavaFX a été retiré : les consignes du professeur imposent Swing (inclus dans le JDK). -->
+         Swing pour le socle ; JavaFX/CalendarFX uniquement pour le module Agenda. -->
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -37,6 +37,19 @@
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
+        </dependency>
+        <!-- Agenda (Souhaila) : calendrier JavaFX intégré dans Swing via JFXPanel. -->
+        <dependency>
+            <groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId><version>23.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId><artifactId>javafx-fxml</artifactId><version>23.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId><artifactId>javafx-swing</artifactId><version>23.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>com.calendarfx</groupId><artifactId>view</artifactId><version>12.1.0</version>
         </dependency>
     </dependencies>
 

@@ -1,19 +1,40 @@
 package ma.emsi.cabinet.view.patient;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.function.LongFunction;
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
+import ma.emsi.cabinet.dto.response.RendezVousPatientDto;
 import ma.emsi.cabinet.dto.response.patient.PatientDetailsDto;
+import ma.emsi.cabinet.view.model.patient.RendezVousPatientTableModel;
 import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.palette.table.DynamicDataTable;
+import ma.emsi.cabinet.view.theme.Pastille;
 
 /** Espace de travail complet du dossier médical d'un patient. */
 public class MedicalRecordPanel extends JPanel {
 
-    public MedicalRecordPanel(PatientDetailsDto patient, Runnable back) {
-        this(patient, back, null);
-    }
+    private final RendezVousPatientTableModel rendezVous = new RendezVousPatientTableModel();
+    private final JLabel totalRdv = new JLabel("…", JLabel.CENTER);
+    private final JLabel etatRdv = new JLabel();
+    private final JLabel etatConsultations = new JLabel();
+    private final Action actualiser;
 
-    public MedicalRecordPanel(PatientDetailsDto patient, Runnable back, Runnable edit) {
+    public MedicalRecordPanel(PatientDetailsDto patient, Runnable back, Runnable edit,
+                              LongFunction<List<RendezVousPatientDto>> charger) {
         super(new BorderLayout(Theme.SPACE_MD, Theme.SPACE_MD));
+        // Chaque dossier a son propre modèle et capture l'identifiant du patient, pas celui du dossier.
+        long idPatient = patient.id();
+        actualiser = new AbstractAction("Actualiser", Theme.symbol(Theme.Symbol.REFRESH, 15, Theme.PRIMARY)) {
+            @Override public void actionPerformed(ActionEvent event) {
+                chargerRendezVous(idPatient, charger);
+            }
+        };
         setBackground(Theme.BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(
                 Theme.SPACE_MD, Theme.SPACE_MD, Theme.SPACE_MD, Theme.SPACE_MD));
@@ -21,6 +42,7 @@ public class MedicalRecordPanel extends JPanel {
         add(buildPatientProfile(patient), BorderLayout.WEST);
         add(buildMedicalTabs(), BorderLayout.CENTER);
         add(buildStatistics(), BorderLayout.SOUTH);
+        chargerRendezVous(idPatient, charger);
     }
 
     private JPanel buildHeader(PatientDetailsDto patient, Runnable back, Runnable edit) {
@@ -88,10 +110,10 @@ public class MedicalRecordPanel extends JPanel {
         var tabs = new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
         tabs.setFont(Theme.font(java.awt.Font.BOLD, 14));
         tabs.setBackground(Theme.SURFACE); tabs.setForeground(Theme.TEXT);
-        addTab(tabs, "Rendez-vous", Theme.Symbol.APPOINTMENT,
-                "Les rendez-vous de ce patient apparaîtront ici.");
-        addTab(tabs, "Consultations", Theme.Symbol.CONSULTATION,
-                "L'historique des consultations apparaîtra ici.");
+        tabs.addTab("Rendez-vous", Theme.symbol(Theme.Symbol.APPOINTMENT, 17, Theme.PRIMARY),
+                ongletRendezVous(etatRdv));
+        tabs.addTab("Consultations", Theme.symbol(Theme.Symbol.CONSULTATION, 17, Theme.PRIMARY),
+                ongletRendezVous(etatConsultations));
         addTab(tabs, "Ordonnances", Theme.Symbol.PRESCRIPTION,
                 "Les prescriptions et ordonnances apparaîtront ici.");
         addTab(tabs, "Certificats", Theme.Symbol.CERTIFICATE,
@@ -99,6 +121,89 @@ public class MedicalRecordPanel extends JPanel {
         addTab(tabs, "Situation financière", Theme.Symbol.FINANCE,
                 "Les règlements, factures et soldes apparaîtront ici.");
         return tabs;
+    }
+
+    private JPanel ongletRendezVous(JLabel etat) {
+        var panneau = new JPanel(new BorderLayout(0, Theme.SPACE_SM));
+        panneau.setBackground(Theme.SURFACE);
+        panneau.setBorder(BorderFactory.createEmptyBorder(12, 10, 10, 10));
+        var barre = new JPanel(new BorderLayout(8, 0));
+        barre.setOpaque(false);
+        etat.setFont(Theme.font(Font.BOLD, 13));
+        barre.add(etat, BorderLayout.CENTER);
+        barre.add(new JButton(actualiser), BorderLayout.EAST);
+        panneau.add(barre, BorderLayout.NORTH);
+
+        var grille = new DynamicDataTable(rendezVous);
+        JTable table = grille.getTable();
+        int[] largeurs = {110, 122, 151, 115, 100};
+        int largeurTableau = java.util.Arrays.stream(largeurs).sum();
+        for (int i = 0; i < largeurs.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
+        }
+        table.getColumnModel().getColumn(0).setMinWidth(largeurs[0]);
+        table.getColumnModel().getColumn(1).setMinWidth(largeurs[1]);
+        // Sur petit écran, permettre le défilement horizontal.
+        var viewport = grille.getScrollPane().getViewport();
+        viewport.addComponentListener(new ComponentAdapter() {
+            @Override public void componentResized(ComponentEvent event) {
+                table.setAutoResizeMode(viewport.getWidth() < largeurTableau
+                        ? JTable.AUTO_RESIZE_OFF : JTable.AUTO_RESIZE_ALL_COLUMNS);
+            }
+        });
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(JTable t, Object valeur,
+                    boolean selection, boolean focus, int ligne, int colonne) {
+                putClientProperty("html.disable", Boolean.TRUE);
+                super.getTableCellRendererComponent(t, valeur, selection, focus, ligne, colonne);
+                setToolTipText(" " + getText());
+                return this;
+            }
+        });
+        table.getColumnModel().getColumn(4).setCellRenderer((t, val, sel, focus, row, col) ->
+                Pastille.statut((String) val));
+        panneau.add(grille, BorderLayout.CENTER);
+        return panneau;
+    }
+
+    private void etatRendezVous(String texte, Color couleur) {
+        for (var label : List.of(etatRdv, etatConsultations)) {
+            label.setText(texte);
+            label.setToolTipText(texte);
+            label.setForeground(couleur);
+        }
+    }
+
+    private void chargerRendezVous(long idPatient, LongFunction<List<RendezVousPatientDto>> charger) {
+        if (!actualiser.isEnabled()) return;
+        actualiser.setEnabled(false);
+        totalRdv.setText("…");
+        rendezVous.remplacer(List.of());
+        etatRendezVous("Chargement des rendez-vous…", Theme.TEXT_MUTED);
+        new SwingWorker<List<RendezVousPatientDto>, Void>() {
+            @Override protected List<RendezVousPatientDto> doInBackground() {
+                return charger.apply(idPatient);
+            }
+
+            @Override protected void done() {
+                try {
+                    rendezVous.remplacer(get());
+                    int nombre = rendezVous.getRowCount();
+                    totalRdv.setText(Integer.toString(nombre));
+                    etatRendezVous(nombre == 0 ? "Aucun rendez-vous pour ce patient."
+                            : "Rendez-vous du patient (" + nombre + ")", Theme.TEXT);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    totalRdv.setText("—");
+                    etatRendezVous("Chargement interrompu.", Theme.ERROR);
+                } catch (ExecutionException e) {
+                    totalRdv.setText("—");
+                    etatRendezVous("Rendez-vous indisponibles. Réessayez.", Theme.ERROR);
+                } finally {
+                    actualiser.setEnabled(true);
+                }
+            }
+        }.execute();
     }
 
     private void addTab(JTabbedPane tabs, String title, Theme.Symbol symbol, String emptyMessage) {
@@ -114,7 +219,7 @@ public class MedicalRecordPanel extends JPanel {
     private JPanel buildStatistics() {
         var footer = new JPanel(new FlowLayout(FlowLayout.CENTER, Theme.SPACE_MD, 0));
         footer.setOpaque(false);
-        footer.add(stat("0", "Rendez-vous", Theme.Symbol.APPOINTMENT));
+        footer.add(stat(totalRdv, "Rendez-vous", Theme.Symbol.APPOINTMENT));
         footer.add(stat("0", "Consultations", Theme.Symbol.CONSULTATION));
         footer.add(stat("0", "Ordonnances", Theme.Symbol.PRESCRIPTION));
         footer.add(stat("0", "Certificats", Theme.Symbol.CERTIFICATE));
@@ -123,10 +228,14 @@ public class MedicalRecordPanel extends JPanel {
     }
 
     private JPanel stat(String value, String label, Theme.Symbol symbol) {
+        return stat(new JLabel(value, JLabel.CENTER), label, symbol);
+    }
+
+    private JPanel stat(JLabel number, String label, Theme.Symbol symbol) {
         var card = new JPanel(new GridLayout(0, 1)); card.setBackground(Theme.SURFACE);
         card.setPreferredSize(new Dimension(145, 62));
         card.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        var number = new JLabel(value, Theme.symbol(symbol, 15, Theme.ACCENT), JLabel.CENTER);
+        number.setIcon(Theme.symbol(symbol, 15, Theme.ACCENT));
         number.setFont(Theme.font(java.awt.Font.BOLD, 17)); number.setForeground(Theme.PRIMARY);
         var caption = new JLabel(label, JLabel.CENTER); caption.setForeground(Theme.TEXT_MUTED);
         caption.setFont(Theme.font(java.awt.Font.PLAIN, 11)); card.add(number); card.add(caption);
