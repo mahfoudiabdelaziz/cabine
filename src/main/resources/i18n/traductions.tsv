@@ -17,7 +17,9 @@ Ab positif	AB positive	AB موجب
 Absent	No-show	غائب
 Absente	Missing	غائبة
 Accès non autorisé pour le rôle {0}.	Access denied for the {0} role.	الدخول غير مسموح لدور {0}.
+Accès réservé au personnel autorisé.	Access restricted to authorised staff.	الدخول مخصص للموظفين المرخّص لهم فقط.
 Accédez à votre espace de travail	Access your workspace	ادخل إلى مساحة عملك
+Accédez à votre espace de travail.	Access your workspace.	ادخل إلى مساحة عملك.
 Acte	Procedure	الإجراء
 Acte du catalogue	Catalog procedure	إجراء من الدليل
 Acte introuvable	Procedure not found	الإجراء غير موجود
@@ -40,6 +42,7 @@ Adresse	Address	العنوان
 Adresse complète	Full address	العنوان الكامل
 Adresse email	Email address	البريد الإلكتروني
 Adresse email invalide	Invalid email address	بريد إلكتروني غير صالح
+Afficher le mot de passe	Show password	إظهار كلمة المرور
 Age	Age	العمر
 Ajouter l'acte	Add procedure	إضافة الإجراء
 Ajouter l'antécédent	Add history item	إضافة سابقة
@@ -223,6 +226,7 @@ Dent requise	Tooth required	السن مطلوبة
 Dent {0}	Tooth {0}	السن {0}
 Dent {0} – {1}	Tooth {0} – {1}	السن {0} – {1}
 DentalSoft - Connexion	DentalSoft - Sign in	DentalSoft - تسجيل الدخول
+DentalSoft – Connexion	DentalSoft – Sign in	DentalSoft – تسجيل الدخول
 Dents	Teeth	الأسنان
 Dernier rappel	Last reminder	آخر تذكير
 Derniers mouvements	Latest movements	آخر الحركات
@@ -263,6 +267,7 @@ Email	Email	البريد الإلكتروني
 En cours	In progress	جارية
 EN COURS	IN PROGRESS	جارية
 En stock	In stock	في المخزون
+En toute simplicité.	Made simple.	بكل بساطة.
 Encaisser	Collect	تحصيل
 Encaisser un paiement	Record a payment	تسجيل دفعة
 English	English	English
@@ -477,6 +482,7 @@ MainFrame ouverte sans utilisateur connecté	MainFrame opened with no signed-in 
 Maladie chronique	Chronic disease	مرض مزمن
 Maladie hereditaire	Hereditary disease	مرض وراثي
 MANDIBULE (BAS)	MANDIBLE (LOWER)	الفك السفلي
+Masquer le mot de passe	Hide password	إخفاء كلمة المرور
 MAXILLAIRE (HAUT)	MAXILLA (UPPER)	الفك العلوي
 MENU	MENU	القائمة
 Message envoyé	Message sent	تم إرسال الرسالة
@@ -777,8 +783,11 @@ Vide = tarif du catalogue ({0})	Empty = catalog price ({0})	فارغ = سعر ا
 Ville	City	المدينة
 Virement	Bank transfer	تحويل بنكي
 Voir le profil	View profile	عرض الملف الشخصي
+Votre cabinet.	Your clinic.	عيادتك.
 Votre compte médecin est désactivé : reconnectez-vous.	Your doctor account is disabled: sign in again.	حسابك كطبيب معطّل: سجّل الدخول من جديد.
+Votre identifiant	Your username	اسم المستخدم الخاص بك
 Votre login	Your username	اسم المستخدم
+Votre mot de passe	Your password	كلمة المرور الخاصة بك
 Vous ne pouvez pas désactiver votre propre compte ni retirer votre rôle ADMIN.	You cannot disable your own account or remove your ADMIN role.	لا يمكنك تعطيل حسابك ولا سحب دور المدير منه.
 Vous ne pouvez pas désactiver votre propre compte.	You cannot disable your own account.	لا يمكنك تعطيل حسابك.
 Vue 3/4	3/4 view	منظر 3/4

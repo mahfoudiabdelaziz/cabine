@@ -9,6 +9,9 @@ Les vues ne doivent pas coder directement ces chemins. Elles passent par `Theme`
 Les images de la vue de connexion de DentalPro ne sont pas reprises : la connexion est assurée par le
 socle du projet (`LoginFrame`).
 
+- `images/auth/cabinet-connexion.jpg` : photo de la moitié gauche de l'écran de connexion, tirée de la maquette
+  de l'écran, sans texte (logo, accroche et pied de page sont dessinés par `LoginFrame`, donc traduits).
+
 Les PNG Lucide sont distribués sous licence ISC, reproduite dans
 `icons/lucide/LICENSE-LUCIDE.txt`.
 

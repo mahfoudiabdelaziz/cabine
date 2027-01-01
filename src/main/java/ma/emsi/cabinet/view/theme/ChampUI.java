@@ -70,7 +70,10 @@ public class ChampUI extends BasicTextFieldUI {
             FontMetrics fm = g2.getFontMetrics();
             int hauteurUtile = champ.getHeight() - marges.top - marges.bottom;
             int y = marges.top + (hauteurUtile - fm.getHeight()) / 2 + fm.getAscent();
-            g2.drawString(ma.emsi.cabinet.view.langue.Traducteur.t(aide), marges.left + 1, y);
+            String texte = ma.emsi.cabinet.view.langue.Traducteur.t(aide);
+            int x = champ.getComponentOrientation().isLeftToRight() ? marges.left + 1
+                    : champ.getWidth() - marges.right - fm.stringWidth(texte) - 1;     // arabe : à droite, comme la saisie
+            g2.drawString(texte, x, y);
             g2.dispose();
         }
     }
