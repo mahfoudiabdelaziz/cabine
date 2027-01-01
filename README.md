@@ -32,6 +32,7 @@ Modules ajoutés par Abdelaziz dans la version finale :
 | Cabinet | Création et configuration par l'administrateur : coordonnées, ICE, jours et heures d'ouverture, durée d'un rendez-vous. L'agenda refuse un créneau en dehors des horaires ; les documents imprimés portent cet en-tête |
 | Notifications | Une cloche annonce en direct dans l'autre session : patient arrivé, patient appelé, situation financière mise à jour, paiement reçu |
 | Caisse | Encaissements du jour, totaux par mode de paiement, total du mois ; dépenses et solde pour le médecin |
+| Dossier médical | Consultations, ordonnances, certificats et factures du patient réunis dans sa fiche ; la secrétaire ne voit que la partie financière (secret médical) |
 | Certificats | Rédaction, aperçu, impression, annulation |
 | Schéma dentaire | 32 dents FDI, 5 faces par dent, vue 3D (JavaFX), choix de la dent d'un acte |
 | Rappels | Rappel de rendez-vous par WhatsApp ou SMS, canal choisi par la secrétaire |
