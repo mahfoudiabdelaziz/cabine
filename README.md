@@ -4,9 +4,12 @@ Projet de groupe EMSI (4IIR, Java avancée) : application de bureau **Java Swing
 demandée par le professeur (Domain, DTO, Repository, Service, Controller, View, configuration avec `ApplicationContext`
 et `application.properties`).
 
-Ce dépôt contient au départ **uniquement le socle** (Abdelaziz). Chaque membre y ajoute **son module lui-même**, avec
-**son propre compte GitHub**, dans sa branche, puis par une Pull Request vers `develop`. L'historique Git montre ainsi qui a
-écrit quoi.
+L'application suit le parcours d'un patient, du premier rendez-vous jusqu'au paiement, avec trois sessions :
+**administrateur** (cabinet et comptes), **secrétaire** (patients, agenda, salle d'attente, factures, caisse) et
+**médecin** (consultation, actes, ordonnances, certificats).
+
+Chaque membre a écrit **son module lui-même**, avec **son propre compte GitHub**, dans sa branche, puis par une Pull
+Request vers `develop`. L'historique Git montre ainsi qui a écrit quoi.
 
 L'ancienne application `cabine_dont` sert seulement de référence (écrans, règles) : on n'en copie pas le code.
 
@@ -14,24 +17,33 @@ L'ancienne application `cabine_dont` sert seulement de référence (écrans, rè
 
 | Membre | Module | Branche |
 |---|---|---|
-| Abdelaziz | Socle : configuration, IoC, connexion MySQL, utilisateurs, authentification ; intégration | `feature/abdelaziz-socle`, `feature/abdelaziz-patient` |
-| Aya | Fenêtre principale (design), tableau de bord, charges | `feature/aya-dashboard` |
-| Hamza | Ordonnances et médicaments | `feature/hamza-ordonnances` |
-| Souhaila | Médecins, rendez-vous, file d'attente | `feature/souhaila-rendezvous` |
-| Marouan | Consultations et actes | `feature/marouan-consultations` |
-| Zakaria | Factures et paiements | `feature/zakaria-factures` |
-| Abdelaziz | Certificats médicaux (rédaction, aperçu, impression, annulation) | `feature/abdelaziz-certificat` |
+| Abdelaziz Mahfoudi | Socle : configuration, IoC, connexion MySQL, utilisateurs, authentification ; thème de l'interface ; intégration | `feature/abdelaziz-socle`, `feature/abdelaziz-ui`, `feature/abdelaziz-login`, `feature/abdelaziz-version-finale` |
+| Aya Benbouchaib | Tableau de bord et charges | `feature/aya-dasboard` |
+| Hamza Ettini | Ordonnances et médicaments | `feature/hamza-ordonnances` |
+| Souhaila Essafi | Agenda, salle d'attente, indisponibilités des médecins | `feature/rdv-souhaila` |
+| Marouan Soumi | Consultations et actes | `feature/marouan-consultations` |
+| Zakaria Chahir Idrissi | Factures et paiements | `feature/zakaria-facturation` |
 | (professeur) | Patients, dossiers médicaux, antécédents : module Patient de DentalPro, intégré par Abdelaziz | `feature/abdelaziz-patient` |
-| Abdelaziz | Schéma dentaire dans la consultation : 32 dents FDI, 5 faces par dent, vue 3D (JavaFX), choix de la dent d'un acte | `feature/abdelaziz-schema-dentaire` |
-| Abdelaziz | Rappels de rendez-vous par WhatsApp ou SMS (canal choisi par la secrétaire) | `feature/abdelaziz-rappels` |
-| Abdelaziz | Stock des médicaments et produits : lots, péremptions, alertes, entrées et sorties | `feature/abdelaziz-stock` |
+
+Modules ajoutés par Abdelaziz dans la version finale :
+
+| Module | Contenu |
+|---|---|
+| Cabinet | Création et configuration par l'administrateur : coordonnées, ICE, jours et heures d'ouverture, durée d'un rendez-vous. L'agenda refuse un créneau en dehors des horaires ; les documents imprimés portent cet en-tête |
+| Notifications | Une cloche annonce en direct dans l'autre session : patient arrivé, patient appelé, situation financière mise à jour, paiement reçu |
+| Caisse | Encaissements du jour, totaux par mode de paiement, total du mois ; dépenses et solde pour le médecin |
+| Certificats | Rédaction, aperçu, impression, annulation |
+| Schéma dentaire | 32 dents FDI, 5 faces par dent, vue 3D (JavaFX), choix de la dent d'un acte |
+| Rappels | Rappel de rendez-vous par WhatsApp ou SMS, canal choisi par la secrétaire |
+| Stock | Lots, péremptions, alertes, entrées et sorties |
+| Langues | Français, anglais, arabe (écran de droite à gauche) |
 
 ## Versions (les mêmes pour tous)
 
 | Outil | Version |
 |---|---|
 | Java (JDK) | 21 |
-| Interface | Swing (inclus dans le JDK) |
+| Interface | Swing (inclus dans le JDK) ; JavaFX 23.0.2 et CalendarFX 12.1.0 pour l'agenda et la vue 3D |
 | MySQL | 8.4 (Docker) |
 | Bibliothèques | `mysql-connector-j` 8.4.0, `jbcrypt` 0.4, JUnit 5.11 |
 
@@ -43,6 +55,7 @@ Ne modifiez pas `pom.xml` sans en parler dans le groupe.
 1. Base de données (Docker Desktop lancé) : `docker compose up -d`
    (`src/main/resources/db/schema.sql` est chargé au premier démarrage).
    Après une modification de `schema.sql` : `docker compose down -v` puis `docker compose up -d`.
+   Si Docker répond *container name "/dentalsoft-mysql" is already in use* : `docker rm -f dentalsoft-mysql`, puis recommencer.
 2. Copier `application.properties.example` en `application.properties` (à la racine du projet). Ce fichier n'est jamais
    poussé sur Git.
 3. Lancer `ma.emsi.cabinet.Main` dans IntelliJ, ou `mvn compile exec:java`.
@@ -50,6 +63,34 @@ Ne modifiez pas `pom.xml` sans en parler dans le groupe.
 
 Comptes de démonstration (base de développement uniquement) : `admin` / `Admin@2026`,
 `dr.alami` et `dr.bennani` / `Medecin@2026`, `sara` / `Secret@2026`.
+
+### Passer d'une ancienne version à celle-ci
+
+La base et la configuration ont changé. Une seule fois, à la racine du projet :
+
+```bash
+docker rm -f dentalsoft-mysql          # supprime l'ancien conteneur (l'ancienne base reste dans son volume)
+docker compose up -d                   # crée la nouvelle base avec toutes les tables
+cp application.properties.example application.properties      # Windows : copy
+```
+
+Au démarrage, l'application compare la base avec `schema.sql` et prévient si elle est trop ancienne.
+
+## Scénario de démonstration
+
+Au premier lancement, le cabinet n'existe pas encore : c'est l'administrateur qui le crée.
+
+1. **Administrateur** (`admin`) : *Cabinet* → saisir les coordonnées et les horaires → *Créer le cabinet* ; puis
+   *Utilisateurs* → créer un compte médecin et un compte secrétaire.
+2. **Secrétaire** : *Patients* → *Nouveau patient* ; *Agenda* → *+ Nouveau RDV* (un créneau occupé, indisponible ou hors
+   horaires est refusé) ; *Accueil patient* → choisir le patient et son rendez-vous du jour → *Enregistrer l'arrivée*.
+3. **Médecin** : la cloche annonce l'arrivée ; *Salle d'attente* → *Prendre le suivant* → *Ouvrir la consultation* ;
+   ajouter les actes → *Enregistrer* → *Clôturer la consultation*.
+4. **Secrétaire** : la cloche annonce la situation financière mise à jour → *Ouvrir* → *Générer la facture* →
+   *Aperçu / PDF* (imprimer ou enregistrer) → *Encaisser un paiement* → *Caisse*.
+
+Le test `parcours/ParcoursPatientMySqlTest` joue ce scénario complet sur la vraie base. Pour montrer les notifications
+en direct, lancer l'application deux fois : une fenêtre pour la secrétaire, une pour le médecin.
 
 ## Architecture
 
@@ -66,7 +107,7 @@ src/main/java/ma/emsi/cabinet/
 ├── controller/          reçoit les actions des écrans, construit les DTO, appelle les services
 ├── view/                Swing : MainFrame, un dossier par module (view/utilisateur = LoginFrame…), view/model = modèles de table
 │   └── theme/           thème de l'application : Charte (couleurs, police), dessin des boutons, champs, tableaux…
-├── util/                Validation, TelephoneMaroc ; util/utilisateur = PasswordEncoder (BCrypt)
+├── util/                Validation, TelephoneMaroc, MontantEnLettres, PdfImages ; util/utilisateur = PasswordEncoder (BCrypt)
 └── exception/           CabinetException, ValidationException, AuthException, AccessDeniedException...
 ```
 
@@ -77,6 +118,11 @@ repository écrit du SQL.
 `component.xxx`). Au démarrage, chaque classe est chargée avec `Class.forName`, son constructeur public est lu par Reflection,
 ses dépendances sont créées d'abord puis injectées par `newInstance(...)` (une instance par classe). Changer une
 implémentation = changer une ligne du fichier, sans recompiler.
+
+**Décorateur** : les notifications n'ont pas modifié le code des autres modules. `RendezVousServiceNotifiant`,
+`ConsultationServiceNotifiant` et `PaiementServiceNotifiant` implémentent la même interface que le service d'origine, le
+reçoivent dans leur constructeur, l'appellent, puis ajoutent l'annonce. Il suffit de les déclarer à la place du service
+dans `application.properties`.
 
 ## Ajouter son module
 
@@ -93,6 +139,8 @@ implémentation = changer une ligne du fichier, sans recompiler.
 Dans un écran, prendre les couleurs dans `Charte` (pas de `new Color(...)` en dur), `Ui.bouton(...)` pour l'action
 principale, `Ui.boutonSecondaire(...)` pour les autres, `PanneauCarte` pour un bloc blanc arrondi, et
 `champ.putClientProperty(ChampUI.INDICATION, "texte d'aide")` pour un texte grisé dans un champ vide.
+`Ui.largeurs(table, ...)` règle les colonnes, `Ui.aDroite(table, ...)` aligne les montants et `Ui.defilant(...)` fait défiler
+un formulaire quand l'écran est petit (l'application est prévue à partir de 1280 × 720).
 
 Modèle à suivre : le module Utilisateurs (`UtilisateurController` → `UtilisateurService` → `UtilisateurRepository` →
 `MySqlUtilisateurRepository`).
@@ -120,7 +168,8 @@ choisit en haut à droite (et sur l'écran de connexion) ; elle est mémorisée 
 (une ligne par texte : `français<TAB>anglais<TAB>arabe`, avec `{0}`, `{1}` pour une valeur variable). En arabe,
 l'écran passe de droite à gauche (le schéma dentaire et la dent 3D gardent leur sens). Pour son module : ajouter
 ses textes au dictionnaire ; un texte dessiné à la main (`drawString`) passe par `Traducteur.t("...")`. Un texte
-absent du dictionnaire reste en français. Les certificats, factures imprimées et SMS restent en français.
+absent du dictionnaire reste en français. Un écran JavaFX appelle une fois `TraductionFx.suivre(racine)`. Les
+certificats, ordonnances, factures imprimées et SMS restent en français.
 
 ## Pousser son travail (chacun avec son compte)
 

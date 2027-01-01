@@ -1,6 +1,9 @@
 # Base MySQL 8.4 commune à toute l'équipe.
 # Lancer :                         docker compose up -d
 # Recréer la base (schema.sql) :   docker compose down -v   puis   docker compose up -d
+# Erreur « container name "/dentalsoft-mysql" is already in use » (conteneur d'une ancienne version) :
+#                                  docker rm -f dentalsoft-mysql   puis   docker compose up -d
+name: dentalsoft-g19               # même projet Compose, quel que soit le nom du dossier du clone
 services:
   mysql:
     image: mysql:8.4

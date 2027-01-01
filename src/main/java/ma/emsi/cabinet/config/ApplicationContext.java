@@ -248,7 +248,7 @@ public class ApplicationContext {
             if (implementation == null) {
                 throw new ConfigurationException("Aucune implémentation déclarée pour " + type.getName()
                         + ". Ajoutez une ligne « service.xxx=<classe> » (ou dao., repository., controller., component.) "
-                        + "dans application.properties.");
+                        + "dans application.properties, ou recopiez application.properties.example s'il est plus récent.");
             }
             return implementation;
         }
