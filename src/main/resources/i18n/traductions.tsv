@@ -119,6 +119,7 @@ Aucun	None	لا شيء
 Aucun acte enregistré sur cette dent.	No procedure recorded on this tooth.	لا يوجد إجراء مسجل على هذه السن.
 Aucun antécédent déclaré	No history declared	لا توجد سوابق مصرّح بها
 Aucun cabinet pour le moment : créez-le, puis ajoutez les comptes de l'équipe.	No clinic yet: create it, then add the team accounts.	لا توجد عيادة بعد: أنشئها ثم أضف حسابات الفريق.
+Aucun certificat pour ce patient.	No certificate for this patient.	لا توجد شهادة لهذا المريض.
 Aucun constat : toutes les dents sont saines	No findings: all teeth are healthy	لا ملاحظات: كل الأسنان سليمة
 Aucun dossier patient : créez-le dans l'écran Patients.	No patient record: create it in the Patients screen.	لا يوجد ملف مريض: أنشئه في شاشة المرضى.
 Aucun dossier trouvé. Pour créer un dossier, ouvrez la rubrique Patients.	No record found. To create one, open the Patients section.	لم يُعثر على أي ملف. لإنشاء ملف، افتح قسم المرضى.
@@ -142,11 +143,14 @@ Aucune consultation clôturée à facturer.	No closed consultation to invoice.	�
 Aucune consultation en cours.	No consultation in progress.	لا توجد استشارة جارية.
 Aucune consultation pour ce médecin : l'ordonnance ne peut pas être émise.	No consultation for this doctor: the prescription cannot be issued.	لا توجد استشارة لهذا الطبيب: لا يمكن إصدار الوصفة.
 Aucune consultation pour ce patient	No consultation for this patient	لا توجد استشارة لهذا المريض
+Aucune consultation pour ce patient.	No consultation for this patient.	لا توجد استشارة لهذا المريض.
 Aucune consultation terminée aujourd’hui.	No consultation completed today.	لا توجد استشارة منتهية اليوم.
 Aucune donnée chargée	No data loaded	لا توجد بيانات محمّلة
 Aucune donnée saisie.	Nothing was entered.	لم يتم إدخال أي بيانات.
+Aucune facture pour ce patient.	No invoice for this patient.	لا توجد فاتورة لهذا المريض.
 Aucune indisponibilité.	No unavailability.	لا توجد فترات غياب.
 Aucune notification pour le moment.	No notifications at the moment.	لا توجد إشعارات حاليًا.
+Aucune ordonnance pour ce patient.	No prescription for this patient.	لا توجد وصفة لهذا المريض.
 Aujourd'hui	Today	اليوم
 aujourd'hui	today	اليوم
 Aujourd’hui	Today	اليوم
@@ -212,6 +216,7 @@ Chargement…	Loading…	جارٍ التحميل…
 Charges	Expenses	المصاريف
 Charges du cabinet	Clinic expenses	مصاريف العيادة
 Chirurgie anterieure	Past surgery	جراحة سابقة
+Chirurgie antérieure	Previous surgery	جراحة سابقة
 Choisir la dent de l'acte	Choose the procedure's tooth	اختر سن الإجراء
 Choisir sur le schéma	Pick on the chart	اختيار من المخطط
 Choisir un médecin	Choose a doctor	اختر طبيبًا
@@ -313,6 +318,7 @@ Consultations terminées aujourd’hui	Consultations completed today	الاست�
 Consulter le rendez-vous	View the appointment	عرض الموعد
 Contact d'urgence	Emergency contact	جهة اتصال للطوارئ
 Contre indication	Contraindication	مانع طبي
+Contre-indication	Contraindication	مانع طبي
 Couronne	Crown	تاج
 Critique	Critical	حرجة
 Création	Creation	الإنشاء
@@ -362,6 +368,7 @@ Distale	Distal	وحشية
 distale	distal	وحشية
 Document envoyé à l'imprimante.	Document sent to the printer.	أُرسل المستند إلى الطابعة.
 Document PDF	PDF document	مستند PDF
+Données indisponibles. Réessayez.	Data unavailable. Please try again.	البيانات غير متاحة. أعد المحاولة.
 Données non actualisées. Vérifiez la connexion puis cliquez sur Actualiser.	Data not refreshed. Check the connection, then click Refresh.	بيانات غير محدثة. تحقق من الاتصال ثم انقر على تحديث.
 Dossier	Record	الملف
 Dossier #{0}	Record #{0}	الملف رقم {0}
@@ -494,6 +501,7 @@ Générer la facture	Create invoice	إنشاء الفاتورة
 Générer une facture	Create an invoice	إنشاء فاتورة
 Gérer les antécédents	Manage history	تسيير السوابق
 Habitude a risque	Risky habit	عادة خطرة
+Habitude à risque	Risky habit	عادة خطرة
 Heure	Time	الساعة
 hier	yesterday	أمس
 Historique des charges	Expense history	سجل المصاريف
@@ -699,6 +707,7 @@ L’arrivée est réservée aux rendez-vous du jour.	Arrivals are only for today
 MainFrame ouverte sans utilisateur connecté	MainFrame opened with no signed-in user	فُتحت MainFrame بدون مستخدم متصل
 Maladie chronique	Chronic disease	مرض مزمن
 Maladie hereditaire	Hereditary disease	مرض وراثي
+Maladie héréditaire	Hereditary disease	مرض وراثي
 MANDIBULE (BAS)	MANDIBLE (LOWER)	الفك السفلي
 Mardi	Tuesday	الثلاثاء
 mardi	Tuesday	الثلاثاء
@@ -707,8 +716,8 @@ MAXILLAIRE (HAUT)	MAXILLA (UPPER)	الفك العلوي
 MENU	MENU	القائمة
 Mercredi	Wednesday	الأربعاء
 mercredi	Wednesday	الأربعاء
-Message à envoyer	Message to send	نص الرسالة
 Message préparé dans WhatsApp, envoyé par l'utilisateur.	Message prepared in WhatsApp, sent by the user.	رسالة محضَّرة في واتساب، أرسلها المستخدم.
+Message à envoyer	Message to send	نص الرسالة
 Mode de paiement	Payment method	طريقة الأداء
 Mode de paiement *	Payment method *	طريقة الدفع *
 Modification	Edit	التعديل
@@ -984,6 +993,7 @@ réactivé.	reactivated.	أُعيد تفعيله.
 Rédaction, aperçu et impression des certificats • espace médecin	Writing, previewing and printing certificates • doctor area	تحرير ومعاينة وطباعة الشهادات • فضاء الطبيب
 Référentiel des antécédents	History reference list	مرجع السوابق
 Référentiel médical proposé lors de l'enregistrement et du suivi d'un patient	Medical reference list offered when registering and following a patient	مرجع طبي يُقترح عند تسجيل المريض ومتابعته
+Réservé au médecin (secret médical).	For the dentist only (medical confidentiality).	خاص بالطبيب (السر الطبي).
 Rétablir le modèle	Restore template	استعادة النموذج
 Rôle	Role	الدور
 Rôle *	Role *	الدور *
@@ -1162,8 +1172,10 @@ Year	Year	السنة
 {0} acte(s), du plus récent au plus ancien.	{0} procedure(s), newest first.	{0} إجراء، من الأحدث إلى الأقدم.
 {0} appelle {1} : faites entrer le patient.	{0} is calling {1}: please send the patient in.	{0} ينادي على {1}: أدخلوا المريض.
 {0} caractères • {1} SMS	{0} characters • {1} SMS	{0} حرفًا • {1} رسالة نصية
+{0} certificat(s)	{0} certificate(s)	{0} شهادة
 {0} certificat(s) dont {1} annulé(s)	{0} certificate(s), {1} cancelled	{0} شهادة، منها {1} ملغاة
 {0} certificat(s){1}	{0} certificate(s){1}	{0} شهادة{1}
+{0} consultation(s)	{0} consultation(s)	{0} استشارة
 {0} DH	{0} DH	{0} درهم
 {0} doit avoir exactement un constructeur public (trouvé : {1})	{0} must have exactly one public constructor (found: {1})	يجب أن يكون لـ {0} مُنشئ عام واحد بالضبط (الموجود: {1})
 {0} encaissement(s)	{0} receipt(s)	{0} عملية أداء
@@ -1172,12 +1184,14 @@ Year	Year	السنة
 {0} est en salle d'attente (rendez-vous de {1}).	{0} is in the waiting room ({1} appointment).	{0} في قاعة الانتظار (موعد الساعة {1}).
 {0} est en salle d'attente (sans rendez-vous).	{0} is in the waiting room (walk-in).	{0} في قاعة الانتظار (بدون موعد).
 {0} est obligatoire.	{0} is required.	{0} إلزامي.
+{0} facture(s)	{0} invoice(s)	{0} فاتورة
 {0} h {1}	{0} h {1}	{0} س {1}
 {0} inférieure droite	{0}, lower right	{0} (سفلية يمنى)
 {0} inférieure gauche	{0}, lower left	{0} (سفلية يسرى)
 {0} j · {1} → {2}	{0} d · {1} → {2}	{0} يوم · {1} → {2}
 {0} min	{0} min	{0} د
 {0} non lue(s)	{0} unread	{0} غير مقروءة
+{0} ordonnance(s)	{0} prescription(s)	{0} وصفة
 {0} pour ce rendez-vous ?	{0} for this appointment?	{0} لهذا الموعد؟
 {0} RDV à déplacer	{0} appointment(s) to move	{0} موعد (مواعيد) يجب نقلها
 {0} rendez-vous en attente	{0} appointment(s) waiting	{0} موعد في الانتظار

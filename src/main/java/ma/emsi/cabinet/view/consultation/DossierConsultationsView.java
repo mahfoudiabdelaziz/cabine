@@ -95,7 +95,7 @@ class DossierConsultationsView extends JPanel {
     private final JButton choisirDent = new JButton("Choisir sur le schéma");
     private final transient SchemaDentaireController schemaDentaire;     // null : pas de schéma dentaire
     private final JSpinner quantite = new JSpinner(new SpinnerNumberModel(1, 1, 32, 1));
-    private final JTextField prix = new JTextField(7);
+    private final JTextField prix = new JTextField(5);
     private final JButton ajouter = new JButton("Ajouter l'acte");
     private final JButton enregistrer = Ui.bouton("Enregistrer");
     private final JButton cloturer = new JButton("Clôturer la consultation");

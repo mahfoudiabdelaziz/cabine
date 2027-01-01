@@ -61,7 +61,7 @@ class CatalogueActesView extends JPanel {
         table.setFillsViewportHeight(true);
         table.setAutoCreateRowSorter(true);
         table.setRowHeight(32);
-        ConsultationTables.largeurs(table, 200, 100, 115, 105, 65);
+        ConsultationTables.largeurs(table, 210, 100, 100, 95, 85);
         Ui.aDroite(table, 2);
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {

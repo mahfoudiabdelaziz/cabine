@@ -114,6 +114,7 @@ public class AgendaPanel extends JPanel {
     private ListView<RendezVousDTO> listeJour;
     private Label titreJour;
     private Long idSelectionne;
+    private java.util.function.Predicate<RendezVousDTO> rdvCree;   // sa fiche s'ouvre au rechargement suivant
     private boolean miseAJourListe;
     private boolean actionEnCours;
     private final DateTimeFormatter dateHeure = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -416,14 +417,21 @@ public class AgendaPanel extends JPanel {
     private boolean confirmerSortieFormulaire() {
         if (titreFormulaire == null) return true;
         if (formulaireOccupe.getAsBoolean()) return false;
-        javafx.scene.control.Alert alerte = new javafx.scene.control.Alert(
-                javafx.scene.control.Alert.AlertType.CONFIRMATION,
-                "Quitter ce formulaire ? Les informations non enregistrées seront perdues.",
-                javafx.scene.control.ButtonType.OK, javafx.scene.control.ButtonType.CANCEL);
-        alerte.setTitle("DentalSoft"); alerte.setHeaderText("Quitter le formulaire");
-        if (racine.getScene() != null) alerte.initOwner(racine.getScene().getWindow());
-        TraductionFx.suivre(alerte.getDialogPane());
-        return alerte.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) == javafx.scene.control.ButtonType.OK;
+        return demander("Quitter le formulaire",
+                "Quitter ce formulaire ? Les informations non enregistrées seront perdues.");
+    }
+
+    /**
+     * Question posée dans une boîte Swing, au premier plan de la fenêtre et dans le style de l'application.
+     * La boucle imbriquée laisse le thread JavaFX dessiner l'agenda pendant que l'utilisateur répond.
+     */
+    private boolean demander(String titre, String question) {
+        Object attente = new Object();
+        SwingUtilities.invokeLater(() -> {
+            int choix = JOptionPane.showConfirmDialog(this, question, titre, JOptionPane.YES_NO_OPTION);
+            Platform.runLater(() -> Platform.exitNestedEventLoop(attente, choix == JOptionPane.YES_OPTION));
+        });
+        return Boolean.TRUE.equals(Platform.enterNestedEventLoop(attente));
     }
 
     private void abandonnerFormulaire() {
@@ -515,6 +523,11 @@ public class AgendaPanel extends JPanel {
                         placerSurLHeure();
                         elargirChoixDeVue();
                         actualiserFiltre();
+                        if (rdvCree != null) {
+                            rendezVous.stream().filter(rdvCree).mapToLong(RendezVousDTO::idRdv).max()
+                                    .ifPresent(id -> idSelectionne = id);
+                            rdvCree = null;
+                        }
                         afficherRendezVous();
                         if (panneauAccueil != null) actualiserPatients();
                         if (panneauIndispo != null) actualiserIndisponibilites();
@@ -572,6 +585,7 @@ public class AgendaPanel extends JPanel {
     private static String messageErreur(Throwable erreur, String parDefaut) {
         boolean regle = erreur instanceof IllegalArgumentException || erreur instanceof IllegalStateException
                 || erreur instanceof CabinetException;
+        if (!regle && erreur != null) erreur.printStackTrace();
         return regle && erreur.getMessage() != null ? erreur.getMessage() : parDefaut;
     }
 
@@ -826,7 +840,6 @@ public class AgendaPanel extends JPanel {
                     message = ok ? "Modification enregistrée." : "Action refusée par les règles de gestion.";
                 } catch (Exception ex) {
                     message = messageErreur(ex, "Impossible d’enregistrer la modification. Vérifiez la connexion.");
-                    ex.printStackTrace();
                 }
                 String resultat = message;
                 SwingUtilities.invokeLater(() -> {
@@ -1066,7 +1079,6 @@ public class AgendaPanel extends JPanel {
         travail.setOnFailed(e -> {
             actionEnCours = false;
             messageAccueil.setText(messageErreur(travail.getException(), "Impossible de confirmer l’arrivée. Vérifiez MySQL et actualisez."));
-            if (travail.getException() != null) travail.getException().printStackTrace();
             chargerRendezVous();
         });
         Thread thread = new Thread(travail, "agenda-arrivee-patient");
@@ -1150,7 +1162,6 @@ public class AgendaPanel extends JPanel {
                 contenu.setDisable(false);
                 Throwable ex = travail.getException();
                 message.setText(messageErreur(ex, "Enregistrement impossible. Actualisez avant de réessayer."));
-                if (ex != null) ex.printStackTrace();
             });
             Thread thread = new Thread(travail, "agenda-accueil-sans-rdv");
             thread.setDaemon(true);
@@ -1274,6 +1285,7 @@ public class AgendaPanel extends JPanel {
                 else { actionEnCours=false; afficherPanneauRendezVous(); }
                 afficherMedecinSiNecessaire(m.id()); calendarView.setDate(d.toLocalDate());
                 if (edition) idSelectionne=rdv.idRdv();
+                else rdvCree = r -> r.idPatient()==p.id() && r.idMedecin()==m.id() && r.debut().equals(d);
                 chargerRendezVous();
             });
             travail.setOnFailed(ev -> {
@@ -1282,7 +1294,6 @@ public class AgendaPanel extends JPanel {
                 if (detail!=null && detail.toLowerCase(java.util.Locale.ROOT).contains("créneau"))
                     message.setText(detail.contains("indisponible") ? detail : "Créneau occupé ou médecin indisponible.");
                 else message.setText(messageErreur(ex, "Enregistrement impossible. Vérifiez MySQL."));
-                if(ex!=null) ex.printStackTrace();
             });
             Thread t=new Thread(travail,"agenda-formulaire-rdv"); t.setDaemon(true); t.start();
         });
@@ -1557,11 +1568,7 @@ public class AgendaPanel extends JPanel {
             Button retirer = bouton("Retirer le blocage", true); retirer.setMaxWidth(Double.MAX_VALUE);
             retirer.setDisable(role != Role.MEDECIN || i.idMedecin() != idMedecinConnecte);
             retirer.setOnAction(e -> {
-                javafx.scene.control.Alert confirmation = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION,
-                        "Retirer cette indisponibilité ? Les rendez-vous sont conservés.", javafx.scene.control.ButtonType.OK, javafx.scene.control.ButtonType.CANCEL);
-                confirmation.setTitle("DentalSoft"); confirmation.setHeaderText(null);
-                TraductionFx.suivre(confirmation.getDialogPane());
-                if (confirmation.showAndWait().orElse(javafx.scene.control.ButtonType.CANCEL) == javafx.scene.control.ButtonType.OK)
+                if (demander("Retirer le blocage", "Retirer cette indisponibilité ? Les rendez-vous sont conservés."))
                     executerIndisponibilite(() -> indispoController.supprimer(i), "Blocage retiré.", null);
             });
             VBox carte = new VBox(7, texte(nomMedecin(i.idMedecin()), 13, TEXTE, true), detail, raison,
@@ -1593,7 +1600,6 @@ public class AgendaPanel extends JPanel {
             actionEnCours = false; verrouillerActions(false);
             Throwable ex = travail.getException();
             messageIndispo.setText(messageErreur(ex, "Erreur MySQL : vérifiez la connexion et la table."));
-            if (ex != null) ex.printStackTrace();
         });
         Thread t = new Thread(travail, "agenda-indisponibilite"); t.setDaemon(true); t.start();
     }

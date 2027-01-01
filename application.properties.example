@@ -44,6 +44,10 @@ service.dossierMedical        = ma.emsi.cabinet.service.impl.patient.DossierMedi
 service.patient               = ma.emsi.cabinet.service.impl.patient.PatientServiceImpl
 service.patientRegistration   = ma.emsi.cabinet.service.impl.patient.PatientRegistrationServiceImpl
 controller.patient            = ma.emsi.cabinet.controller.patient.PatientControllerImpl
+# Dossier médical : consultations, ordonnances, certificats et factures du patient (Abdelaziz)
+dao.suiviPatientRepository    = ma.emsi.cabinet.repository.mysql.patient.MySqlSuiviPatientRepository
+service.suiviPatient          = ma.emsi.cabinet.service.impl.patient.SuiviPatientServiceImpl
+controller.suiviPatient       = ma.emsi.cabinet.controller.patient.SuiviPatientController
 
 # Rendez-vous et file d'attente (Souhaila)
 repository.agenda.rdv=ma.emsi.cabinet.repository.mysql.RendezVousDAO

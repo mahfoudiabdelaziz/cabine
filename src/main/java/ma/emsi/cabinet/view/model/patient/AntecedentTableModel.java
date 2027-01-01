@@ -24,9 +24,9 @@ public final class AntecedentTableModel extends AbstractTableModel {
         var item = rows.get(row);
         return switch (column) {
             case 0 -> item.code();
-            case 1 -> item.type();
+            case 1 -> item.type().libelle();
             case 2 -> item.libelle();
-            case 3 -> item.priorite();
+            case 3 -> item.priorite().libelle();
             default -> item.actif() ? "Oui" : "Non";
         };
     }

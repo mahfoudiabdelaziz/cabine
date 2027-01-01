@@ -10,6 +10,9 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.model.enums.GroupeSanguin;
+import ma.emsi.cabinet.model.enums.PrioriteAntecedent;
+import ma.emsi.cabinet.model.enums.TypeAntecedent;
 
 public class CustomEnumComboBox<E extends Enum<E>> extends JComboBox<CustomEnumComboBox.ComboItem<E>> {
 
@@ -337,6 +340,9 @@ public class CustomEnumComboBox<E extends Enum<E>> extends JComboBox<CustomEnumC
     // ===== Pretty enum =====
 
     private static <E extends Enum<E>> String prettyEnum(E e) {
+        if (e instanceof GroupeSanguin g) return g.libelle();
+        if (e instanceof TypeAntecedent t) return t.libelle();
+        if (e instanceof PrioriteAntecedent p) return p.libelle();
         // "SECRETAIRE" -> "Secretaire", "Homme" reste "Homme" si déjà bien
         String s = e.name().toLowerCase().replace('_', ' ');
         if (s.isBlank()) return e.name();

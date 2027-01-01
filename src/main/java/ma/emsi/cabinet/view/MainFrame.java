@@ -81,6 +81,7 @@ import ma.emsi.cabinet.view.theme.Pastille;
 import ma.emsi.cabinet.view.theme.Pictos;
 import ma.emsi.cabinet.view.utilisateur.LoginFrame;
 import ma.emsi.cabinet.view.utilisateur.UtilisateurPanel;
+import ma.emsi.cabinet.controller.patient.SuiviPatientController;
 
 /**
  * Fenêtre principale : menu latéral selon le rôle, barre du haut, et zone centrale où s'affiche
@@ -174,7 +175,8 @@ public class MainFrame extends JFrame {
                 medecin ? contexte.getBean(ChargeController.class) : null);  // Aya
         ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
         PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class),
-                utilisateur, contexte.getBean(RendezVousController.class));  // module DentalPro
+                utilisateur, contexte.getBean(RendezVousController.class),
+                contexte.getBean(SuiviPatientController.class));            // module DentalPro
         ajouterModule("Patients", patients, patients::recharger);
 
         // ----- agenda et salle d'attente (Souhaila) ; la salle ouvre la consultation du patient appelé

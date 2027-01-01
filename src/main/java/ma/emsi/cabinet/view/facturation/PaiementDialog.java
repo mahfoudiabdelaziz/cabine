@@ -33,7 +33,9 @@ public class PaiementDialog extends JDialog {
         JPanel infos = new JPanel(new GridLayout(0, 2, 8, 6));
         infos.setOpaque(false);
         infos.add(new JLabel("Facture"));
-        infos.add(new JLabel(facture.numero() + " — " + facture.nomPatient()));
+        infos.add(new JLabel(facture.numero()));
+        infos.add(new JLabel("Patient"));
+        infos.add(new JLabel(facture.nomPatient()));
         infos.add(new JLabel("Total"));
         infos.add(new JLabel(Montants.formater(facture.montantTotal())));
         infos.add(new JLabel("Déjà payé"));
@@ -69,7 +71,7 @@ public class PaiementDialog extends JDialog {
         contenu.add(message, BorderLayout.CENTER);
         contenu.add(boutons, BorderLayout.SOUTH);
         setContentPane(contenu);
-        setSize(520, 330);
+        setSize(520, 372);
         setLocationRelativeTo(parent);
     }
 }

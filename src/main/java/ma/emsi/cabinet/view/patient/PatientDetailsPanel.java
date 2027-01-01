@@ -43,7 +43,7 @@ public class PatientDetailsPanel extends JPanel {
         addField(content, "Email", patient.email(), Theme.Symbol.EMAIL);
         addField(content, "Adresse", patient.adresse(), Theme.Symbol.ADDRESS);
         addField(content, "Profession", patient.profession(), Theme.Symbol.WORK);
-        addField(content, "Groupe sanguin", patient.groupeSanguin(), Theme.Symbol.BLOOD);
+        addField(content, "Groupe sanguin", patient.groupeSanguin() == null ? null : patient.groupeSanguin().libelle(), Theme.Symbol.BLOOD);
         addField(content, "Mutuelle", patient.mutuelle(), Theme.Symbol.INSURANCE);
         addField(content, "N° assurance", patient.numeroAssurance(), Theme.Symbol.INSURANCE);
         addField(content, "Contact d'urgence", patient.contactUrgenceNom(), Theme.Symbol.EMERGENCY);

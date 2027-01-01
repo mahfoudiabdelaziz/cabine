@@ -278,7 +278,7 @@ public final class PatientFormPanel extends JPanel {
             case MOYENNE -> new String[]{"Moyenne", colorHex(Theme.PRIMARY_HOVER)};
             case FAIBLE -> new String[]{"Faible", colorHex(Theme.SUCCESS)};
         };
-        var typeLabel = item.type().name().toLowerCase().replace('_', ' ');
+        var typeLabel = item.type().libelle();
         return "<html><span style='color:" + priority[1] + ";'><b>[" + priority[0]
                 + "]</b></span>&nbsp;&nbsp;<b>" + html(item.libelle()) + "</b>"
                 + "<br><span style='color:" + colorHex(Theme.TEXT_MUTED) + ";'>"

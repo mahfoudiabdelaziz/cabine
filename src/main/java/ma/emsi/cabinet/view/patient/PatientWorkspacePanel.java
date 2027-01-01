@@ -16,6 +16,7 @@ import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.alert.Alert;
 import ma.emsi.cabinet.view.palette.layout.ContextSidebar;
+import ma.emsi.cabinet.controller.patient.SuiviPatientController;
 
 /**
  * Espace « Patients » affiché dans la fenêtre principale du projet ({@code MainFrame}).
@@ -33,6 +34,7 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
 
     private final transient PatientController controller;
     private final transient RendezVousController rendezVous;
+    private final transient SuiviPatientController suivi;
     private final transient UtilisateurDetailsDto utilisateur;
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
@@ -40,10 +42,11 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
     private final PatientsView patientsView;
 
     public PatientWorkspacePanel(PatientController controller, UtilisateurDetailsDto utilisateur,
-                                 RendezVousController rendezVous) {
+                                 RendezVousController rendezVous, SuiviPatientController suivi) {
         super(new BorderLayout());
         this.controller = controller;
         this.rendezVous = rendezVous;
+        this.suivi = suivi;
         this.utilisateur = utilisateur;
         setBackground(Theme.BACKGROUND);
         patientsView = new PatientsView(utilisateur, this);
@@ -88,7 +91,7 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
                     controller::saveAntecedent,
                     this::showPatients);
             showPage("PATIENT_FORM", form);
-            configureBackContext();
+            masquerActions();
         } catch (RuntimeException exception) {
             Alert.error(this, errorMessage(exception,
                     "Impossible d’ouvrir le formulaire d’ajout du patient."));
@@ -109,7 +112,7 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
                     controller::saveAntecedent,
                     this::showPatients);
             showPage("PATIENT_FORM", form);
-            configureBackContext();
+            masquerActions();
         } catch (RuntimeException exception) {
             Alert.error(this, errorMessage(exception, "Impossible d’ouvrir la fiche du patient."));
         }
@@ -133,7 +136,7 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
         try {
             showPage("DETAILS", new PatientDetailsPanel(controller.findById(patientId),
                     this::showPatients, () -> showMedicalRecord(patientId), () -> editPatient(patientId)));
-            configureBackContext();
+            masquerActions();
         } catch (RuntimeException exception) {
             Alert.error(this, errorMessage(exception, "Impossible d’afficher le patient."));
         }
@@ -143,13 +146,13 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
         try {
             var patient = controller.findById(patientId);
             var dossier = new MedicalRecordPanel(patient, this::showPatients,
-                    () -> editMedicalRecord(patientId), rendezVous::afficherParPatient);
+                    () -> editMedicalRecord(patientId), rendezVous::afficherParPatient, suivi::suivi);
             // CardLayout conserve les anciennes vues dans le conteneur si on réutilise le même nom.
             for (var page : content.getComponents()) {
                 if (page instanceof MedicalRecordPanel) content.remove(page);
             }
             showPage("RECORD", dossier);
-            configureBackContext();
+            masquerActions();
         } catch (RuntimeException exception) {
             Alert.error(this, errorMessage(exception, "Impossible d’afficher le dossier médical."));
         }
@@ -198,7 +201,7 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
             }
         });
         showPage("ANTECEDENTS", view);
-        configureBackContext();
+        masquerActions();
     }
 
     private void configurePatientContext() {
@@ -209,12 +212,12 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
         antecedents.addActionListener(e -> showAntecedents());
         refresh.addActionListener(e -> patientsView.refresh());
         contextSidebar.setActions(add, antecedents, refresh);
+        contextSidebar.setVisible(true);
     }
 
-    private void configureBackContext() {
-        var back = Theme.actionButton("Retour aux patients", Theme.Symbol.BACK, false);
-        back.addActionListener(e -> showPatients());
-        contextSidebar.setActions(back);
+    /** Fiche, dossier, antécédents : le bouton « retour » est déjà dans la page, qui prend toute la largeur. */
+    private void masquerActions() {
+        contextSidebar.setVisible(false);
     }
 
     private void showPage(String name, JPanel panel) {

@@ -6,6 +6,7 @@ import javax.swing.*;
 import ma.emsi.cabinet.dto.response.patient.AntecedentDto;
 import ma.emsi.cabinet.view.model.patient.AntecedentTableModel;
 import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.Ui;
 
 /** Écran de gestion du référentiel utilisé dans les dossiers patients. */
 public final class AntecedentsView extends JPanel {
@@ -35,6 +36,7 @@ public final class AntecedentsView extends JPanel {
         headings.add(title); headings.add(description); header.add(headings, BorderLayout.WEST);
         add(header, BorderLayout.NORTH);
         table.setRowHeight(38); table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        Ui.largeurs(table, 190, 150, 360, 90, 60);
         table.setAutoCreateRowSorter(true); table.getTableHeader().setFont(Theme.font(java.awt.Font.BOLD, 14));
         add(new JScrollPane(table), BorderLayout.CENTER);
         var tools = new JPanel(new FlowLayout(FlowLayout.LEFT, Theme.SPACE_SM, 0)); tools.setOpaque(false);
