@@ -179,7 +179,9 @@ public class ApplicationContext {
         try {
             return Class.forName(nom);
         } catch (ClassNotFoundException e) {
-            throw new ConfigurationException(cle + " : classe introuvable « " + nom + " » (faute de frappe ou mauvais package ?)", e);
+            throw new ConfigurationException(cle + " : classe introuvable « " + nom + " » (faute de frappe ou mauvais package ?)\n"
+                    + "Votre fichier application.properties date peut-être d'une version précédente :\n"
+                    + "remplacez-le par une copie de application.properties.example (à la racine du projet).", e);
         }
     }
 

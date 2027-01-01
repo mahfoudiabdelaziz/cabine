@@ -60,6 +60,7 @@ class ApplicationContextTest {
         ConfigurationException e = assertThrows(ConfigurationException.class,
                 () -> ApplicationContext.depuisClasspath("/context-classe-inconnue.properties"));
         assertTrue(e.getMessage().contains("GarageInexistant"), e.getMessage());
+        assertTrue(e.getMessage().contains("copie de application.properties.example"), e.getMessage());
     }
 
     @Test

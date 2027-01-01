@@ -328,6 +328,7 @@ Créez le dossier médical dans Patients pour continuer.	Create the medical reco
 Créneau bloqué. Consultez les RDV à déplacer ci-dessous.	Slot blocked. See the appointments to move below.	تم حجز الفترة. راجع المواعيد الواجب نقلها أدناه.
 Créneau immédiat à partir de l’heure d’enregistrement. Si le médecin est occupé, choisissez un autre médecin ou planifiez un RDV.	Immediate slot starting at the check-in time. If the doctor is busy, choose another doctor or schedule an appointment.	موعد فوري ابتداءً من وقت التسجيل. إذا كان الطبيب مشغولًا، اختر طبيبًا آخر أو برمج موعدًا.
 Créneau occupé ou médecin indisponible.	Slot taken or doctor unavailable.	الموعد محجوز أو الطبيب غير متاح.
+Dans un terminal, à la racine du projet :	In a terminal, at the project root:	في الطرفية، عند جذر المشروع:
 Date	Date	التاريخ
 Date *	Date *	التاريخ *
 Date de consultation invalide	Invalid consultation date	تاريخ استشارة غير صالح
@@ -345,6 +346,7 @@ Dent requise	Tooth required	السن مطلوبة
 Dent {0}	Tooth {0}	السن {0}
 Dent {0} – {1}	Tooth {0} – {1}	السن {0} – {1}
 DentalSoft - Connexion	DentalSoft - Sign in	DentalSoft - تسجيل الدخول
+DentalSoft - erreur de configuration	DentalSoft - configuration error	DentalSoft - خطأ في الإعدادات
 DENTALSOFT / MÉDECIN	DENTALSOFT / DOCTOR	DENTALSOFT / الطبيب
 DENTALSOFT / MÉDECIN • {0}	DENTALSOFT / DOCTOR • {0}	DENTALSOFT / الطبيب • {0}
 DENTALSOFT / SECRÉTARIAT	DENTALSOFT / FRONT DESK	DENTALSOFT / السكرتارية
@@ -579,6 +581,7 @@ L'observation dépasse {0} caractères	The note exceeds {0} characters	المل�
 L'unité (boîte, flacon, carpule…)	The unit (box, bottle, cartridge…)	الوحدة (علبة، قارورة، خرطوشة…)
 L'âge doit être entre 0 et 130	Age must be between 0 and 130	يجب أن يكون العمر بين 0 و130
 L'âge doit être numérique	Age must be a number	يجب أن يكون العمر رقمًا
+La base de données date d'une version précédente (tables manquantes : {0}).	The database comes from an earlier version (missing tables: {0}).	قاعدة البيانات من إصدار سابق (جداول ناقصة: {0}).
 La classe fournie n'est pas une énumération.	The given class is not an enum.	الصنف المقدَّم ليس تعدادًا.
 La connexion JDBC est obligatoire	The JDBC connection is required	اتصال JDBC إلزامي
 La consultation est obligatoire	The consultation is required	الاستشارة إلزامية
@@ -919,6 +922,7 @@ Prémolaire	Premolar	ضاحك
 Prénom	First name	الاسم الشخصي
 Prénom du patient	Patient's first name	الاسم الشخصي للمريض
 Présente	Present	موجودة
+Puis relancez l'application.	Then start the application again.	ثم أعد تشغيل التطبيق.
 Péremption	Expiry	انتهاء الصلاحية
 Péremption < 30 jours	Expiry < 30 days	انتهاء الصلاحية < 30 يومًا
 Péremption proche	Expiring soon	قريب الانتهاء
@@ -951,6 +955,7 @@ Recherchez un dossier existant par nom ou prénom.	Search for an existing record
 Remarque (facultative)	Remark (optional)	ملاحظة (اختيارية)
 Remarque facultative, {0} caractères au plus.	Optional remark, {0} characters at most.	ملاحظة اختيارية، {0} حرفًا على الأكثر.
 Remarques (facultatif)	Remarks (optional)	ملاحظات (اختياري)
+remplacez-le par une copie de application.properties.example (à la racine du projet).	replace it with a copy of application.properties.example (at the project root).	استبدله بنسخة من application.properties.example (في جذر المشروع).
 Rendez-vous	Appointments	المواعيد
 Rendez-vous du	Appointments on	مواعيد يوم
 Rendez-vous du jour	Today's appointments	مواعيد اليوم
@@ -1140,6 +1145,7 @@ Voir le profil	View profile	عرض الملف الشخصي
 Voir ma salle d’attente	View my waiting room	عرض قاعة انتظاري
 Votre cabinet.	Your clinic.	عيادتك.
 Votre compte médecin est désactivé : reconnectez-vous.	Your doctor account is disabled: sign in again.	حسابك كطبيب معطّل: سجّل الدخول من جديد.
+Votre fichier application.properties date peut-être d'une version précédente :	Your application.properties file may come from an earlier version:	قد يكون ملف application.properties من إصدار سابق:
 Votre identifiant	Your username	اسم المستخدم الخاص بك
 Votre login	Your username	اسم المستخدم
 Votre mot de passe	Your password	كلمة المرور الخاصة بك
