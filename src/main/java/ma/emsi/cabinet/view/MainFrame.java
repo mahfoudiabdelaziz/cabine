@@ -40,6 +40,8 @@ import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.view.agenda.AgendaPanel;
 import ma.emsi.cabinet.view.agenda.SalleAttentePanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
+import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
+import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
@@ -48,6 +50,7 @@ import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.Pastille;
 import ma.emsi.cabinet.view.theme.Pictos;
+
 
 /**
  * Fenêtre principale : menu latéral selon le rôle, barre du haut, et zone centrale où s'affiche
@@ -135,6 +138,10 @@ public class MainFrame extends JFrame {
             Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
             ajouterModule("Charges", charges, charges::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Hamza (secret médical)
+            OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
+            ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);
         }
         if (autorise(Role.ADMIN)) {                                          // Abdelaziz
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
