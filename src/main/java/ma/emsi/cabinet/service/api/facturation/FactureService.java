@@ -27,6 +27,9 @@ public interface FactureService {
     /** Supprime une facture qui n'a encore reçu aucun paiement. */
     void supprimer(long idFacture);
 
-    /** Situation financière de chaque patient facturé : total facturé, payé, reste dû. */
+    /**
+     * Situation financière de chaque patient : consultations clôturées à facturer, total facturé, payé, reste dû.
+     * Elle change dès que le médecin clôture une consultation, sans attendre la facture.
+     */
     List<SituationFinanciereDto> situationsFinancieres();
 }

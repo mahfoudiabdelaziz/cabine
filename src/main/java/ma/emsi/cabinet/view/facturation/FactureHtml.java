@@ -2,9 +2,11 @@ package ma.emsi.cabinet.view.facturation;
 
 import java.net.URL;
 import java.time.format.DateTimeFormatter;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 import ma.emsi.cabinet.dto.response.facturation.FactureDetailsDto;
 import ma.emsi.cabinet.dto.response.facturation.LigneFactureDto;
 import ma.emsi.cabinet.dto.response.facturation.PaiementDto;
+import ma.emsi.cabinet.util.MontantEnLettres;
 
 /** Mise en page de la facture (HTML affiché par un JEditorPane, imprimable ou enregistrable en PDF). */
 public final class FactureHtml {
@@ -15,7 +17,7 @@ public final class FactureHtml {
     private FactureHtml() {
     }
 
-    public static String rendre(FactureDetailsDto f) {
+    public static String rendre(FactureDetailsDto f, EnteteCabinetDto cabinet) {
         URL logo = FactureHtml.class.getResource(LOGO);
         StringBuilder h = new StringBuilder();
         h.append("<html><body style='font-family:sans-serif; font-size:11pt; margin:18px'>")
@@ -23,8 +25,18 @@ public final class FactureHtml {
         if (logo != null) {
             h.append("<img src='").append(logo.toExternalForm()).append("' width='56' height='56'>");
         }
-        h.append("</td><td><b style='font-size:15pt; color:#087F83'>Cabinet dentaire DentalSoft</b><br>")
-         .append("Rabat</td>")
+        h.append("</td><td><b style='font-size:15pt; color:#0F766E'>").append(echapper(cabinet.nom())).append("</b><br>")
+         .append("<span style='color:#475569'>").append(echapper(cabinet.adresseComplete()));
+        if (!cabinet.telephone().isBlank()) {
+            h.append("<br>Tél. ").append(echapper(cabinet.telephone()));
+        }
+        if (!cabinet.email().isBlank()) {
+            h.append(" • ").append(echapper(cabinet.email()));
+        }
+        if (!cabinet.ice().isBlank()) {
+            h.append("<br>ICE ").append(echapper(cabinet.ice()));
+        }
+        h.append("</span></td>")
          .append("<td align='right'><b style='font-size:14pt'>FACTURE</b><br>N° ").append(echapper(f.numero()))
          .append("<br>Le ").append(f.dateFacture().format(DATE)).append("</td></tr></table><hr>")
          .append("<p><b>Patient :</b> ").append(echapper(f.nomPatient()))
@@ -38,7 +50,9 @@ public final class FactureHtml {
              .append("</td><td align='right'>").append(Montants.formater(l.montant())).append("</td></tr>");
         }
         h.append("<tr><td colspan='3' align='right'><b>Total</b></td><td align='right'><b>")
-         .append(Montants.formater(f.montantTotal())).append("</b></td></tr></table>");
+         .append(Montants.formater(f.montantTotal())).append("</b></td></tr></table>")
+         .append("<p>Arrêtée la présente facture à la somme de : <b>")
+         .append(MontantEnLettres.dirhams(f.montantTotal())).append("</b>.</p>");
         if (!f.paiements().isEmpty()) {
             h.append("<p><b>Paiements reçus</b></p><ul>");
             for (PaiementDto p : f.paiements()) {

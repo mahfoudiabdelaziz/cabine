@@ -1,6 +1,7 @@
 package ma.emsi.cabinet.view.ordonnance;
 
 import java.time.format.DateTimeFormatter;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 import ma.emsi.cabinet.dto.response.ordonnance.LigneOrdonnanceDto;
 import ma.emsi.cabinet.dto.response.ordonnance.OrdonnanceDetailsDto;
 
@@ -12,12 +13,15 @@ public final class OrdonnanceHtml {
     private OrdonnanceHtml() {
     }
 
-    public static String rendre(OrdonnanceDetailsDto o) {
+    public static String rendre(OrdonnanceDetailsDto o, EnteteCabinetDto cabinet) {
         StringBuilder html = new StringBuilder();
         html.append("<html><body style='font-family:sans-serif; font-size:12pt; margin:18px'>")
             .append("<table width='100%'><tr>")
-            .append("<td><b style='font-size:15pt; color:#087F83'>Cabinet dentaire DentalSoft</b><br>")
-            .append(echapper(titreMedecin(o.nomMedecin()))).append("</td>")
+            .append("<td><b style='font-size:15pt; color:#0F766E'>").append(echapper(cabinet.nom())).append("</b><br>")
+            .append("<b>").append(echapper(titreMedecin(o.nomMedecin()))).append("</b><br>")
+            .append("<span style='color:#475569'>").append(echapper(cabinet.adresseComplete()))
+            .append(cabinet.telephone().isBlank() ? "" : "<br>Tél. " + echapper(cabinet.telephone()))
+            .append("</span></td>")
             .append("<td align='right'>Le ").append(o.dateEmission().format(DATE)).append("<br>")
             .append("Ordonnance n° ").append(echapper(o.numero())).append("</td>")
             .append("</tr></table><hr>")

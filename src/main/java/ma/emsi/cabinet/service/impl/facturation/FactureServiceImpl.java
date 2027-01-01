@@ -4,10 +4,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import ma.emsi.cabinet.config.TransactionManager;
 import ma.emsi.cabinet.dto.request.facturation.FactureCreateRequest;
 import ma.emsi.cabinet.dto.response.facturation.ConsultationAFacturerDto;
@@ -121,19 +123,32 @@ public class FactureServiceImpl implements FactureService {
     @Override
     public List<SituationFinanciereDto> situationsFinancieres() {
         autoriser();
-        Map<Long, List<Facture>> parPatient = new LinkedHashMap<>();
+        Map<Long, String> noms = new LinkedHashMap<>();
+        Map<Long, List<Facture>> parPatient = new HashMap<>();
         for (Facture f : factures.findAll()) {
+            noms.putIfAbsent(f.getIdPatient(), f.getNomPatient());
             parPatient.computeIfAbsent(f.getIdPatient(), id -> new ArrayList<>()).add(f);
         }
+        Map<Long, BigDecimal> aFacturer = new HashMap<>();
+        for (ConsultationFacturable c : consultations.findCloturees()) {
+            if (!factures.existsByConsultation(c.idConsultation())) {
+                noms.putIfAbsent(c.idPatient(), c.nomPatient());
+                aFacturer.merge(c.idPatient(), c.montant(), BigDecimal::add);
+            }
+        }
         List<SituationFinanciereDto> situations = new ArrayList<>();
-        parPatient.forEach((idPatient, liste) -> {
-            BigDecimal total = liste.stream().map(Facture::getMontantTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal paye = liste.stream().map(Facture::getMontantPaye).reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal reste = liste.stream().map(Facture::getResteDu).reduce(BigDecimal.ZERO, BigDecimal::add);
-            situations.add(new SituationFinanciereDto(idPatient, liste.get(0).getNomPatient(), liste.size(), total, paye, reste));
+        noms.forEach((idPatient, nom) -> {
+            List<Facture> liste = parPatient.getOrDefault(idPatient, List.of());
+            situations.add(new SituationFinanciereDto(idPatient, nom, liste.size(),
+                    aFacturer.getOrDefault(idPatient, BigDecimal.ZERO), somme(liste, Facture::getMontantTotal),
+                    somme(liste, Facture::getMontantPaye), somme(liste, Facture::getResteDu)));
         });
-        situations.sort((a, b) -> b.resteDu().compareTo(a.resteDu()));
+        situations.sort((a, b) -> b.resteAPayer().compareTo(a.resteAPayer()));
         return situations;
+    }
+
+    private static BigDecimal somme(List<Facture> liste, Function<Facture, BigDecimal> montant) {
+        return liste.stream().map(montant).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private void autoriser() {

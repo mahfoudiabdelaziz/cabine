@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -22,46 +23,62 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 
 import ma.emsi.cabinet.config.ApplicationContext;
+import ma.emsi.cabinet.controller.AccueilSansRdvController;
+import ma.emsi.cabinet.controller.AgendaReferentielController;
 import ma.emsi.cabinet.controller.ChargeController;
 import ma.emsi.cabinet.controller.DashboardController;
+import ma.emsi.cabinet.controller.IndisponibiliteController;
+import ma.emsi.cabinet.controller.ModificationRdvController;
 import ma.emsi.cabinet.controller.RendezVousController;
+import ma.emsi.cabinet.controller.cabinet.CabinetController;
+import ma.emsi.cabinet.controller.caisse.CaisseController;
 import ma.emsi.cabinet.controller.certificat.CertificatController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
 import ma.emsi.cabinet.controller.dentaire.SchemaDentaireController;
 import ma.emsi.cabinet.controller.facturation.FacturationController;
+import ma.emsi.cabinet.controller.notification.NotificationController;
+import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.controller.rappel.RappelController;
 import ma.emsi.cabinet.controller.stock.StockController;
 import ma.emsi.cabinet.controller.utilisateur.LoginController;
 import ma.emsi.cabinet.controller.utilisateur.UtilisateurController;
+import ma.emsi.cabinet.dto.response.cabinet.CabinetDto;
+import ma.emsi.cabinet.dto.response.notification.NotificationDto;
 import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
+import ma.emsi.cabinet.model.entity.notification.TypeNotification;
 import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.view.agenda.AgendaPanel;
 import ma.emsi.cabinet.view.agenda.SalleAttentePanel;
+import ma.emsi.cabinet.view.cabinet.CabinetPanel;
+import ma.emsi.cabinet.view.caisse.CaissePanel;
 import ma.emsi.cabinet.view.certificat.CertificatPanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
-import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
-import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.langue.ChoixLangue;
 import ma.emsi.cabinet.view.langue.Traducteur;
-import ma.emsi.cabinet.view.palette.Theme.Symbol;
+import ma.emsi.cabinet.view.notification.ClocheNotifications;
+import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
 import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.palette.Theme.Symbol;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
 import ma.emsi.cabinet.view.rappel.RappelPanel;
 import ma.emsi.cabinet.view.stock.StockPanel;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
 import ma.emsi.cabinet.view.theme.DentalTheme;
+import ma.emsi.cabinet.view.theme.PanneauDefilant;
 import ma.emsi.cabinet.view.theme.Pastille;
 import ma.emsi.cabinet.view.theme.Pictos;
 import ma.emsi.cabinet.view.utilisateur.LoginFrame;
 import ma.emsi.cabinet.view.utilisateur.UtilisateurPanel;
-
 
 /**
  * Fenêtre principale : menu latéral selon le rôle, barre du haut, et zone centrale où s'affiche
@@ -86,6 +103,9 @@ public class MainFrame extends JFrame {
     private final Map<String, JButton> boutons = new LinkedHashMap<>();
     private final Map<String, Runnable> ouvertures = new LinkedHashMap<>();
     private final List<Runnable> actualisations = new ArrayList<>();
+    private final JLabel nomCabinet = new JLabel("Cabinet dentaire");
+    private FacturationPanel facturation;
+    private SalleAttentePanel salle;
     private String premierModule;
 
     public MainFrame(ApplicationContext contexte) {
@@ -107,6 +127,7 @@ public class MainFrame extends JFrame {
         add(corps, BorderLayout.CENTER);
 
         enregistrerModules();
+        afficherNomDuCabinet();
 
         if (premierModule != null) {
             afficher(premierModule);
@@ -125,109 +146,135 @@ public class MainFrame extends JFrame {
      * Un écran n'est construit que si l'utilisateur connecté y a droit. L'ordre des blocs est l'ordre du menu.
      */
     private void enregistrerModules() {
-        DashboardPanel dashboard = null;
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Aya
-            dashboard = new DashboardPanel(contexte.getBean(DashboardController.class), utilisateur,
-                    autorise(Role.MEDECIN) ? contexte.getBean(ChargeController.class) : null);
-            ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
-        }
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Patients (module DentalPro)
-            PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class),
-                    utilisateur, contexte.getBean(RendezVousController.class));
-            ajouterModule("Patients", patients, patients::recharger);
-        }
-        // le schéma dentaire (Abdelaziz) s'affiche dans la consultation : onglet et choix de la dent d'un acte
-        ConsultationPanel consultations = autorise(Role.MEDECIN)
-                ? new ConsultationPanel(contexte.getBean(ConsultationController.class),
-                        contexte.getBean(SchemaDentaireController.class)) : null;
-        if (consultations != null) {                                         // Marouan : consultations (secret médical)
-            ajouterModule("Consultations", consultations, consultations::recharger);
-        }
-        if (autorise(Role.MEDECIN)) {                                        // Abdelaziz : certificats (secret médical)
-            CertificatPanel certificats = new CertificatPanel(contexte.getBean(CertificatController.class));
-            ajouterModule("Certificats", certificats, certificats::recharger);
-        }
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
-            FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
-            ajouterModule("Facturation", facturation, facturation::recharger);
-        }
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Abdelaziz : rappels WhatsApp / SMS
-            RappelPanel rappels = new RappelPanel(contexte.getBean(RappelController.class));
-            ajouterModule("Rappels", rappels, rappels::recharger);
-        }
-        if (autorise(Role.MEDECIN)) {                                        // Aya
-            Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
-            ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), rechargerDashboard);
-            ajouterModule("Charges", charges, charges::recharger);
-        }
-        if (autorise(Role.MEDECIN)) {                                        // Hamza (secret médical)
-            OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
-            ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);
-        }
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Abdelaziz : stock des produits
-            StockPanel stock = new StockPanel(contexte.getBean(StockController.class));
-            ajouterModule("Stock", stock, stock::recharger);
-        }
-        if (autorise(Role.ADMIN)) {                                          // Abdelaziz
+        boolean medecin = autorise(Role.MEDECIN);
+        boolean soins = autorise(Role.MEDECIN, Role.SECRETAIRE);
+        if (autorise(Role.ADMIN)) {                                          // Abdelaziz : cabinet, puis comptes
+            CabinetPanel cabinet = new CabinetPanel(contexte.getBean(CabinetController.class),
+                    c -> nomCabinet.setText(c.nom()));
+            ajouterModule("Cabinet", cabinet, cabinet::recharger);
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
         }
-        // Les deux entrées partagent le même calendrier et le même formulaire JavaFX.
-        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
-            var agenda = new AgendaPanel(
-                    contexte.getBean(RendezVousController.class),
-                    contexte.getBean(ma.emsi.cabinet.controller.AgendaReferentielController.class),
-                    contexte.getBean(ma.emsi.cabinet.controller.AccueilSansRdvController.class),
-                    contexte.getBean(ma.emsi.cabinet.controller.IndisponibiliteController.class),
-                    contexte.getBean(ma.emsi.cabinet.controller.ModificationRdvController.class),
-                    contexte.getBean(ma.emsi.cabinet.service.api.utilisateur.SessionService.class),
-                    () -> naviguer(SALLE));
-            ajouterModule("Agenda", agenda, () -> agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.AGENDA));
-            var compteur = new Pastille("…", Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX);
-            compteur.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-            var salle = new SalleAttentePanel(contexte.getBean(RendezVousController.class),
-                    contexte.getBean(ma.emsi.cabinet.controller.AgendaReferentielController.class), utilisateur,
-                    () -> {
-                        afficher("Agenda");
-                        agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.ACCUEIL);
-                    },
-                    passage -> {
-                        if (consultations != null) {
-                            afficher("Consultations");
-                            consultations.ouvrirDepuisSalle(passage);
-                        }
-                    },
-                    n -> compteur.setText(n < 0 ? "—" : n > 99 ? "99+" : Integer.toString(n)));
-            ajouterModule(SALLE, salle, salle::recharger);
-            JButton entreeSalle = boutons.get(SALLE);
-            entreeSalle.setLayout(new BorderLayout());
-            entreeSalle.add(compteur, BorderLayout.EAST);
-            agenda.addPropertyChangeListener(AgendaPanel.FILE_ACTUALISEE, evenement -> {
-                if (salle.isShowing()) salle.recharger();
-                else {
-                    int n = (int) evenement.getNewValue();
-                    compteur.setText(n > 99 ? "99+" : Integer.toString(n));
-                }
-            });
-            ajouterEntree("Indisponibilités", () -> {
-                cartes.show(centre, "Agenda");
-                agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.INDISPONIBILITES);
-            });
-            // Le bouton Retour et l’historique de l’agenda peuvent aussi changer de rubrique.
-            agenda.addPropertyChangeListener(AgendaPanel.RUBRIQUE_ACTIVE, evenement -> {
-                if (agenda.isVisible()) {
-                    selectionnerEntree(evenement.getNewValue() == AgendaPanel.Rubrique.INDISPONIBILITES
-                            ? "Indisponibilités" : "Agenda");
-                }
-            });
+        if (!soins) {
+            return;
         }
 
-        if (dashboard != null) {                                             // raccourcis du tableau de bord
-            for (String module : List.of("Patients", "Consultations", "Facturation", "Charges")) {
-                if (ouvertures.containsKey(module)) {
-                    dashboard.ajouterRaccourci(module, iconeDuModule(module), () -> naviguer(module));
-                }
+        // ----- accueil et patients
+        DashboardPanel dashboard = new DashboardPanel(contexte.getBean(DashboardController.class), utilisateur,
+                medecin ? contexte.getBean(ChargeController.class) : null);  // Aya
+        ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
+        PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class),
+                utilisateur, contexte.getBean(RendezVousController.class));  // module DentalPro
+        ajouterModule("Patients", patients, patients::recharger);
+
+        // ----- agenda et salle d'attente (Souhaila) ; la salle ouvre la consultation du patient appelé
+        ConsultationPanel consultations = medecin
+                ? new ConsultationPanel(contexte.getBean(ConsultationController.class),
+                        contexte.getBean(SchemaDentaireController.class)) : null;
+        ajouterAgenda(consultations);
+
+        // ----- soins : médecin seulement (secret médical)
+        if (medecin) {
+            ajouterModule("Consultations", consultations, consultations::recharger);           // Marouan
+            OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
+            ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);                 // Hamza
+            CertificatPanel certificats = new CertificatPanel(contexte.getBean(CertificatController.class));
+            ajouterModule("Certificats", certificats, certificats::recharger);                 // Abdelaziz
+        }
+
+        // ----- argent et gestion
+        facturation = new FacturationPanel(contexte.getBean(FacturationController.class));     // Zakaria
+        ajouterModule("Facturation", facturation, facturation::recharger);
+        CaissePanel caisse = new CaissePanel(contexte.getBean(CaisseController.class));         // Abdelaziz
+        ajouterModule("Caisse", caisse, caisse::aujourdhui);
+        if (medecin) {
+            ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), dashboard::recharger);
+            ajouterModule("Charges", charges, charges::recharger);                             // Aya
+        }
+        RappelPanel rappels = new RappelPanel(contexte.getBean(RappelController.class));       // Abdelaziz
+        ajouterModule("Rappels", rappels, rappels::recharger);
+        StockPanel stock = new StockPanel(contexte.getBean(StockController.class));            // Abdelaziz
+        ajouterModule("Stock", stock, stock::recharger);
+
+        for (String module : List.of("Patients", "Agenda", "Consultations", "Facturation", "Caisse", "Charges")) {
+            if (ouvertures.containsKey(module)) {                            // raccourcis du tableau de bord
+                dashboard.ajouterRaccourci(module, iconeDuModule(module), () -> naviguer(module));
             }
+        }
+    }
+
+    /** Agenda, salle d'attente et indisponibilités partagent le même calendrier JavaFX. */
+    private void ajouterAgenda(ConsultationPanel consultations) {
+        AgendaPanel agenda = new AgendaPanel(
+                contexte.getBean(RendezVousController.class),
+                contexte.getBean(AgendaReferentielController.class),
+                contexte.getBean(AccueilSansRdvController.class),
+                contexte.getBean(IndisponibiliteController.class),
+                contexte.getBean(ModificationRdvController.class),
+                contexte.getBean(SessionService.class),
+                () -> naviguer(SALLE));
+        ajouterModule("Agenda", agenda, () -> agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.AGENDA));
+
+        Pastille compteur = new Pastille("…", Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX);
+        compteur.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+        salle = new SalleAttentePanel(contexte.getBean(RendezVousController.class),
+                contexte.getBean(AgendaReferentielController.class), utilisateur,
+                () -> {
+                    afficher("Agenda");
+                    agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.ACCUEIL);
+                },
+                passage -> {
+                    if (consultations != null) {
+                        afficher("Consultations");
+                        consultations.ouvrirDepuisSalle(passage);
+                    }
+                },
+                n -> compteur.setText(n < 0 ? "—" : n > 99 ? "99+" : Integer.toString(n)));
+        ajouterModule(SALLE, salle, salle::recharger);
+        JButton entreeSalle = boutons.get(SALLE);
+        entreeSalle.setLayout(new BorderLayout());
+        entreeSalle.add(compteur, BorderLayout.LINE_END);
+        agenda.addPropertyChangeListener(AgendaPanel.FILE_ACTUALISEE, evenement -> {
+            if (salle.isShowing()) {
+                salle.recharger();
+            } else {
+                int n = (int) evenement.getNewValue();
+                compteur.setText(n > 99 ? "99+" : Integer.toString(n));
+            }
+        });
+        ajouterEntree("Indisponibilités", () -> {
+            cartes.show(centre, "Agenda");
+            agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.INDISPONIBILITES);
+        });
+        // Le bouton Retour et l'historique de l'agenda peuvent aussi changer de rubrique.
+        agenda.addPropertyChangeListener(AgendaPanel.RUBRIQUE_ACTIVE, evenement -> {
+            if (agenda.isVisible()) {
+                selectionnerEntree(evenement.getNewValue() == AgendaPanel.Rubrique.INDISPONIBILITES
+                        ? "Indisponibilités" : "Agenda");
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ notifications
+
+    /** La notification choisie ouvre l'écran où agir. */
+    private void ouvrirNotification(NotificationDto n) {
+        switch (n.type()) {
+            case PATIENT_ARRIVE, PATIENT_APPELE -> naviguer(SALLE);
+            case SITUATION_FINANCIERE -> {
+                afficher("Facturation");
+                facturation.facturer(n.idReference());
+            }
+            case PAIEMENT_RECU -> naviguer("Facturation");
+        }
+    }
+
+    /** L'écran affiché se met à jour quand une autre session vient de changer ses données. */
+    private void rafraichir(TypeNotification type) {
+        if (salle != null && (type == TypeNotification.PATIENT_ARRIVE || type == TypeNotification.PATIENT_APPELE)) {
+            salle.recharger();
+        } else if (facturation != null && facturation.isShowing()) {
+            facturation.recharger();
         }
     }
 
@@ -299,6 +346,31 @@ public class MainFrame extends JFrame {
         }
     }
 
+    /** Nom choisi par l'administrateur, lu en arrière-plan ; « Cabinet dentaire » tant qu'il n'existe pas. */
+    private void afficherNomDuCabinet() {
+        CabinetController cabinet = contexte.getBean(CabinetController.class);
+        new SwingWorker<Optional<CabinetDto>, Void>() {
+            @Override
+            protected Optional<CabinetDto> doInBackground() {
+                return cabinet.cabinet();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get().ifPresent(c -> {
+                        nomCabinet.setText(c.nom());
+                        nomCabinet.setToolTipText(c.nom());
+                    });
+                } catch (java.util.concurrent.ExecutionException e) {
+                    // base injoignable : le nom par défaut reste affiché
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }.execute();
+    }
+
     /** Icône Lucide de chaque entrée du menu. */
     static Symbol iconeDuModule(String module) {
         return switch (module) {
@@ -310,6 +382,8 @@ public class MainFrame extends JFrame {
             case "Charges" -> Symbol.FINANCE;
             case "Stock" -> Symbol.PACKAGE;
             case "Utilisateurs" -> Symbol.INSURANCE;
+            case "Cabinet" -> Symbol.HOME;
+            case "Caisse" -> Symbol.CASH;
             case "Agenda" -> Symbol.APPOINTMENT;
             case SALLE -> Symbol.USER_CHECK;
             case "Indisponibilités" -> Symbol.CLOCK;
@@ -337,6 +411,10 @@ public class MainFrame extends JFrame {
 
         JPanel droite = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         droite.setOpaque(false);
+        if (!autorise(Role.ADMIN)) {
+            droite.add(new ClocheNotifications(this, contexte.getBean(NotificationController.class),
+                    this::ouvrirNotification, this::rafraichir));
+        }
         droite.add(new ChoixLangue(this::rouvrirDansLaLangue));            // français, anglais, arabe
         droite.add(new Pastille(libelleRole(utilisateur.role()), Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX));
         JLabel avatar = new JLabel(Pictos.avatarDegrade(utilisateur.nomComplet(), 38));
@@ -376,7 +454,9 @@ public class MainFrame extends JFrame {
         JPanel nom = new JPanel(new GridLayout(2, 1, 0, 0));
         nom.setOpaque(false);
         nom.add(texte("DentalSoft", Font.BOLD, 19, Charte.TEXTE));
-        nom.add(texte("Cabinet dentaire", Font.PLAIN, 12, Charte.TEXTE_DOUX));
+        nomCabinet.setFont(Charte.police(Font.PLAIN, 12));
+        nomCabinet.setForeground(Charte.TEXTE_DOUX);
+        nom.add(nomCabinet);
         marque.add(nom, BorderLayout.CENTER);
         menu.add(marque, BorderLayout.NORTH);
 
@@ -389,10 +469,17 @@ public class MainFrame extends JFrame {
         section.setBorder(BorderFactory.createEmptyBorder(0, 10, 8, 0));
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
         entrees.add(section);
-        JPanel haut = new JPanel(new BorderLayout());
+        JPanel haut = new PanneauDefilant();                  // petit écran : les entrées défilent
+        haut.setLayout(new BorderLayout());
         haut.setOpaque(false);
         haut.add(entrees, BorderLayout.NORTH);
-        menu.add(haut, BorderLayout.CENTER);
+        JScrollPane defilement = new JScrollPane(haut, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        defilement.setBorder(null);
+        defilement.setOpaque(false);
+        defilement.getViewport().setOpaque(false);
+        defilement.getVerticalScrollBar().setUnitIncrement(16);
+        menu.add(defilement, BorderLayout.CENTER);
 
         menu.add(construirePiedMenu(), BorderLayout.SOUTH);
         return menu;

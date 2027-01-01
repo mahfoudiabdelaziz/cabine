@@ -11,6 +11,7 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 import ma.emsi.cabinet.dto.response.ordonnance.ConsultationOptionDto;
 import ma.emsi.cabinet.dto.response.ordonnance.MedicamentDto;
 import ma.emsi.cabinet.dto.response.ordonnance.OrdonnanceDetailsDto;
@@ -34,7 +35,8 @@ public class OrdonnancePanel extends JPanel {
     private final JLabel message = Ui.message();
 
     /** Données chargées en arrière-plan avant d'ouvrir le formulaire. */
-    private record DonneesFormulaire(List<ConsultationOptionDto> consultations, List<MedicamentDto> medicaments) {
+    private record DonneesFormulaire(List<ConsultationOptionDto> consultations, List<MedicamentDto> medicaments,
+                                     EnteteCabinetDto entete) {
     }
 
     public OrdonnancePanel(OrdonnanceController controller) {
@@ -74,14 +76,14 @@ public class OrdonnancePanel extends JPanel {
 
     private void ouvrirFormulaire() {
         Ui.executer(nouvelle, message,
-                () -> new DonneesFormulaire(controller.consultations(), controller.medicaments()),
+                () -> new DonneesFormulaire(controller.consultations(), controller.medicaments(), controller.entete()),
                 donnees -> new OrdonnanceFormDialog(SwingUtilities.getWindowAncestor(this), controller,
                         donnees.consultations(), donnees.medicaments(), ordonnance -> {
                             Ui.afficherSucces(message, "Ordonnance " + ordonnance.numero() + " émise pour "
                                     + ordonnance.nomPatient() + ".");
                             recharger();
-                            new OrdonnanceApercuDialog(SwingUtilities.getWindowAncestor(this), ordonnance)
-                                    .setVisible(true);
+                            new OrdonnanceApercuDialog(SwingUtilities.getWindowAncestor(this), ordonnance,
+                                    donnees.entete()).setVisible(true);
                         }).setVisible(true));
     }
 
@@ -91,6 +93,7 @@ public class OrdonnancePanel extends JPanel {
             return;
         }
         OrdonnanceDetailsDto ordonnance = modele.getLigne(table.convertRowIndexToModel(ligne));
-        new OrdonnanceApercuDialog(SwingUtilities.getWindowAncestor(this), ordonnance).setVisible(true);
+        Ui.executer(apercu, message, controller::entete, entete ->
+                new OrdonnanceApercuDialog(SwingUtilities.getWindowAncestor(this), ordonnance, entete).setVisible(true));
     }
 }

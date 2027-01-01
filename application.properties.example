@@ -8,7 +8,7 @@
 
 # --- Connexion JDBC MySQL (base Docker du groupe : docker compose up -d)
 dataSource.driver = com.mysql.cj.jdbc.Driver
-dataSource.url    = jdbc:mysql://localhost:3306/dentalsoft?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Africa/Casablanca&allowPublicKeyRetrieval=true&useSSL=false
+dataSource.url    = jdbc:mysql://localhost:3306/dentalsoft?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=LOCAL&allowPublicKeyRetrieval=true&useSSL=false
 dataSource.user   = root
 dataSource.pass   = dentalsoft_dev
 
@@ -51,7 +51,8 @@ repository.agenda.referentiel=ma.emsi.cabinet.repository.mysql.AgendaReferentiel
 repository.agenda.accueil=ma.emsi.cabinet.repository.mysql.AccueilSansRdvDAO
 repository.agenda.indisponibilite=ma.emsi.cabinet.repository.mysql.IndisponibiliteDAO
 repository.agenda.modification=ma.emsi.cabinet.repository.mysql.ModificationRdvDAO
-service.agenda.rdv=ma.emsi.cabinet.service.impl.RendezVousServiceImpl
+# Décorateur : mêmes règles que RendezVousServiceImpl, plus les horaires du cabinet et les notifications
+service.agenda.rdv=ma.emsi.cabinet.service.impl.notification.RendezVousServiceNotifiant
 service.agenda.referentiel=ma.emsi.cabinet.service.impl.AgendaReferentielServiceImpl
 service.agenda.accueil=ma.emsi.cabinet.service.impl.AccueilSansRdvService
 service.agenda.indisponibilite=ma.emsi.cabinet.service.impl.IndisponibiliteService
@@ -71,7 +72,8 @@ dao.acteRepository                = ma.emsi.cabinet.repository.mysql.consultatio
 dao.consultationLookupRepository  = ma.emsi.cabinet.repository.mysql.consultation.ConsultationLookupRepoImpl
 service.consultationValidator     = ma.emsi.cabinet.service.impl.consultation.ConsultationValidatorImpl
 service.acte                      = ma.emsi.cabinet.service.impl.consultation.ActeServiceImpl
-service.consultation              = ma.emsi.cabinet.service.impl.consultation.ConsultationServiceImpl
+# Décorateur : ConsultationServiceImpl, plus la notification du secrétariat à la clôture
+service.consultation              = ma.emsi.cabinet.service.impl.notification.ConsultationServiceNotifiant
 controller.consultation           = ma.emsi.cabinet.controller.consultation.ConsultationControllerImpl
 
 # Factures et paiements (Zakaria)
@@ -79,7 +81,7 @@ dao.factureRepository         = ma.emsi.cabinet.repository.mysql.facturation.MyS
 dao.paiementRepository        = ma.emsi.cabinet.repository.mysql.facturation.MySqlPaiementRepository
 dao.consultationFacturable    = ma.emsi.cabinet.repository.mysql.facturation.MySqlConsultationFacturableRepository
 service.facture               = ma.emsi.cabinet.service.impl.facturation.FactureServiceImpl
-service.paiement              = ma.emsi.cabinet.service.impl.facturation.PaiementServiceImpl
+service.paiement              = ma.emsi.cabinet.service.impl.notification.PaiementServiceNotifiant
 controller.facturation        = ma.emsi.cabinet.controller.facturation.FacturationController
 
 # Ordonnances et médicaments (Hamza)
@@ -95,7 +97,7 @@ dao.certificatReferenceRepository = ma.emsi.cabinet.repository.mysql.certificat.
 service.certificat                = ma.emsi.cabinet.service.impl.certificat.CertificatServiceImpl
 controller.certificat             = ma.emsi.cabinet.controller.certificat.CertificatController
 
-# En-tête imprimé sur les certificats (facultatif : valeurs par défaut si absent)
+# En-tête des documents tant que l'administrateur n'a pas créé le cabinet (écran « Cabinet »)
 cabinet.nom       = Cabinet dentaire DentalSoft
 cabinet.adresse   = 12, avenue Mohammed V
 cabinet.telephone = 05 37 00 00 00
@@ -121,3 +123,19 @@ controller.rappel             = ma.emsi.cabinet.controller.rappel.RappelControll
 dao.stockRepository           = ma.emsi.cabinet.repository.mysql.stock.MySqlStockRepository
 service.stock                 = ma.emsi.cabinet.service.impl.stock.StockServiceImpl
 controller.stock              = ma.emsi.cabinet.controller.stock.StockController
+
+# Cabinet (Abdelaziz) : création et configuration par l'administrateur, horaires appliqués à l'agenda
+dao.cabinetRepository         = ma.emsi.cabinet.repository.mysql.cabinet.MySqlCabinetRepository
+service.cabinet               = ma.emsi.cabinet.service.impl.cabinet.CabinetServiceImpl
+controller.cabinet            = ma.emsi.cabinet.controller.cabinet.CabinetController
+
+# Notifications entre les sessions (Abdelaziz) : arrivée, appel, situation financière, paiement
+dao.notificationRepository    = ma.emsi.cabinet.repository.mysql.notification.MySqlNotificationRepository
+dao.parcoursRepository        = ma.emsi.cabinet.repository.mysql.notification.MySqlParcoursRepository
+service.notification          = ma.emsi.cabinet.service.impl.notification.NotificationServiceImpl
+controller.notification       = ma.emsi.cabinet.controller.notification.NotificationController
+
+# Caisse (Abdelaziz) : calculée depuis les paiements et les charges
+dao.caisseRepository          = ma.emsi.cabinet.repository.mysql.caisse.MySqlCaisseRepository
+service.caisse                = ma.emsi.cabinet.service.impl.caisse.CaisseServiceImpl
+controller.caisse             = ma.emsi.cabinet.controller.caisse.CaisseController

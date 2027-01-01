@@ -4,6 +4,8 @@ import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.ZonedDateTime;
 import java.util.Properties;
 
 import ma.emsi.cabinet.exception.ConfigurationException;
@@ -49,7 +51,7 @@ public class DbConnection {
         if (transaction != null) {
             return sansFermeture(transaction);
         }
-        return DriverManager.getConnection(url, utilisateur, motDePasse);
+        return ouvrir();
     }
 
     /**
@@ -78,14 +80,35 @@ public class DbConnection {
 
     private synchronized Connection connexionReelle() throws SQLException {
         if (partagee == null || partagee.isClosed() || !partagee.isValid(2)) {
-            partagee = DriverManager.getConnection(url, utilisateur, motDePasse);
+            partagee = ouvrir();
         }
         return partagee;
     }
 
     /** Ouvre une connexion brute réservée au TransactionManager. */
     Connection ouvrirPourTransaction() throws SQLException {
-        return DriverManager.getConnection(url, utilisateur, motDePasse);
+        return ouvrir();
+    }
+
+    /**
+     * Nouvelle connexion réglée sur l'heure de ce poste. Le conteneur MySQL peut être dans un autre fuseau :
+     * sans ce réglage, NOW() (heure d'arrivée, notification, clôture) serait décalé par rapport à l'écran.
+     */
+    private Connection ouvrir() throws SQLException {
+        Connection c = DriverManager.getConnection(url, utilisateur, motDePasse);
+        try (Statement s = c.createStatement()) {
+            s.execute("SET time_zone = '" + decalageDuPoste() + "'");
+            return c;
+        } catch (SQLException e) {
+            c.close();
+            throw e;
+        }
+    }
+
+    /** Décalage actuel avec UTC au format de MySQL : « +01:00 ». */
+    static String decalageDuPoste() {
+        String decalage = ZonedDateTime.now().getOffset().getId();
+        return "Z".equals(decalage) ? "+00:00" : decalage;
     }
 
     void attacherTransaction(Connection c) {

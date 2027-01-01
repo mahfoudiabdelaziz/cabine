@@ -15,7 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
 import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
-import ma.emsi.cabinet.dto.response.certificat.EnteteCabinetDto;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;

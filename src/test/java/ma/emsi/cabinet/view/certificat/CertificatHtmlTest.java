@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
-import ma.emsi.cabinet.dto.response.certificat.EnteteCabinetDto;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 import ma.emsi.cabinet.model.entity.certificat.TypeCertificat;
 
 class CertificatHtmlTest {

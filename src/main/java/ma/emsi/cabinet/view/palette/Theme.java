@@ -79,7 +79,8 @@ public class Theme {
         LOGIN("log-in"), CANCEL_CIRCLE("circle-x"), MINIMIZE("minus"),
         MAXIMIZE("maximize"), RESTORE("minimize"), EXIT("power"),
         CHEVRON_DOWN("chevron-down"), DASHBOARD("layout-dashboard"), INVOICE("receipt"),
-        USER_CHECK("user-check"), TOOTH("tooth"), PACKAGE("package");
+        USER_CHECK("user-check"), TOOTH("tooth"), PACKAGE("package"),
+        BELL("bell"), CASH("banknote"), PRINT("printer"), CHECK("circle-check"), CALL("megaphone");
 
         private final String resourceName;
         Symbol(String resourceName) { this.resourceName = resourceName; }

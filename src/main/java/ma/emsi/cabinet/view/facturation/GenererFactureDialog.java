@@ -15,16 +15,22 @@ import ma.emsi.cabinet.dto.response.facturation.ConsultationAFacturerDto;
 import ma.emsi.cabinet.dto.response.facturation.FactureDetailsDto;
 import ma.emsi.cabinet.view.Ui;
 
-/** Choix de la consultation clôturée à facturer. */
+/** Choix de la consultation clôturée à facturer ; celle de la notification ouverte est déjà choisie. */
 public class GenererFactureDialog extends JDialog {
 
     private static final long serialVersionUID = 1L;
 
     public GenererFactureDialog(Window parent, FacturationController controller,
-                                List<ConsultationAFacturerDto> consultations, Consumer<FactureDetailsDto> apres) {
+                                List<ConsultationAFacturerDto> consultations, Long idPreselection,
+                                Consumer<FactureDetailsDto> apres) {
         super(parent, "Générer une facture", ModalityType.APPLICATION_MODAL);
         JComboBox<ConsultationAFacturerDto> choix = new JComboBox<>();
-        consultations.forEach(choix::addItem);
+        for (ConsultationAFacturerDto c : consultations) {
+            choix.addItem(c);
+            if (idPreselection != null && c.idConsultation() == idPreselection) {
+                choix.setSelectedItem(c);
+            }
+        }
         JLabel message = Ui.message();
         JButton generer = Ui.bouton("Générer la facture");
         JButton annuler = new JButton("Annuler");
@@ -57,7 +63,8 @@ public class GenererFactureDialog extends JDialog {
         contenu.add(message, BorderLayout.CENTER);
         contenu.add(boutons, BorderLayout.SOUTH);
         setContentPane(contenu);
-        setSize(640, 170);
+        getRootPane().setDefaultButton(generer);
+        setSize(680, 190);
         setLocationRelativeTo(parent);
     }
 }

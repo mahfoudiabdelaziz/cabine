@@ -2,30 +2,26 @@ package ma.emsi.cabinet.controller.certificat;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Properties;
 
 import ma.emsi.cabinet.dto.request.certificat.CertificatCreateRequest;
 import ma.emsi.cabinet.dto.request.certificat.CertificatFiltreRequest;
 import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
 import ma.emsi.cabinet.dto.response.certificat.ConsultationOptionDto;
-import ma.emsi.cabinet.dto.response.certificat.EnteteCabinetDto;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 import ma.emsi.cabinet.dto.response.certificat.PatientOptionDto;
 import ma.emsi.cabinet.model.entity.certificat.TypeCertificat;
+import ma.emsi.cabinet.service.api.cabinet.CabinetService;
 import ma.emsi.cabinet.service.api.certificat.CertificatService;
 
 /** Contrôleur de l'écran « Certificats » (Abdelaziz). */
 public class CertificatController {
 
     private final CertificatService service;
-    private final EnteteCabinetDto entete;
+    private final CabinetService cabinet;
 
-    public CertificatController(CertificatService service, Properties configuration) {
+    public CertificatController(CertificatService service, CabinetService cabinet) {
         this.service = service;
-        this.entete = new EnteteCabinetDto(
-                valeur(configuration, "cabinet.nom", "Cabinet dentaire DentalSoft"),
-                valeur(configuration, "cabinet.adresse", ""),
-                valeur(configuration, "cabinet.telephone", ""),
-                valeur(configuration, "cabinet.ville", "Rabat"));
+        this.cabinet = cabinet;
     }
 
     public CertificatDto creer(long idPatient, Long idConsultation, TypeCertificat type, LocalDate dateDebut,
@@ -54,13 +50,8 @@ public class CertificatController {
         return service.consultationsDuPatient(idPatient);
     }
 
-    /** En-tête imprimé : nom, adresse, téléphone et ville du cabinet (application.properties). */
+    /** En-tête imprimé : nom, adresse, téléphone et ville du cabinet (fiche créée par l'administrateur). */
     public EnteteCabinetDto entete() {
-        return entete;
-    }
-
-    private static String valeur(Properties p, String cle, String defaut) {
-        String v = p == null ? null : p.getProperty(cle);
-        return v == null || v.isBlank() ? defaut : v.strip();
+        return cabinet.entete();
     }
 }

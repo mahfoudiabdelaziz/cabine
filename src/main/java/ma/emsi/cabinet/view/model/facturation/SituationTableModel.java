@@ -2,15 +2,19 @@ package ma.emsi.cabinet.view.model.facturation;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.swing.table.AbstractTableModel;
+
 import ma.emsi.cabinet.dto.response.facturation.SituationFinanciereDto;
 import ma.emsi.cabinet.view.facturation.Montants;
 
-/** Situation financière par patient. */
+/** Situation financière par patient, consultations clôturées à facturer comprises. */
 public class SituationTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
-    private static final String[] COLONNES = {"Patient", "Factures", "Total facturé", "Total payé", "Reste dû"};
+    public static final int COLONNE_ETAT = 6;
+    private static final String[] COLONNES =
+            {"Patient", "Factures", "À facturer", "Total facturé", "Total payé", "Reste à payer", "État"};
 
     private final List<SituationFinanciereDto> lignes = new ArrayList<>();
 
@@ -46,10 +50,19 @@ public class SituationTableModel extends AbstractTableModel {
         return switch (colonne) {
             case 0 -> s.nomPatient();
             case 1 -> s.nombreFactures();
-            case 2 -> Montants.formater(s.totalFacture());
-            case 3 -> Montants.formater(s.totalPaye());
-            case 4 -> Montants.formater(s.resteDu());
+            case 2 -> Montants.formater(s.aFacturer());
+            case 3 -> Montants.formater(s.totalFacture());
+            case 4 -> Montants.formater(s.totalPaye());
+            case 5 -> Montants.formater(s.resteAPayer());
+            case COLONNE_ETAT -> etat(s);
             default -> null;
         };
+    }
+
+    private static String etat(SituationFinanciereDto s) {
+        if (s.aFacturer().signum() > 0) {
+            return "À facturer";
+        }
+        return s.resteDu().signum() > 0 ? "Reste à payer" : "À jour";
     }
 }

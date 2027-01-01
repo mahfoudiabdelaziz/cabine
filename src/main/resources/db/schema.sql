@@ -14,7 +14,8 @@ USE dentalsoft;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS certificats, ordonnance_medicaments, ordonnances, medicaments, paiements, facture_lignes, factures,
+DROP TABLE IF EXISTS notifications, cabinet, rappels, stock_mouvements, stock_lots, stock_produits, faces_dent, dents_patient,
+                     certificats, ordonnance_medicaments, ordonnances, medicaments, paiements, facture_lignes, factures,
                      paiement, charge, intervention, consultation, acte, indisponibilite_medecin, rendez_vous,
                      patient_antecedents, antecedents, dossiers_medicaux, patients,
                      dossier_medical, patient, medecin, utilisateur;
@@ -31,6 +32,29 @@ CREATE TABLE utilisateur (
     date_creation TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE = InnoDB;
 
+
+-- ===== 1 bis. CABINET (Abdelaziz) =======================================
+-- Créé et configuré par l'administrateur (écran « Cabinet ») : une seule ligne. La table est vide au départ ;
+-- en attendant, les documents utilisent les valeurs cabinet.* de application.properties et l'agenda est sans horaires.
+CREATE TABLE cabinet (
+    id_cabinet       BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nom              VARCHAR(120) NOT NULL,
+    adresse          VARCHAR(255) NOT NULL,
+    ville            VARCHAR(80)  NOT NULL,
+    telephone        VARCHAR(20)  NOT NULL,
+    email            VARCHAR(190) NULL,
+    ice              CHAR(15)     NULL,                     -- identifiant commun de l'entreprise, sur les factures
+    heure_ouverture  TIME         NOT NULL,
+    heure_fermeture  TIME         NOT NULL,
+    jours_ouverts    VARCHAR(80)  NOT NULL,                 -- ex. MONDAY,TUESDAY,FRIDAY
+    duree_rdv        INT          NOT NULL DEFAULT 30,      -- minutes
+    seul             TINYINT      NOT NULL DEFAULT 1,       -- un seul cabinet : UNIQUE + CHECK
+    date_creation    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_cabinet_seul UNIQUE (seul),
+    CONSTRAINT ck_cabinet_seul CHECK (seul = 1),
+    CONSTRAINT ck_cabinet_horaires CHECK (heure_fermeture > heure_ouverture),
+    CONSTRAINT ck_cabinet_duree CHECK (duree_rdv BETWEEN 15 AND 120)
+) ENGINE = InnoDB;
 
 -- ===== 2. MÉDECINS (Souhaila) ===========================================
 -- Les médecins sont les utilisateurs de rôle MEDECIN. Aucune table medecin distincte.
@@ -147,6 +171,7 @@ CREATE TABLE rendez_vous (
     motif          VARCHAR(255) NULL,
     statut         VARCHAR(20)  NOT NULL DEFAULT 'PLANIFIE',
     heure_arrivee  DATETIME     NULL,
+    sans_rdv       BOOLEAN      NOT NULL DEFAULT FALSE,      -- TRUE : patient venu sans rendez-vous (Accueil patient)
     CONSTRAINT ck_rdv_dates CHECK (fin > debut),
     CONSTRAINT ck_rdv_statut CHECK (statut IN ('PLANIFIE', 'CONFIRME', 'ARRIVE', 'EN_COURS', 'TERMINE', 'ANNULE', 'ABSENT')),
     CONSTRAINT fk_rdv_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
@@ -231,10 +256,6 @@ CREATE TABLE charge (
 ) ENGINE = InnoDB;
 
 -- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
---   -- À ajouter par Zakaria : factures, paiements.
--- par tout ce qui suit :
-
--- ===== 7. FACTURES ET PAIEMENTS (Zakaria) ===============================
 -- Une facture par consultation clôturée ; ses lignes sont les actes copiés au moment de la facturation.
 -- id_consultation : clé étrangère vers consultation(id) du module Consultations (Marouan).
 CREATE TABLE factures (
@@ -270,10 +291,30 @@ CREATE TABLE paiements (
     date_paiement DATE          NOT NULL,
     montant       DECIMAL(12,2) NOT NULL,
     mode_paiement VARCHAR(20)   NOT NULL,
+    date_creation TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,   -- heure d'encaissement, affichée dans la caisse
     CONSTRAINT fk_paiements_facture FOREIGN KEY (id_facture) REFERENCES factures (id_facture),
     CONSTRAINT chk_paiements_montant CHECK (montant > 0),
     CONSTRAINT chk_paiements_mode CHECK (mode_paiement IN ('ESPECES', 'CARTE', 'CHEQUE', 'VIREMENT')),
     INDEX idx_paiements_date (date_paiement)
+) ENGINE = InnoDB;
+
+-- ===== 7 bis. NOTIFICATIONS ENTRE LES SESSIONS (Abdelaziz) ==============
+-- Ex. la clôture d'une consultation prévient le secrétariat que la situation financière du patient a changé.
+CREATE TABLE notifications (
+    id_notification    BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    type               VARCHAR(30)  NOT NULL,
+    message            VARCHAR(300) NOT NULL,
+    role_destinataire  ENUM('ADMIN', 'MEDECIN', 'SECRETAIRE') NOT NULL,
+    id_destinataire    BIGINT       NULL,                    -- NULL : tous les utilisateurs du rôle
+    id_emetteur        BIGINT       NULL,                    -- ne reçoit pas sa propre notification
+    id_reference       BIGINT       NULL,                    -- rendez-vous, consultation ou facture selon le type
+    date_creation      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    lue_le             DATETIME     NULL,
+    CONSTRAINT ck_notifications_type CHECK (type IN
+        ('PATIENT_ARRIVE', 'PATIENT_APPELE', 'SITUATION_FINANCIERE', 'PAIEMENT_RECU')),
+    CONSTRAINT fk_notifications_destinataire FOREIGN KEY (id_destinataire) REFERENCES utilisateur (id) ON DELETE CASCADE,
+    CONSTRAINT fk_notifications_emetteur FOREIGN KEY (id_emetteur) REFERENCES utilisateur (id) ON DELETE CASCADE,
+    INDEX idx_notifications_non_lues (role_destinataire, lue_le, id_notification)
 ) ENGINE = InnoDB;
 
 -- ===== 9. CERTIFICATS MÉDICAUX (Abdelaziz) ==============================

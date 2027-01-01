@@ -95,11 +95,20 @@ class FactureServiceImplTest {
         var facture = service.genererFacture(new FactureCreateRequest(102));
         base.paiements.add(new Paiement(facture.id(), LocalDate.now(), new BigDecimal("250.00"), ModePaiement.CARTE));
 
-        var situation = service.situationsFinancieres();
-        assertEquals(1, situation.size());
-        assertEquals(0, new BigDecimal("650.00").compareTo(situation.get(0).totalFacture()));
-        assertEquals(0, new BigDecimal("250.00").compareTo(situation.get(0).totalPaye()));
-        assertEquals(0, new BigDecimal("400.00").compareTo(situation.get(0).resteDu()));
+        var situations = service.situationsFinancieres();
+        assertEquals(2, situations.size(), "deux patients : un sans facture, un avec une facture en cours");
+
+        var sansFacture = situations.get(0);                         // la plus grosse somme à payer d'abord
+        assertEquals(0, new BigDecimal("660.00").compareTo(sansFacture.aFacturer()), "consultation 101 clôturée");
+        assertEquals(0, sansFacture.nombreFactures());
+        assertEquals(0, new BigDecimal("660.00").compareTo(sansFacture.resteAPayer()));
+
+        var avecFacture = situations.get(1);
+        assertEquals(0, BigDecimal.ZERO.compareTo(avecFacture.aFacturer()));
+        assertEquals(0, new BigDecimal("650.00").compareTo(avecFacture.totalFacture()));
+        assertEquals(0, new BigDecimal("250.00").compareTo(avecFacture.totalPaye()));
+        assertEquals(0, new BigDecimal("400.00").compareTo(avecFacture.resteDu()));
+        assertEquals(0, new BigDecimal("400.00").compareTo(avecFacture.resteAPayer()));
     }
 
     @Test

@@ -23,6 +23,7 @@ import ma.emsi.cabinet.model.entity.rappel.StatutRappel;
 import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.rappel.RappelRepository;
 import ma.emsi.cabinet.repository.api.rappel.RendezVousRappelRepository;
+import ma.emsi.cabinet.service.api.cabinet.CabinetService;
 import ma.emsi.cabinet.service.api.rappel.EnvoiSms;
 import ma.emsi.cabinet.service.api.rappel.RappelService;
 import ma.emsi.cabinet.service.api.utilisateur.SessionService;
@@ -52,16 +53,16 @@ public class RappelServiceImpl implements RappelService {
     private final RendezVousRappelRepository agenda;
     private final EnvoiSms sms;
     private final SessionService session;
-    private final String cabinet;
+    private final CabinetService cabinet;
     private final String modele;
 
     public RappelServiceImpl(RappelRepository rappels, RendezVousRappelRepository agenda, EnvoiSms sms,
-                             SessionService session, Properties configuration) {
+                             SessionService session, CabinetService cabinet, Properties configuration) {
         this.rappels = rappels;
         this.agenda = agenda;
         this.sms = sms;
         this.session = session;
-        this.cabinet = valeur(configuration, "cabinet.nom", "cabinet dentaire DentalSoft");
+        this.cabinet = cabinet;
         this.modele = valeur(configuration, "rappel.modele", ModeleMessage.PAR_DEFAUT);
     }
 
@@ -152,7 +153,7 @@ public class RappelServiceImpl implements RappelService {
 
     private String message(String modeleSaisi, RendezVousARappeler rdv) {
         String m = modeleSaisi == null || modeleSaisi.isBlank() ? modele : modeleSaisi;
-        String texte = ModeleMessage.rendre(m, rdv, cabinet);
+        String texte = ModeleMessage.rendre(m, rdv, cabinet.entete().nom());
         if (texte.isEmpty()) {
             throw new ValidationException("Le message est vide.");
         }

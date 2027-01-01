@@ -3,7 +3,7 @@ package ma.emsi.cabinet.view.certificat;
 import java.time.format.DateTimeFormatter;
 
 import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
-import ma.emsi.cabinet.dto.response.certificat.EnteteCabinetDto;
+import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
 
 /**
  * Texte et mise en page du certificat (HTML affiché par un JEditorPane, imprimable ou enregistrable en PDF).

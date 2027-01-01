@@ -25,8 +25,10 @@ import ma.emsi.cabinet.exception.ValidationException;
 import ma.emsi.cabinet.model.entity.rappel.Canal;
 import ma.emsi.cabinet.model.entity.rappel.StatutRappel;
 import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.impl.cabinet.CabinetServiceImpl;
 import ma.emsi.cabinet.service.impl.rappel.ModeleMessage;
 import ma.emsi.cabinet.service.impl.rappel.RappelServiceImpl;
+import ma.emsi.cabinet.support.CabinetEnMemoire;
 import ma.emsi.cabinet.support.Sessions;
 
 class RappelServiceImplTest {
@@ -48,7 +50,8 @@ class RappelServiceImplTest {
     }
 
     private RappelServiceImpl avec(Role role, Properties p) {
-        return new RappelServiceImpl(base, base, base, Sessions.avec(SARA, role), p);
+        return new RappelServiceImpl(base, base, base, Sessions.avec(SARA, role),
+                new CabinetServiceImpl(new CabinetEnMemoire(), Sessions.avec(SARA, role), p), p);
     }
 
     private RappelDto envoyer(long rdv, Canal canal) {
@@ -165,7 +168,7 @@ class RappelServiceImplTest {
         ApercuMessageDto a = service.apercu(1, "Rappel : {date} à {heure}, {cabinet}.");
 
         assertTrue(a.texte().startsWith("Rappel : "), a.texte());
-        assertTrue(a.texte().endsWith("09h00, cabinet dentaire DentalSoft."), a.texte());
+        assertTrue(a.texte().endsWith("09h00, Cabinet dentaire DentalSoft."), a.texte());
         assertEquals(a.texte().length(), a.caracteres());
         assertEquals(1, a.sms());
         assertTrue(base.rappels.isEmpty(), "un aperçu n'envoie rien");
