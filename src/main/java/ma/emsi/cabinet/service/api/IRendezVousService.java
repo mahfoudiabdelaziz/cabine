@@ -2,6 +2,8 @@ package ma.emsi.cabinet.service.api;
 
 import ma.emsi.cabinet.model.entity.RendezVous;
 import ma.emsi.cabinet.dto.response.RendezVousDTO;
+import ma.emsi.cabinet.dto.response.RendezVousPatientDto;
+import ma.emsi.cabinet.dto.response.SalleAttenteDto;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,6 +28,10 @@ public interface IRendezVousService {
 
     List<RendezVous> afficherFileAttente();
 
+    SalleAttenteDto lireSalle();
+
+    int compterEnAttente();
+
     boolean commencerConsultation(long idRdv);
 
     boolean confirmer(long idRdv);
@@ -35,6 +41,8 @@ public interface IRendezVousService {
     void planifierDTO(RendezVousDTO dto);
 
     List<RendezVousDTO> listerRendezVous();
+
+    List<RendezVousPatientDto> listerParPatient(long idPatient);
 
     List<RendezVousDTO> listerFileAttente();
 

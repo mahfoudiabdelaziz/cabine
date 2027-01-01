@@ -6,6 +6,9 @@ import com.calendarfx.model.Entry;
 import com.calendarfx.view.CalendarView;
 import com.calendarfx.view.DayView;
 import com.calendarfx.view.WeekView;
+import com.calendarfx.view.MonthView;
+import com.calendarfx.view.WeekDayHeaderView;
+import com.calendarfx.view.YearMonthView;
 import com.calendarfx.view.DayViewBase;
 import com.calendarfx.view.EntryViewBase;
 import javafx.scene.Node;
@@ -43,16 +46,10 @@ import ma.emsi.cabinet.dto.response.IndisponibiliteDTO;
 import ma.emsi.cabinet.dto.response.PersonneOptionDTO;
 import ma.emsi.cabinet.dto.response.RendezVousDTO;
 
-import javax.swing.JDialog;
 import javax.swing.JOptionPane;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
-import java.awt.Dialog;
-import java.awt.Window;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -62,10 +59,15 @@ import java.util.Map;
 import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.awt.Dimension;
 
 public class AgendaPanel extends JPanel {
 
+    public enum Rubrique { AGENDA, INDISPONIBILITES, ACCUEIL }
+    public static final String FILE_ACTUALISEE = "fileActualisee";
+    public static final String RUBRIQUE_ACTIVE = "rubriqueAgenda";
+
+    private static final String AIDE_CALENDRIER = "Double-cliquez sur un créneau libre ou sur un jour du mois pour planifier.";
+    private static final String AIDE_SAISIE = "Cliquez sur un autre jour ou créneau pour changer l’horaire.";
     private static final String TOUS = "Tous les médecins";
     private static final String BLEU = "#087F83";
     private static final String TEXTE = "#13323B";
@@ -79,8 +81,7 @@ public class AgendaPanel extends JPanel {
     private final AgendaReferentielController referentiel;
     private final IndisponibiliteController indispoController;
     private final Role role;
-    private final AgendaPatientBridge patientBridge;
-    private final Runnable ouvrirConsultations;
+    private final Runnable ouvrirSalleAttente;
     // Identifiant réel de l'utilisateur médecin, issu de la session commune.
     private final long idMedecinConnecte;
     private boolean premierFiltre = true;
@@ -93,7 +94,6 @@ public class AgendaPanel extends JPanel {
     private List<IndisponibiliteDTO> indisponibilites = List.of();
     private ScrollPane panneauIndispo;
     private VBox listeIndispo;
-    private Button indispo;
     private Label messageIndispo;
     private ComboBox<PersonneOptionDTO> choixIndispo;
     private final AccueilSansRdvController sansRdv;
@@ -110,14 +110,11 @@ public class AgendaPanel extends JPanel {
     private final Map<String, Calendar> calendriers = new LinkedHashMap<>();
     private List<RendezVousDTO> rendezVous = List.of();
     private List<RendezVousDTO> attente = List.of();
-    private ScrollPane panneauFile;
-    private VBox contenuFile;
-    private ComboBox<PersonneOptionDTO> filtreFile;
-    private String messageFile = "";
 
     private CalendarView calendarView;
     private ComboBox<PersonneOptionDTO> filtreMedecin;
-    private Label information;
+    private Label information, aideCalendrier;
+    private ChampsCreneau champsCreneau;
     private Button actualiser, nouveau, fileAttente, accueil;
     private TextField rechercheRdv;
     private javafx.scene.control.CheckBox toutesDates;
@@ -138,14 +135,13 @@ public class AgendaPanel extends JPanel {
     public AgendaPanel(RendezVousController controller, AgendaReferentielController referentiel,
                        AccueilSansRdvController sansRdv, IndisponibiliteController indispoController,
                        ModificationRdvController modification, SessionService session,
-                       AgendaPatientBridge patientBridge, Runnable ouvrirConsultations) {
+                       Runnable ouvrirSalleAttente) {
         this.controller = controller;
         this.referentiel = referentiel;
         this.sansRdv = sansRdv;
         this.indispoController = indispoController;
         this.modification = modification;
-        this.patientBridge = patientBridge;
-        this.ouvrirConsultations = ouvrirConsultations;
+        this.ouvrirSalleAttente = ouvrirSalleAttente;
         var utilisateur = session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
         this.role = utilisateur.role();
         this.idMedecinConnecte = role == Role.MEDECIN ? utilisateur.id() : 0L;
@@ -157,6 +153,31 @@ public class AgendaPanel extends JPanel {
 
     public void recharger() {
         Platform.runLater(() -> { if (calendarView != null && !actionEnCours) chargerRendezVous(); });
+    }
+
+    /** Entrée depuis la barre Swing. Le panneau JavaFX est initialisé avant cet appel via runLater. */
+    public void ouvrirDepuisMenu(Rubrique rubrique) {
+        Platform.runLater(() -> {
+            if (titreFormulaire != null && rubrique != Rubrique.AGENDA
+                    && confirmerSortieFormulaire()) {
+                abandonnerFormulaire();
+            }
+            // Conserver la saisie si l'utilisateur reste dans l'agenda ou refuse de quitter.
+            if (actionEnCours || titreFormulaire != null) {
+                signalerRubrique();
+                return;
+            }
+            if (rubrique == Rubrique.INDISPONIBILITES) ouvrirIndisponibilites();
+            else if (rubrique == Rubrique.ACCUEIL) ouvrirAccueil();
+            else afficherPanneauRendezVous();
+            chargerRendezVous();
+        });
+    }
+
+    private void signalerRubrique() {
+        Rubrique rubrique = racine.getRight() == panneauIndispo
+                ? Rubrique.INDISPONIBILITES : Rubrique.AGENDA;
+        SwingUtilities.invokeLater(() -> firePropertyChange(RUBRIQUE_ACTIVE, null, rubrique));
     }
 
     private void initialiserAgenda() {
@@ -203,10 +224,20 @@ public class AgendaPanel extends JPanel {
         VBox.setVgrow(calendarView, Priority.ALWAYS);
         BorderPane.setMargin(cadreAgenda, new Insets(12, 0, 0, 0));
         racine.setCenter(cadreAgenda);
+        aideCalendrier = texte(AIDE_CALENDRIER, 11, GRIS, false);
+        aideCalendrier.setWrapText(true);
         panneauRendezVous = creerPanneauLateral();
         afficherPage(panneauRendezVous);
         BorderPane.setMargin(racine.getRight(), new Insets(12, 0, 0, 12));
-        calendarView.dateProperty().addListener((obs, avant, apres) -> actualiserListeJour());
+        calendarView.dateProperty().addListener((obs, avant, apres) -> {
+            actualiserListeJour();
+            // En vue Jour, les flèches et le petit calendrier choisissent une date précise.
+            // Parcourir les mois ou les semaines ne doit pas déplacer un RDV à lui seul.
+            if (champsCreneau != null && calendarView.getSelectedPage() == CalendarView.Page.DAY
+                    && apres != null && !apres.equals(avant)) {
+                choisirCreneau(apres, null);
+            }
+        });
         calendarView.setEntryDetailsCallback(param -> {
             if (param.getEntry().getUserObject() instanceof RendezVousDTO rdv) {
                 if (chargementEnCours || actionEnCours) return true;
@@ -225,11 +256,9 @@ public class AgendaPanel extends JPanel {
 
         calendarView.addEventFilter(MouseEvent.MOUSE_CLICKED, this::clicCalendrier);
         information = texte("Connexion à MySQL…", 11, GRIS, false);
-        Label aide = texte("Double-clic sur un créneau (Jour / Semaine) pour planifier", 11, GRIS, false);
-        aide.setWrapText(true);
         Region espace = new Region();
         HBox.setHgrow(espace, Priority.ALWAYS);
-        HBox pied = new HBox(10, information, espace, aide);
+        HBox pied = new HBox(10, information, espace, aideCalendrier);
         pied.setAlignment(Pos.CENTER_LEFT);
         pied.setPadding(new Insets(8, 4, 0, 4));
         racine.setBottom(pied);
@@ -266,17 +295,15 @@ public class AgendaPanel extends JPanel {
         });
         actualiser = bouton("Actualiser", true);
         actualiser.setOnAction(e -> chargerRendezVous());
-        fileAttente = bouton("File d’attente", true);
+        fileAttente = bouton("Salle d’attente", true);
         fileAttente.setOnAction(e -> ouvrirFileAttente());
         Region espaceFiltre = new Region();
         HBox.setHgrow(espaceFiltre, Priority.ALWAYS);
         accueil = bouton("Accueil patient", false);
         accueil.setOnAction(e -> ouvrirAccueil());
-        indispo = bouton("Indisponibilités", true);
-        indispo.setOnAction(e -> ouvrirIndisponibilites());
         javafx.scene.layout.FlowPane outils = new javafx.scene.layout.FlowPane(8, 8,
                 texte("Médecin", 12, TEXTE, true), filtreMedecin,
-                actualiser, accueil, fileAttente, indispo);
+                actualiser, accueil, fileAttente);
         for (javafx.scene.Node n : outils.getChildren()) {
             if (n instanceof Button b) b.setMinWidth(Region.USE_PREF_SIZE);
         }
@@ -305,14 +332,12 @@ public class AgendaPanel extends JPanel {
     // n'est jamais rouvert par Suivant : il pourrait avoir déjà été enregistré.
     private String nomPage(Node page) {
         if (page == panneauAccueil) return "Accueil patient";
-        if (page == panneauFile) return "Salle d’attente";
         if (page == panneauIndispo) return "Indisponibilités";
         return "Rendez-vous";
     }
 
     private void afficherPage(Node page) {
-        titreFormulaire = null;
-        formulaireOccupe = () -> false;
+        effacerFormulaire();
         if (positionHistorique < 0 || historique.get(positionHistorique) != page) {
             historique.subList(positionHistorique + 1, historique.size()).clear();
             historique.add(page);
@@ -325,11 +350,22 @@ public class AgendaPanel extends JPanel {
         racine.setRight(page);
         BorderPane.setMargin(page, new Insets(12, 0, 0, 12));
         actualiserNavigation();
+        signalerRubrique();
     }
 
-    private void afficherFormulaire(Node page, String titre, java.util.function.BooleanSupplier occupe) {
+    private void effacerFormulaire() {
+        titreFormulaire = null;
+        formulaireOccupe = () -> false;
+        champsCreneau = null;
+        aideCalendrier.setText(AIDE_CALENDRIER);
+    }
+
+    private void afficherFormulaire(Node page, String titre, java.util.function.BooleanSupplier occupe,
+                                      ChampsCreneau champs) {
         titreFormulaire = titre;
         formulaireOccupe = occupe;
+        champsCreneau = champs;
+        aideCalendrier.setText(champs == null ? "" : AIDE_SAISIE);
         montrerPage(page);
     }
 
@@ -357,8 +393,7 @@ public class AgendaPanel extends JPanel {
     }
 
     private void abandonnerFormulaire() {
-        titreFormulaire = null;
-        formulaireOccupe = () -> false;
+        effacerFormulaire();
         actionEnCours = false;
         verrouillerActions(false);
         if (positionHistorique >= 0) montrerPage(historique.get(positionHistorique));
@@ -436,6 +471,7 @@ public class AgendaPanel extends JPanel {
                     try {
                         rendezVous = List.copyOf(liste);
                         attente = List.copyOf(file);
+                        SwingUtilities.invokeLater(() -> firePropertyChange(FILE_ACTUALISEE, null, file.size()));
                         indisponibilites = List.copyOf(blocages);
                         nomsPatients = Map.copyOf(patients);
                         nomsMedecins = Map.copyOf(medecins);
@@ -443,7 +479,6 @@ public class AgendaPanel extends JPanel {
                         actualiserFiltre();
                         afficherRendezVous();
                         if (panneauAccueil != null) actualiserPatients();
-                        if (panneauFile != null) actualiserFile();
                         if (panneauIndispo != null) actualiserIndisponibilites();
                         information.setText("Agenda synchronisé • "
                                 + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
@@ -470,7 +505,6 @@ public class AgendaPanel extends JPanel {
         chargementEnCours = false;
         verrouillerActions(false);
         afficherFiche();
-        if (panneauFile != null) actualiserFile();
     }
 
     private String patient(RendezVousDTO rdv) {
@@ -623,7 +657,7 @@ public class AgendaPanel extends JPanel {
                 Button voirFile = bouton("Voir ma salle d’attente", false);
                 voirFile.setMaxWidth(Double.MAX_VALUE);
                 voirFile.setDisable(actionEnCours || chargementEnCours);
-                voirFile.setOnAction(e -> { ouvrirFileAttente(); if (filtreFile != null) { filtreFile.getItems().stream().filter(m -> m.id() == idMedecinConnecte).findFirst().ifPresent(filtreFile::setValue); } });
+                voirFile.setOnAction(e -> ouvrirFileAttente());
                 fiche.getChildren().add(voirFile);
             }
             return;
@@ -719,13 +753,11 @@ public class AgendaPanel extends JPanel {
 
     private void verrouillerActions(boolean verrouille) {
         actualiser.setDisable(verrouille);
-        if (indispo != null) indispo.setDisable(verrouille);
         if (panneauIndispo != null) panneauIndispo.setDisable(verrouille);
         nouveau.setDisable(verrouille);
         fileAttente.setDisable(verrouille);
         accueil.setDisable(verrouille);
         if (panneauAccueil != null) panneauAccueil.setDisable(verrouille);
-        if (panneauFile != null) panneauFile.setDisable(verrouille);
         filtreMedecin.setDisable(verrouille);
         if (listeJour != null) listeJour.setDisable(verrouille);
         if (rechercheRdv != null) rechercheRdv.setDisable(verrouille);
@@ -736,30 +768,13 @@ public class AgendaPanel extends JPanel {
 
     // Recherche des dossiers déjà présents dans le référentiel Patients.
     private void ouvrirAccueil() {
-        if (chargementEnCours || actionEnCours) return;
+        if (actionEnCours) return;
         if (panneauAccueil == null) panneauAccueil = creerPanneauAccueil();
         afficherPage(panneauAccueil);
+        panneauAccueil.setDisable(chargementEnCours);
         BorderPane.setMargin(panneauAccueil, new Insets(12, 0, 0, 12));
         actualiserPatients();
         recherchePatient.requestFocus();
-    }
-
-    // Le formulaire reste dans le panneau droit. Les autres actions sont
-    // suspendues jusqu’au retour ou à la fin de la création du patient.
-    private void ouvrirNouveauPatient() {
-        if (chargementEnCours || actionEnCours) return;
-        actionEnCours = true; verrouillerActions(true);
-        SwingUtilities.invokeLater(() -> {
-            try {
-                var patient = patientBridge.nouveauPatient(this);
-                Platform.runLater(() -> {
-                    if (patient.isPresent()) patientEnregistre(patient.get());
-                    else retourAccueilPatient();
-                });
-            } catch (RuntimeException e) {
-                Platform.runLater(() -> { retourAccueilPatient(); messageAccueil.setText(e.getMessage()); });
-            }
-        });
     }
 
     private void retourAccueilPatient() {
@@ -768,25 +783,6 @@ public class AgendaPanel extends JPanel {
         afficherFiche();
         messageAccueil.setText("");
         ouvrirAccueil();
-    }
-
-    private void patientEnregistre(PersonneOptionDTO patient) {
-        // L’INSERT a réussi : afficher immédiatement le dossier créé,
-        // puis recharger la liste depuis MySQL.
-        Map<Long, String> patients = new HashMap<>(nomsPatients);
-        patients.put(patient.id(), patient.nomComplet());
-        nomsPatients = Map.copyOf(patients);
-        retourAccueilPatient();
-        recherchePatient.clear();
-        actualiserPatients();
-        resultatsPatients.getItems().stream()
-                .filter(p -> p.id() == patient.id()).findFirst().ifPresent(p -> {
-                    resultatsPatients.getSelectionModel().select(p);
-                    resultatsPatients.scrollTo(p);
-                });
-        messageAccueil.setText("Patient enregistré : " + patient.nomComplet()
-                + " (dossier #" + patient.id() + ")");
-        chargerRendezVous();
     }
 
     private void afficherPanneauRendezVous() {
@@ -806,7 +802,10 @@ public class AgendaPanel extends JPanel {
                 + "-fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 10;");
         resultatsPatients = new ListView<>();
         resultatsPatients.setPrefHeight(170);
-        resultatsPatients.setPlaceholder(texte("Aucun patient trouvé", 12, GRIS, false));
+        Label aucunDossier = texte("Aucun dossier trouvé. Pour créer un dossier, ouvrez la rubrique Patients.", 12, GRIS, false);
+        aucunDossier.setWrapText(true);
+        aucunDossier.setPadding(new Insets(10));
+        resultatsPatients.setPlaceholder(aucunDossier);
         resultatsPatients.setCellFactory(v -> new ListCell<>() {
             @Override protected void updateItem(PersonneOptionDTO p, boolean vide) {
                 super.updateItem(p, vide);
@@ -857,15 +856,12 @@ public class AgendaPanel extends JPanel {
             PersonneOptionDTO p = resultatsPatients.getSelectionModel().getSelectedItem();
             if (p != null) ouvrirAccueilSansRdv(p);
         });
-        Button nouveauPatient = bouton("+ Nouveau patient", false);
-        nouveauPatient.setMaxWidth(Double.MAX_VALUE);
-        nouveauPatient.setOnAction(e -> ouvrirNouveauPatient());
         messageAccueil = texte("", 12, BLEU, true);
         messageAccueil.setWrapText(true);
         messageAccueil.visibleProperty().bind(messageAccueil.textProperty().isNotEmpty());
         messageAccueil.managedProperty().bind(messageAccueil.visibleProperty());
         VBox contenu = new VBox(10, retour, new Separator(), titre, aide, recherchePatient,
-                resultatsPatients, nouveauPatient, messageAccueil, new Separator(),
+                resultatsPatients, messageAccueil, new Separator(),
                 resumePatient, planifierPatient, accueilSansRdv, rendezVousPatient, aideArrivee,
                 enregistrerArriveePatient, voirRendezVous);
         contenu.setPadding(new Insets(14));
@@ -943,7 +939,9 @@ public class AgendaPanel extends JPanel {
         if (rdv == null) {
             aideArrivee.setText("Sélectionnez un rendez-vous du jour.");
         } else if ("ARRIVE".equals(rdv.statut())) {
-            aideArrivee.setText("Ce patient est déjà dans la file d’attente.");
+            aideArrivee.setText(rdv.heureArrivee() != null && rdv.heureArrivee().toLocalDate().equals(LocalDate.now())
+                    ? "Ce patient est déjà dans la file d’attente."
+                    : "Arrivée hors de la file du jour. Consultez la rubrique À vérifier.");
         } else if (!rdv.debut().toLocalDate().equals(LocalDate.now())) {
             aideArrivee.setText("L’arrivée est réservée aux rendez-vous du jour.");
         } else if (aDeplacer(rdv)) {
@@ -974,7 +972,7 @@ public class AgendaPanel extends JPanel {
             actionEnCours = false;
             messageAccueil.setText(Boolean.TRUE.equals(travail.getValue())
                     ? "Arrivée enregistrée : le patient est dans la file d’attente."
-                    : "Arrivée refusée : vérifiez le statut du rendez-vous.");
+                    : "Arrivée refusée. Vérifiez le statut et si ce patient est déjà en salle ou en consultation.");
             chargerRendezVous();
         });
         travail.setOnFailed(e -> {
@@ -1035,7 +1033,7 @@ public class AgendaPanel extends JPanel {
         formulaire.setPrefWidth(335);
         formulaire.setMinWidth(280);
         formulaire.setStyle(CARTE);
-        afficherFormulaire(formulaire, "Patient sans rendez-vous", contenu::isDisable);
+        afficherFormulaire(formulaire, "Patient sans rendez-vous", contenu::isDisable, null);
         contenu.disableProperty().addListener((o,a,n) -> actualiserNavigation());
         enregistrer.setOnAction(e -> {
             PersonneOptionDTO m = medecin.getValue();
@@ -1078,13 +1076,37 @@ public class AgendaPanel extends JPanel {
         ouvrirFormulaireRdv(patientChoisi, null);
     }
 
+    // Les deux champs appartiennent au formulaire affiché. Aucun autre champ n'est recréé.
+    private record ChampsCreneau(TextField debut, TextField fin, Label message) {
+        CreneauAgenda lire() {
+            return CreneauAgenda.lire(debut.getText(), fin.getText());
+        }
+
+        CreneauAgenda validerAvantEnregistrement() {
+            try {
+                CreneauAgenda choix = lire();
+                if (choix.debut().isAfter(LocalDateTime.now())) return choix;
+                message.setText("Choisissez un créneau futur.");
+            } catch (IllegalArgumentException ex) {
+                message.setText(ex.getMessage());
+            }
+            return null;
+        }
+
+        void afficher(CreneauAgenda creneau) {
+            debut.setText(creneau.debut().format(CreneauAgenda.FORMAT));
+            fin.setText(creneau.fin().format(CreneauAgenda.FORMAT));
+            message.setText("");
+        }
+    }
+
     // Formulaire unique : création générale, création depuis l'accueil, modification.
     private void ouvrirFormulaireRdv(PersonneOptionDTO patientChoisi, RendezVousDTO rdv) {
         ouvrirFormulaireRdv(patientChoisi, rdv, null);
     }
 
     private void ouvrirFormulaireRdv(PersonneOptionDTO patientChoisi, RendezVousDTO rdv,
-                                      LocalDateTime creneau) {
+                                      CreneauAgenda creneau) {
         if (chargementEnCours || actionEnCours) return;
         actionEnCours = true;
         verrouillerActions(true);
@@ -1114,15 +1136,15 @@ public class AgendaPanel extends JPanel {
         medecin.setMaxWidth(Double.MAX_VALUE);
         if (edition) medecin.getItems().stream().filter(m -> m.id()==rdv.idMedecin()).findFirst().ifPresent(medecin::setValue);
         else if (filtreMedecin.getValue() != null) medecin.getItems().stream().filter(m -> m.id()==filtreMedecin.getValue().id()).findFirst().ifPresent(medecin::setValue);
-        java.time.LocalDateTime maintenant = java.time.LocalDateTime.now();
-        java.time.LocalDateTime initial = maintenant.plusHours(1).withMinute(0).withSecond(0).withNano(0);
-        LocalDate jour = calendarView.getDate();
-        if (jour != null && jour.isAfter(maintenant.toLocalDate())) initial = jour.atTime(9,0);
-        if (creneau != null && !edition) initial = creneau;
-        if (edition) initial = rdv.debut();
-        java.time.format.DateTimeFormatter format = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm").withResolverStyle(java.time.format.ResolverStyle.STRICT);
-        TextField debutChamp = new TextField(initial.format(format));
-        TextField finChamp = new TextField((edition ? rdv.fin() : initial.plusMinutes(30)).format(format));
+        if (creneau == null && !edition) {
+            LocalDateTime maintenant = LocalDateTime.now();
+            LocalDate jour = calendarView.getDate();
+            LocalDateTime initial = jour != null && jour.isAfter(maintenant.toLocalDate())
+                    ? jour.atTime(9, 0) : maintenant.plusHours(1).withMinute(0).withSecond(0).withNano(0);
+            creneau = CreneauAgenda.nouveau(initial);
+        }
+        TextField debutChamp = new TextField((edition ? rdv.debut() : creneau.debut()).format(CreneauAgenda.FORMAT));
+        TextField finChamp = new TextField((edition ? rdv.fin() : creneau.fin()).format(CreneauAgenda.FORMAT));
         javafx.scene.control.TextArea motif = new javafx.scene.control.TextArea(edition && rdv.motif()!=null ? rdv.motif() : "");
         motif.setPromptText("Motif de consultation"); motif.setPrefRowCount(3); motif.setWrapText(true);
         Label message = texte("", 12, "#BE3555", false); message.setWrapText(true);
@@ -1139,16 +1161,17 @@ public class AgendaPanel extends JPanel {
         contenu.setPadding(new Insets(14));
         ScrollPane formulaire = new ScrollPane(contenu); formulaire.setFitToWidth(true);
         formulaire.setPrefWidth(335); formulaire.setMinWidth(260); formulaire.setStyle(CARTE);
-        afficherFormulaire(formulaire, edition ? "Modifier le rendez-vous" : "Nouveau rendez-vous", contenu::isDisable);
+        ChampsCreneau champs = new ChampsCreneau(debutChamp, finChamp, message);
+        afficherFormulaire(formulaire, edition ? "Modifier le rendez-vous" : "Nouveau rendez-vous",
+                contenu::isDisable, champs);
         contenu.disableProperty().addListener((o,a,n) -> actualiserNavigation());
         retour.setOnAction(e -> retourFormulaire());
         enregistrer.setOnAction(e -> {
             PersonneOptionDTO p=choixPatient.getValue(), m=medecin.getValue();
             if (p==null || m==null) { message.setText("Sélectionnez un patient et un médecin."); return; }
-            java.time.LocalDateTime d,f;
-            try { d=java.time.LocalDateTime.parse(debutChamp.getText().trim(),format); f=java.time.LocalDateTime.parse(finChamp.getText().trim(),format); }
-            catch (java.time.format.DateTimeParseException ex) { message.setText("Format attendu : JJ/MM/AAAA HH:mm."); return; }
-            if (!f.isAfter(d) || d.isBefore(java.time.LocalDateTime.now())) { message.setText("Choisissez un début futur et une fin après le début."); return; }
+            CreneauAgenda saisie = champs.validerAvantEnregistrement();
+            if (saisie == null) return;
+            LocalDateTime d = saisie.debut(), f = saisie.fin();
             String texteMotif=motif.getText().trim();
             if (texteMotif.length()>255) { message.setText("Le motif dépasse 255 caractères."); return; }
             if (indisponibilites.stream().anyMatch(i -> i.idMedecin()==m.id() && i.chevauche(d,f))) {
@@ -1194,172 +1217,105 @@ public class AgendaPanel extends JPanel {
         afficherFiche();
     }
 
-    // Intercepter uniquement les clics dans la grille horaire, sans créer
-    // d'entrée locale CalendarFX. Toute écriture passe par le formulaire/DAO.
+    // L'ouverture nécessite un double-clic. Ensuite, un clic modifie la saisie en place.
     private void clicCalendrier(MouseEvent e) {
-        if (e.getButton() != MouseButton.PRIMARY) return;
+        if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()
+                || e.isShiftDown() || e.isShortcutDown() || e.getClickCount() > 2) return;
         Node cible = e.getPickResult().getIntersectedNode();
-        if (cible == null) return;
-        DayViewBase grille = null;
         for (Node n = cible; n != null && n != calendarView; n = n.getParent()) {
-            if (n instanceof EntryViewBase) return; // détails natifs conservés
+            if (n instanceof EntryViewBase<?>) {
+                if (champsCreneau != null) e.consume();
+                return;
+            }
             if (n instanceof javafx.scene.control.ScrollBar || n instanceof javafx.scene.control.ButtonBase) return;
-            if (grille == null && (n instanceof DayView || n instanceof WeekView)) {
-                grille = (DayViewBase) n;
+            if (n instanceof YearMonthView.DateCell cellule) {
+                // Le petit calendrier latéral navigue lui-même jusqu'au jour choisi.
+                if (champsCreneau != null && calendarView.getSelectedPage() != CalendarView.Page.DAY) {
+                    choisirCreneau(cellule.getDate(), null);
+                }
+                return;
+            }
+            if (n instanceof WeekDayHeaderView.WeekDayHeaderCell entete && champsCreneau != null) {
+                e.consume();
+                if (choisirCreneau(entete.getDate(), null)) calendarView.setDate(entete.getDate());
+                return;
+            }
+            if (n instanceof DayView || n instanceof WeekView) {
+                clicGrilleHoraire(e, (DayViewBase) n);
+                return;
+            }
+            // Laisser les liens « plus » et les numéros de semaine à CalendarFX.
+            if (n.getStyleClass().contains("more-label") || n.getStyleClass().contains("week-of-year-label")
+                    || n.getStyleClass().contains("current-week-of-year-label")) return;
+            if (n instanceof MonthView mois) {
+                clicMois(e, mois);
+                return;
             }
         }
-        if (grille == null || e.getClickCount() != 2) return;
-        e.consume();
-        if (chargementEnCours || actionEnCours) return;
+    }
+
+    private void clicGrilleHoraire(MouseEvent e, DayViewBase grille) {
+        if (champsCreneau == null && e.getClickCount() != 2) return;
         Point2D point = grille.sceneToLocal(e.getSceneX(), e.getSceneY());
-        if (!grille.contains(point)) return;
-        java.time.ZonedDateTime date = grille.getZonedDateTimeAt(point.getX(), point.getY());
+        if (point == null || !grille.contains(point)) return;
+        var date = grille.getZonedDateTimeAt(point.getX(), point.getY());
         if (date == null) return;
-        LocalDateTime debut = date.toLocalDateTime();
-        debut = debut.withMinute((debut.getMinute() / 15) * 15).withSecond(0).withNano(0);
-        if (!debut.isAfter(LocalDateTime.now())) {
-            information.setText("Choisissez un créneau futur dans le calendrier.");
+        e.consume();
+        LocalDate jour = date.toLocalDate();
+        if (choisirCreneau(jour, date.toLocalTime()) && !jour.equals(calendarView.getDate())) {
+            calendarView.setDate(jour);
+        }
+    }
+
+    private void clicMois(MouseEvent e, MonthView mois) {
+        Point2D point = mois.sceneToLocal(e.getSceneX(), e.getSceneY());
+        if (point == null || mois.getSkin() == null) return;
+        var date = mois.getZonedDateTimeAt(point.getX(), point.getY(), mois.getZoneId());
+        if (date == null) return; // En-tête du mois.
+        e.consume();
+        LocalDate jour = date.toLocalDate();
+        if (champsCreneau == null && e.getClickCount() == 1) {
+            // Sélectionner la case sans laisser le lien ouvrir la vue Jour avant le second clic.
+            if (actionEnCours || chargementEnCours || !mois.getYearMonth().equals(java.time.YearMonth.from(jour))) return;
+        } else if (!choisirCreneau(jour, null)) {
             return;
         }
-        // Les conflits réels et les indisponibilités restent contrôlés à l'enregistrement.
-        ouvrirFormulaireRdv(null, null, debut);
+        mois.getSelections().clear();
+        mois.getSelectedDates().clear();
+        mois.getSelectedDates().add(jour);
+    }
+
+    private boolean choisirCreneau(LocalDate jour, LocalTime heureChoisie) {
+        if (jour == null || chargementEnCours || formulaireOccupe.getAsBoolean()
+                || (actionEnCours && champsCreneau == null)) return false;
+        try {
+            CreneauAgenda actuel = champsCreneau == null ? null : champsCreneau.lire();
+            CreneauAgenda choix = CreneauAgenda.choisir(jour, heureChoisie, actuel, LocalDateTime.now());
+            if (champsCreneau == null) {
+                ouvrirFormulaireRdv(patientAccueilSelectionne(), null, choix);
+            } else {
+                champsCreneau.afficher(choix);
+            }
+            aideCalendrier.setText(AIDE_SAISIE);
+            return true;
+        } catch (IllegalArgumentException ex) {
+            aideCalendrier.setText(ex.getMessage());
+            return false;
+        }
+    }
+
+    private PersonneOptionDTO patientAccueilSelectionne() {
+        return panneauAccueil != null && racine.getRight() == panneauAccueil
+                ? resultatsPatients.getSelectionModel().getSelectedItem() : null;
     }
 
     private void ouvrirNouveau() {
-        ouvrirFormulaireRdv(null, null);
+        ouvrirFormulaireRdv(patientAccueilSelectionne(), null);
     }
 
-    // Salle d’attente intégrée : l’ordre provient de la requête FIFO du DAO.
+    // La salle est une page Swing partagée avec le menu latéral.
     private void ouvrirFileAttente() {
-        if (chargementEnCours || actionEnCours) return;
-        messageFile = "";
-        if (panneauFile == null) {
-            Button retour = bouton("Retour aux rendez-vous", true);
-            retour.setMaxWidth(Double.MAX_VALUE);
-            retour.setOnAction(e -> afficherPanneauRendezVous());
-            filtreFile = new ComboBox<>();
-            filtreFile.setMaxWidth(Double.MAX_VALUE);
-            filtreFile.valueProperty().addListener((o, a, n) -> actualiserFile());
-            contenuFile = new VBox(10);
-            VBox contenu = new VBox(12, retour, new Separator(),
-                    texte("Salle d’attente", 20, TEXTE, true),
-                    texte("Ordre d’arrivée • FIFO", 12, GRIS, false),
-                    filtreFile, contenuFile);
-            contenu.setPadding(new Insets(14));
-            panneauFile = new ScrollPane(contenu);
-            panneauFile.setFitToWidth(true);
-            panneauFile.setPrefWidth(340);
-            panneauFile.setMinWidth(280);
-            panneauFile.setStyle(CARTE);
-        }
-        afficherPage(panneauFile);
-        BorderPane.setMargin(panneauFile, new Insets(12, 0, 0, 12));
-        chargerRendezVous();
-    }
-
-    private void actualiserFile() {
-        if (contenuFile == null) return;
-        // Préserver le filtre après une synchronisation.
-        PersonneOptionDTO ancien = filtreFile.getValue();
-        long id = ancien == null ? idMedecinConnecte : ancien.id();
-        Map<Long, String> choix = new HashMap<>(nomsMedecins);
-        for (RendezVousDTO r : attente) choix.putIfAbsent(r.idMedecin(), medecin(r));
-        for (RendezVousDTO r : rendezVous) {
-            if ("EN_COURS".equals(r.statut())) choix.putIfAbsent(r.idMedecin(), medecin(r));
-        }
-        List<PersonneOptionDTO> options = new ArrayList<>();
-        options.add(new PersonneOptionDTO(0, TOUS));
-        choix.entrySet().stream().sorted(Map.Entry.comparingByValue())
-                .forEach(e -> options.add(new PersonneOptionDTO(e.getKey(), e.getValue())));
-        // Éviter de redéclencher le listener à chaque rendu.
-        if (!filtreFile.getItems().equals(options)) {
-            filtreFile.getItems().setAll(options);
-            filtreFile.setValue(options.stream().filter(m -> m.id() == id)
-                    .findFirst().orElse(options.getFirst()));
-        }
-        PersonneOptionDTO selection = filtreFile.getValue();
-        long med = selection == null ? 0 : selection.id();
-        List<RendezVousDTO> enCours = rendezVous.stream()
-                .filter(r -> "EN_COURS".equals(r.statut())).toList();
-        contenuFile.getChildren().clear();
-        if (!messageFile.isBlank()) {
-            Label msg = texte(messageFile, 12, TEXTE, true);
-            msg.setWrapText(true);
-            contenuFile.getChildren().add(msg);
-        }
-        contenuFile.getChildren().add(texte("En consultation", 14, BLEU, true));
-        int consultations = 0;
-        for (RendezVousDTO rdv : enCours) {
-            if (med != 0 && rdv.idMedecin() != med) continue;
-            consultations++;
-            contenuFile.getChildren().add(carteFile(rdv, "EN COURS", "Ouvrir la consultation", true, false));
-        }
-        if (consultations == 0) contenuFile.getChildren().add(texte("Aucune consultation en cours", 12, GRIS, false));
-        contenuFile.getChildren().add(new Separator());
-        long total = attente.stream().filter(r -> med == 0 || r.idMedecin() == med).count();
-        contenuFile.getChildren().add(texte("En attente : " + total, 14, BLEU, true));
-        java.util.Set<Long> premiers = new java.util.HashSet<>();
-        int position = 0;
-        for (RendezVousDTO rdv : attente) {
-            position++;
-            boolean premier = premiers.add(rdv.idMedecin());
-            if (med != 0 && rdv.idMedecin() != med) continue;
-            boolean occupe = enCours.stream().anyMatch(r -> r.idMedecin() == rdv.idMedecin());
-            contenuFile.getChildren().add(carteFile(rdv, "Position globale " + position,
-                    occupe ? "Médecin occupé" : premier ? "Commencer la consultation" : "En attente de son tour",
-                    premier && !occupe, true));
-        }
-        if (total == 0) contenuFile.getChildren().add(texte("Aucun patient en attente", 12, GRIS, false));
-    }
-
-    private VBox carteFile(RendezVousDTO rdv, String position, String action,
-                            boolean autorise, boolean commencer) {
-        Label nom = texte(patient(rdv), 16, TEXTE, true);
-        nom.setWrapText(true);
-        Label praticien = texte(medecin(rdv), 12, GRIS, false);
-        praticien.setWrapText(true);
-        Button b = bouton(role == Role.MEDECIN ? action : "Action réservée au médecin", false);
-        b.setMaxWidth(Double.MAX_VALUE);
-        b.setWrapText(true);
-        b.setDisable(role != Role.MEDECIN || !autorise || rdv.idMedecin() != idMedecinConnecte || actionEnCours || chargementEnCours);
-        b.setOnAction(e -> actionFile(rdv, commencer));
-        VBox carte = new VBox(6, texte(position, 11, BLEU, true), nom, praticien,
-                texte("RDV #" + rdv.idRdv() + " • " + rdv.debut().format(dateHeure), 11, GRIS, false));
-        if (role == Role.MEDECIN) carte.getChildren().add(b);
-        carte.setPadding(new Insets(12));
-        carte.setStyle(CARTE);
-        return carte;
-    }
-
-    private void actionFile(RendezVousDTO rdv, boolean commencer) {
-        if (role != Role.MEDECIN) return;
-        if (actionEnCours || chargementEnCours || rdv.idMedecin() != idMedecinConnecte) return;
-        if (!commencer) { SwingUtilities.invokeLater(ouvrirConsultations); return; }
-        actionEnCours = true;
-        verrouillerActions(true);
-        messageFile = "Enregistrement en cours…";
-        actualiserFile();
-        javafx.concurrent.Task<Boolean> travail = new javafx.concurrent.Task<>() {
-            @Override protected Boolean call() throws Exception {
-                return controller.commencerConsultation(rdv.idRdv());
-            }
-        };
-        travail.setOnSucceeded(e -> {
-            actionEnCours = false;
-            messageFile = Boolean.TRUE.equals(travail.getValue())
-                    ? "Patient pris en charge. Ouvrez le module Consultations pour saisir les actes et clôturer."
-                    : "Action refusée : vérifiez le statut et la disponibilité du médecin.";
-            chargerRendezVous();
-        });
-        travail.setOnFailed(e -> {
-            actionEnCours = false;
-            messageFile = "Erreur MySQL : actualisez avant de réessayer.";
-            if (travail.getException() != null) travail.getException().printStackTrace();
-            chargerRendezVous();
-        });
-        Thread t = new Thread(travail, "agenda-consultation");
-        t.setDaemon(true);
-        t.start();
+        if (!actionEnCours) SwingUtilities.invokeLater(ouvrirSalleAttente);
     }
 
     // Déplacement via le Service existant (contrôle des chevauchements).
@@ -1367,10 +1323,8 @@ public class AgendaPanel extends JPanel {
         if (chargementEnCours || actionEnCours) return;
         actionEnCours = true;
         verrouillerActions(true);
-        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")
-                .withResolverStyle(java.time.format.ResolverStyle.STRICT);
-        TextField debut = new TextField(rdv.debut().format(format));
-        TextField fin = new TextField(rdv.fin().format(format));
+        TextField debut = new TextField(rdv.debut().format(CreneauAgenda.FORMAT));
+        TextField fin = new TextField(rdv.fin().format(CreneauAgenda.FORMAT));
         Label message = texte("", 12, "#BE3555", false);
         message.setWrapText(true);
         Button retour = bouton("Retour au rendez-vous", true);
@@ -1389,22 +1343,14 @@ public class AgendaPanel extends JPanel {
         formulaire.setPrefWidth(340);
         formulaire.setMinWidth(280);
         formulaire.setStyle(CARTE);
-        afficherFormulaire(formulaire, "Déplacer le rendez-vous", contenu::isDisable);
+        ChampsCreneau champs = new ChampsCreneau(debut, fin, message);
+        afficherFormulaire(formulaire, "Déplacer le rendez-vous", contenu::isDisable, champs);
         contenu.disableProperty().addListener((o,a,n) -> actualiserNavigation());
         retour.setOnAction(e -> retourFormulaire());
         enregistrer.setOnAction(e -> {
-            java.time.LocalDateTime d, f;
-            try {
-                d = java.time.LocalDateTime.parse(debut.getText().trim(), format);
-                f = java.time.LocalDateTime.parse(fin.getText().trim(), format);
-            } catch (java.time.format.DateTimeParseException ex) {
-                message.setText("Format attendu : JJ/MM/AAAA HH:mm.");
-                return;
-            }
-            if (!f.isAfter(d) || d.isBefore(java.time.LocalDateTime.now())) {
-                message.setText("Choisissez un début futur et une fin après le début.");
-                return;
-            }
+            CreneauAgenda saisie = champs.validerAvantEnregistrement();
+            if (saisie == null) return;
+            LocalDateTime d = saisie.debut(), f = saisie.fin();
             contenu.setDisable(true);
             message.setText("Vérification du créneau…");
             javafx.concurrent.Task<Boolean> travail = new javafx.concurrent.Task<>() {
@@ -1448,7 +1394,7 @@ public class AgendaPanel extends JPanel {
     }
 
     private void ouvrirIndisponibilites() {
-        if (chargementEnCours || actionEnCours) return;
+        if (actionEnCours) return;
         if (panneauIndispo != null) {
             afficherPage(panneauIndispo);
             actualiserIndisponibilites();
@@ -1471,11 +1417,7 @@ public class AgendaPanel extends JPanel {
         messageIndispo.setWrapText(true);
         Button ajouter = bouton("Bloquer le créneau", false);
         ajouter.setMaxWidth(Double.MAX_VALUE);
-        if (role != Role.MEDECIN) {
-            choixIndispo.setDisable(true); debut.setDisable(true); fin.setDisable(true);
-            motif.setDisable(true); ajouter.setDisable(true);
-            messageIndispo.setText("Lecture seule : modification réservée au médecin.");
-        }
+        choixIndispo.setDisable(role == Role.MEDECIN);
         listeIndispo = new VBox(10);
         VBox contenu = new VBox(10, retour, new Separator(),
                 texte("Indisponibilités", 20, TEXTE, true),
@@ -1484,11 +1426,10 @@ public class AgendaPanel extends JPanel {
                 texte("Fin (JJ/MM/AAAA HH:mm)", 12, TEXTE, true), fin,
                 texte("Motif", 12, TEXTE, true), motif,
                 ajouter, messageIndispo, new Separator(), listeIndispo);
-        if (role != Role.MEDECIN) {
-            contenu.getChildren().setAll(retour, new Separator(), texte("Indisponibilités", 20, TEXTE, true), messageIndispo, new Separator(), listeIndispo);
-        }
         contenu.setPadding(new Insets(14));
         panneauIndispo = new ScrollPane(contenu);
+        // Un premier clic pendant le chargement ouvre le formulaire, sans autoriser une écriture.
+        panneauIndispo.setDisable(chargementEnCours);
         panneauIndispo.setFitToWidth(true);
         panneauIndispo.setPrefWidth(340);
         panneauIndispo.setMinWidth(275);
@@ -1496,12 +1437,6 @@ public class AgendaPanel extends JPanel {
         afficherPage(panneauIndispo);
         BorderPane.setMargin(panneauIndispo, new Insets(12, 0, 0, 12));
         actualiserIndisponibilites();
-        PersonneOptionDTO filtre = filtreMedecin.getValue();
-        if (role == Role.MEDECIN) {
-            choixIndispo.getItems().stream().filter(m -> m.id() == idMedecinConnecte).findFirst()
-                    .ifPresent(choixIndispo::setValue);
-            choixIndispo.setDisable(true);
-        }
         ajouter.setOnAction(e -> {
             if (actionEnCours || chargementEnCours) return;
             PersonneOptionDTO m = choixIndispo.getValue();
@@ -1516,7 +1451,7 @@ public class AgendaPanel extends JPanel {
             IndisponibiliteDTO blocage = new IndisponibiliteDTO(0, m.id(), d, f, motif.getText());
             // Les rendez-vous existants restent enregistrés et sont signalés.
             executerIndisponibilite(() -> { indispoController.ajouter(blocage); return true; },
-                    "Créneau bloqué. Consultez les RDV à déplacer ci-dessous.", d.toLocalDate());
+                    "Créneau bloqué. Consultez les RDV à déplacer ci-dessous.", blocage);
         });
     }
 
@@ -1526,8 +1461,8 @@ public class AgendaPanel extends JPanel {
         List<PersonneOptionDTO> choix = nomsMedecins.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue()).map(e -> new PersonneOptionDTO(e.getKey(), e.getValue())).toList();
         choixIndispo.getItems().setAll(choix);
-        if (role == Role.MEDECIN) choix.stream().filter(m -> m.id() == idMedecinConnecte).findFirst().ifPresent(choixIndispo::setValue);
-        else if (ancien != null) choix.stream().filter(m -> m.id() == ancien.id()).findFirst().ifPresent(choixIndispo::setValue);
+        long idChoisi = role == Role.MEDECIN ? idMedecinConnecte : (ancien == null ? 0 : ancien.id());
+        choixIndispo.setValue(choix.stream().filter(m -> m.id() == idChoisi).findFirst().orElse(null));
         listeIndispo.getChildren().setAll(texte("Blocages enregistrés", 15, TEXTE, true));
         if (indisponibilites.isEmpty()) listeIndispo.getChildren().add(texte("Aucune indisponibilité.", 12, GRIS, false));
         for (IndisponibiliteDTO i : indisponibilites) {
@@ -1555,8 +1490,8 @@ public class AgendaPanel extends JPanel {
     }
 
     private void executerIndisponibilite(java.util.concurrent.Callable<Boolean> operation,
-                                         String succes, LocalDate date) {
-        if (role != Role.MEDECIN || actionEnCours || chargementEnCours) return;
+                                         String succes, IndisponibiliteDTO ajout) {
+        if (actionEnCours || chargementEnCours) return;
         actionEnCours = true; verrouillerActions(true);
         messageIndispo.setText("Enregistrement…");
         javafx.concurrent.Task<Boolean> travail = new javafx.concurrent.Task<>() {
@@ -1565,7 +1500,10 @@ public class AgendaPanel extends JPanel {
         travail.setOnSucceeded(e -> {
             actionEnCours = false;
             messageIndispo.setText(Boolean.TRUE.equals(travail.getValue()) ? succes : "Blocage introuvable.");
-            if (date != null) calendarView.setDate(date);
+            if (ajout != null && Boolean.TRUE.equals(travail.getValue())) {
+                afficherMedecinSiNecessaire(ajout.idMedecin());
+                calendarView.setDate(ajout.debut().toLocalDate());
+            }
             chargerRendezVous();
         });
         travail.setOnFailed(e -> {

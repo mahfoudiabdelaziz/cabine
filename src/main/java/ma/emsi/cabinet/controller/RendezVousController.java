@@ -1,6 +1,8 @@
 package ma.emsi.cabinet.controller;
 
 import ma.emsi.cabinet.dto.response.RendezVousDTO;
+import ma.emsi.cabinet.dto.response.RendezVousPatientDto;
+import ma.emsi.cabinet.dto.response.SalleAttenteDto;
 import ma.emsi.cabinet.service.api.IRendezVousService;
 
 import java.time.LocalDateTime;
@@ -17,6 +19,10 @@ public class RendezVousController {
 
     public List<RendezVousDTO> afficherTous() {
         return service.listerRendezVous();
+    }
+
+    public List<RendezVousPatientDto> afficherParPatient(long idPatient) {
+        return service.listerParPatient(idPatient);
     }
 
     public boolean confirmer(long idRdv) {
@@ -39,6 +45,14 @@ public class RendezVousController {
 
     public List<RendezVousDTO> afficherFileAttente() {
         return service.listerFileAttente();
+    }
+
+    public SalleAttenteDto lireSalle() {
+        return service.lireSalle();
+    }
+
+    public int compterEnAttente() {
+        return service.compterEnAttente();
     }
 
     public boolean commencerConsultation(long idRdv) {

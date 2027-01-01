@@ -10,6 +10,8 @@ import ma.emsi.cabinet.model.entity.RendezVous;
 import java.util.List;
 import java.time.LocalDateTime;
 import ma.emsi.cabinet.dto.response.RendezVousDTO;
+import ma.emsi.cabinet.dto.response.RendezVousPatientDto;
+import ma.emsi.cabinet.dto.response.SalleAttenteDto;
 import ma.emsi.cabinet.service.impl.RendezVousMapper;
 
 public class RendezVousServiceImpl
@@ -117,9 +119,25 @@ public class RendezVousServiceImpl
     // AFFICHER LA FILE D'ATTENTE
     @Override
     public List<RendezVous> afficherFileAttente() {
-        session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
+        Long medecin = medecinDeLaSalle();
+        return dao.afficherFileAttente().stream()
+                .filter(r -> medecin == null || r.getIdMedecin() == medecin.longValue()).toList();
+    }
 
-        return dao.afficherFileAttente();
+    // La vue ne choisit jamais l'identité du médecin connecté.
+    private Long medecinDeLaSalle() {
+        var utilisateur = session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
+        return utilisateur.role() == Role.MEDECIN ? utilisateur.id() : null;
+    }
+
+    @Override
+    public SalleAttenteDto lireSalle() {
+        return dao.lireSalle(medecinDeLaSalle());
+    }
+
+    @Override
+    public int compterEnAttente() {
+        return dao.compterEnAttente(medecinDeLaSalle());
     }
 
     // COMMENCER UNE CONSULTATION
@@ -185,12 +203,17 @@ public class RendezVousServiceImpl
                 .toList();
     }
 
+    @Override
+    public List<RendezVousPatientDto> listerParPatient(long idPatient) {
+        session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
+        if (idPatient <= 0) throw new IllegalArgumentException("Patient invalide.");
+        return dao.listerParPatient(idPatient);
+    }
+
     // LISTER LA FILE D'ATTENTE
     @Override
     public List<RendezVousDTO> listerFileAttente() {
-        session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
-
-        return dao.afficherFileAttente()
+        return afficherFileAttente()
                 .stream()
                 .map(RendezVousMapper::versDTO)
                 .toList();

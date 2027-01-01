@@ -186,9 +186,13 @@ public class ConsultationServiceImpl implements ConsultationService {
         if (RDV_EN_COURS.equals(rdv.statut())) {
             return;                                      // déjà démarré depuis la file d'attente
         }
-        if (!lookupRepo.changerStatutRdv(rdvId, RDV_ARRIVE, RDV_EN_COURS)) {
+        if (!RDV_ARRIVE.equals(rdv.statut())) {
             throw ChampsInvalidesException.sur("rdv",
                     "Le patient doit être marqué ARRIVÉ avant la consultation (statut actuel : " + rdv.statut() + ")");
+        }
+        if (!lookupRepo.changerStatutRdv(rdvId, RDV_ARRIVE, RDV_EN_COURS)) {
+            throw ChampsInvalidesException.sur("rdv",
+                    "Vérifiez l’arrivée du jour, l’ordre de passage et vos disponibilités dans la salle d’attente.");
         }
     }
 

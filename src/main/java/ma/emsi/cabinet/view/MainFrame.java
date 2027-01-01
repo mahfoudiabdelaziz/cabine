@@ -30,12 +30,15 @@ import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.controller.ChargeController;
 import ma.emsi.cabinet.controller.DashboardController;
 import ma.emsi.cabinet.controller.LoginController;
+import ma.emsi.cabinet.controller.RendezVousController;
 import ma.emsi.cabinet.controller.UtilisateurController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
 import ma.emsi.cabinet.controller.facturation.FacturationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
 import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.view.agenda.AgendaPanel;
+import ma.emsi.cabinet.view.agenda.SalleAttentePanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
 import ma.emsi.cabinet.view.palette.Theme;
@@ -56,6 +59,7 @@ import ma.emsi.cabinet.view.theme.Pictos;
 public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
+    private static final String SALLE = "Salle d’attente";
     private static final DateTimeFormatter JOUR =
             DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE);
 
@@ -114,11 +118,13 @@ public class MainFrame extends JFrame {
             ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
         }
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Patients (module DentalPro)
-            PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class), utilisateur);
+            PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class),
+                    utilisateur, contexte.getBean(RendezVousController.class));
             ajouterModule("Patients", patients, patients::recharger);
         }
-        if (autorise(Role.MEDECIN)) {                                        // Marouan : consultations (secret médical)
-            ConsultationPanel consultations = new ConsultationPanel(contexte.getBean(ConsultationController.class));
+        ConsultationPanel consultations = autorise(Role.MEDECIN)
+                ? new ConsultationPanel(contexte.getBean(ConsultationController.class)) : null;
+        if (consultations != null) {                                         // Marouan : consultations (secret médical)
             ajouterModule("Consultations", consultations, consultations::recharger);
         }
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
@@ -134,19 +140,54 @@ public class MainFrame extends JFrame {
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
             ajouterModule("Utilisateurs", utilisateurs, utilisateurs::recharger);
         }
-        //
-        // Souhaila : rendez-vous (CalendarFX embarqué dans Swing)
+        // Les deux entrées partagent le même calendrier et le même formulaire JavaFX.
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {
-            var agenda = new ma.emsi.cabinet.view.agenda.AgendaPanel(
-                    contexte.getBean(ma.emsi.cabinet.controller.RendezVousController.class),
+            var agenda = new AgendaPanel(
+                    contexte.getBean(RendezVousController.class),
                     contexte.getBean(ma.emsi.cabinet.controller.AgendaReferentielController.class),
                     contexte.getBean(ma.emsi.cabinet.controller.AccueilSansRdvController.class),
                     contexte.getBean(ma.emsi.cabinet.controller.IndisponibiliteController.class),
                     contexte.getBean(ma.emsi.cabinet.controller.ModificationRdvController.class),
                     contexte.getBean(ma.emsi.cabinet.service.api.SessionService.class),
-                    contexte.getBean(ma.emsi.cabinet.view.agenda.AgendaPatientBridge.class),
-                    () -> { JButton b = boutons.get("Consultations"); if (b != null) b.doClick(); });
-            ajouterModule("Rendez-vous", agenda, agenda::recharger);
+                    () -> naviguer(SALLE));
+            ajouterModule("Agenda", agenda, () -> agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.AGENDA));
+            var compteur = new Pastille("…", Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX);
+            compteur.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+            var salle = new SalleAttentePanel(contexte.getBean(RendezVousController.class),
+                    contexte.getBean(ma.emsi.cabinet.controller.AgendaReferentielController.class), utilisateur,
+                    () -> {
+                        afficher("Agenda");
+                        agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.ACCUEIL);
+                    },
+                    passage -> {
+                        if (consultations != null) {
+                            afficher("Consultations");
+                            consultations.ouvrirDepuisSalle(passage);
+                        }
+                    },
+                    n -> compteur.setText(n < 0 ? "—" : n > 99 ? "99+" : Integer.toString(n)));
+            ajouterModule(SALLE, salle, salle::recharger);
+            JButton entreeSalle = boutons.get(SALLE);
+            entreeSalle.setLayout(new BorderLayout());
+            entreeSalle.add(compteur, BorderLayout.EAST);
+            agenda.addPropertyChangeListener(AgendaPanel.FILE_ACTUALISEE, evenement -> {
+                if (salle.isShowing()) salle.recharger();
+                else {
+                    int n = (int) evenement.getNewValue();
+                    compteur.setText(n > 99 ? "99+" : Integer.toString(n));
+                }
+            });
+            ajouterEntree("Indisponibilités", () -> {
+                cartes.show(centre, "Agenda");
+                agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.INDISPONIBILITES);
+            });
+            // Le bouton Retour et l’historique de l’agenda peuvent aussi changer de rubrique.
+            agenda.addPropertyChangeListener(AgendaPanel.RUBRIQUE_ACTIVE, evenement -> {
+                if (agenda.isVisible()) {
+                    selectionnerEntree(evenement.getNewValue() == AgendaPanel.Rubrique.INDISPONIBILITES
+                            ? "Indisponibilités" : "Agenda");
+                }
+            });
         }
 
         if (dashboard != null) {                                             // raccourcis du tableau de bord
@@ -174,21 +215,24 @@ public class MainFrame extends JFrame {
      */
     public final void ajouterModule(String nom, JPanel panneau, Runnable aLAffichage) {
         centre.add(panneau, nom);
-        Runnable ouvrir = () -> {
+        ajouterEntree(nom, () -> {
             afficher(nom);
             if (aLAffichage != null) {
                 aLAffichage.run();
             }
-        };
-        ouvertures.put(nom, ouvrir);
-        entrees.add(boutonMenu(nom, ouvrir));
-        entrees.add(Box.createVerticalStrut(4));
+        });
         if (premierModule == null) {
             premierModule = nom;
             if (aLAffichage != null) {
                 actualisations.add(aLAffichage);
             }
         }
+    }
+
+    private void ajouterEntree(String nom, Runnable ouvrir) {
+        ouvertures.put(nom, ouvrir);
+        entrees.add(boutonMenu(nom, ouvrir));
+        entrees.add(Box.createVerticalStrut(4));
     }
 
     /** Ouvre un écran comme un clic dans le menu (utilisé par les raccourcis du tableau de bord). */
@@ -201,6 +245,10 @@ public class MainFrame extends JFrame {
 
     private void afficher(String nom) {
         cartes.show(centre, nom);
+        selectionnerEntree(nom);
+    }
+
+    private void selectionnerEntree(String nom) {
         boutons.forEach((titre, bouton) -> {
             boolean actif = titre.equals(nom);
             bouton.putClientProperty(BoutonUI.ACTIF, actif);
@@ -228,7 +276,9 @@ public class MainFrame extends JFrame {
             case "Facturation" -> Symbol.INVOICE;
             case "Charges" -> Symbol.FINANCE;
             case "Utilisateurs" -> Symbol.INSURANCE;
-            case "Rendez-vous" -> Symbol.APPOINTMENT;
+            case "Agenda" -> Symbol.APPOINTMENT;
+            case SALLE -> Symbol.USER_CHECK;
+            case "Indisponibilités" -> Symbol.CLOCK;
             case "Ordonnances" -> Symbol.PRESCRIPTION;
             case "Certificats" -> Symbol.CERTIFICATE;
             default -> Symbol.DOSSIER;

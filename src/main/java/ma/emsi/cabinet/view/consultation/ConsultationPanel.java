@@ -15,6 +15,7 @@ import ma.emsi.cabinet.controller.consultation.ConsultationController;
 import ma.emsi.cabinet.dto.response.consultation.DossierOptionDto;
 import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.model.consultation.ConsultationTables;
+import ma.emsi.cabinet.dto.response.SalleAttenteDto.Passage;
 
 /**
  * Écran « Consultations » (module de Marouan), ouvert par MainFrame pour le rôle MEDECIN uniquement
@@ -30,6 +31,8 @@ public class ConsultationPanel extends JPanel {
     private final JLabel message = Ui.message();
     private final transient Erreurs erreurs = new Erreurs(message);
     private final DossierConsultationsView consultations;
+    private final JTabbedPane onglets = new JTabbedPane();
+    private long versionChargement;
     private final CatalogueActesView catalogue;
     private DossierOptionDto dossierAffiche;
     private boolean remplissage;                  // vrai pendant le rechargement de la liste des patients
@@ -60,7 +63,6 @@ public class ConsultationPanel extends JPanel {
         entete.add(message, BorderLayout.SOUTH);
         add(entete, BorderLayout.NORTH);
 
-        JTabbedPane onglets = new JTabbedPane();
         onglets.addTab("Consultations", consultations);
         onglets.addTab("Catalogue des actes", catalogue);
         onglets.addChangeListener(e -> {
@@ -73,22 +75,43 @@ public class ConsultationPanel extends JPanel {
 
     /** Appelé par MainFrame à chaque ouverture de l'écran. */
     public void recharger() {
+        chargerDossiers(null);
+    }
+
+    /** Raccourci du médecin. Le module Consultations reste responsable des actes et de la clôture. */
+    public void ouvrirDepuisSalle(Passage passage) {
+        onglets.setSelectedComponent(consultations);
+        if (consultations.affichePassage(passage.idRdv())) return;
+        chargerDossiers(passage);
+    }
+
+    private void chargerDossiers(Passage passage) {
+        long version = ++versionChargement;
+        if (passage == null && consultations.saisieNonEnregistree()) return;
         consultations.rechargerActes();
         erreurs.executer(null, controller::dossiers, dossiers -> {
+            if (version != versionChargement) return;
+            Long cible = passage != null ? passage.dossierId() : dossierAffiche == null ? null : dossierAffiche.id();
+            DossierOptionDto choisi = dossiers.stream().filter(d -> d.id().equals(cible)).findFirst().orElse(null);
+            if (passage != null && choisi == null) {
+                message.setText("Dossier introuvable. Vérifiez la fiche dans Patients.");
+                return;
+            }
+            if (!consultations.confirmerAbandon()) return;
             remplissage = true;
-            Long avant = dossierAffiche == null ? null : dossierAffiche.id();
             modeleDossiers.removeAllElements();
             modeleDossiers.addAll(dossiers);
-            DossierOptionDto choisi = dossiers.stream().filter(d -> d.id().equals(avant)).findFirst().orElse(null);
             patient.setSelectedItem(choisi);
             remplissage = false;
+            dossierAffiche = choisi;
             if (choisi == null) {
-                dossierAffiche = null;
                 consultations.changerDossier(null);
                 message.setText(dossiers.isEmpty() ? "Aucun dossier patient : créez-le dans l'écran Patients."
                         : "Choisissez un patient pour voir son historique.");
             } else {
+                message.setText(" ");
                 consultations.changerDossier(choisi);
+                if (passage != null) consultations.ouvrirPassage(passage.idRdv(), passage.consultationId());
             }
         });
     }
@@ -107,6 +130,7 @@ public class ConsultationPanel extends JPanel {
             remplissage = false;
             return;
         }
+        versionChargement++;
         dossierAffiche = choisi;
         message.setText(" ");
         consultations.changerDossier(choisi);

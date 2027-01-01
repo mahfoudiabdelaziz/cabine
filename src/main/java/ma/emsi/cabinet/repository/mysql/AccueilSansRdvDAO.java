@@ -45,10 +45,10 @@ public class AccueilSansRdvDAO {
                     String verification = """
                             SELECT id_rdv FROM rendez_vous
                             WHERE id_patient = ? AND (
-                              statut IN ('ARRIVE','EN_COURS') OR
+                              statut = 'EN_COURS' OR (%s) OR
                               (statut IN ('PLANIFIE','CONFIRME') AND debut >= ? AND debut < ?)
                             ) LIMIT 1 FOR UPDATE
-                            """;
+                            """.formatted(FileAttenteJdbc.PRESENT);
                     try (PreparedStatement ps = cn.prepareStatement(verification)) {
                         ps.setLong(1, idPatient);
                         ps.setTimestamp(2, Timestamp.valueOf(debut.toLocalDate().atStartOfDay()));
@@ -62,11 +62,12 @@ public class AccueilSansRdvDAO {
                         throw new IllegalArgumentException(
                                 "Créneau occupé. Choisissez un autre médecin ou planifiez un rendez-vous.");
                     }
+                    boolean typeDisponible = FileAttenteJdbc.typeDisponible(cn);
                     String sql = """
                             INSERT INTO rendez_vous
-                            (id_patient, id_medecin, debut, fin, motif, statut, heure_arrivee)
-                            VALUES (?, ?, ?, ?, ?, 'ARRIVE', ?)
-                            """;
+                            (id_patient, id_medecin, debut, fin, motif, statut, heure_arrivee%s)
+                            VALUES (?, ?, ?, ?, ?, 'ARRIVE', ?%s)
+                            """.formatted(typeDisponible ? ", sans_rdv" : "", typeDisponible ? ", TRUE" : "");
                     long id;
                     try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                         ps.setLong(1, idPatient);

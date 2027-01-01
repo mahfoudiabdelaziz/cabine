@@ -15,8 +15,11 @@ public class IndisponibiliteService {
     public List<IndisponibiliteDTO> lister() {
         session.exigerRole(Role.MEDECIN, Role.SECRETAIRE); return dao.lister(); }
     public void ajouter(IndisponibiliteDTO i) {
-        long medecinConnecte = session.exigerRole(Role.MEDECIN).id();
-        if (i != null && i.idMedecin() != medecinConnecte) throw new ma.emsi.cabinet.exception.AccessDeniedException("Agenda d’un autre médecin.");
+        var utilisateur = session.exigerRole(Role.MEDECIN, Role.SECRETAIRE);
+        if (i != null && utilisateur.role() == Role.MEDECIN && i.idMedecin() != utilisateur.id()) {
+            throw new ma.emsi.cabinet.exception.AccessDeniedException("Agenda d’un autre médecin.");
+        }
+        // Le DAO vérifie sous verrou que la personne choisie est bien un médecin actif.
         if (i == null || i.idMedecin() <= 0 || i.debut() == null || i.fin() == null
                 || !i.fin().isAfter(i.debut()) || !i.fin().isAfter(LocalDateTime.now()))
             throw new IllegalArgumentException("Choisissez un médecin et une période valide non terminée.");

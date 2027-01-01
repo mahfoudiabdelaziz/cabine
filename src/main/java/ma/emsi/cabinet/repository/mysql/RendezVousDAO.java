@@ -1,6 +1,9 @@
 package ma.emsi.cabinet.repository.mysql;
 
 import ma.emsi.cabinet.repository.api.IRendezVousRepository;
+import ma.emsi.cabinet.dto.response.RendezVousPatientDto;
+import ma.emsi.cabinet.dto.response.SalleAttenteDto;
+import ma.emsi.cabinet.exception.RepositoryException;
 
 import ma.emsi.cabinet.model.entity.RendezVous;
 import ma.emsi.cabinet.config.DbConnection;
@@ -65,6 +68,34 @@ public class RendezVousDAO implements IRendezVousRepository {
             return liste;
         } catch (SQLException e) {
             throw new ma.emsi.cabinet.exception.RepositoryException("Erreur d’accès aux données Agenda.", e);
+        }
+    }
+
+    /** Un seul patient, tous les statuts et toutes les dates, y compris les rendez-vous annulés. */
+    @Override
+    public List<RendezVousPatientDto> listerParPatient(long idPatient) {
+        String sql = """
+                SELECT r.debut, r.fin, u.nom_complet AS medecin, r.motif, r.statut
+                FROM rendez_vous r
+                JOIN utilisateur u ON u.id = r.id_medecin
+                WHERE r.id_patient = ?
+                ORDER BY r.debut DESC, r.id_rdv DESC
+                """;
+        try (Connection cn = db.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setLong(1, idPatient);
+            List<RendezVousPatientDto> lignes = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lignes.add(new RendezVousPatientDto(
+                            rs.getTimestamp("debut").toLocalDateTime(),
+                            rs.getTimestamp("fin").toLocalDateTime(),
+                            rs.getString("medecin"), rs.getString("motif"), rs.getString("statut")));
+                }
+            }
+            return lignes;
+        } catch (SQLException e) {
+            throw new RepositoryException("Impossible de lire les rendez-vous du patient.", e);
         }
     }
 
@@ -184,14 +215,7 @@ public class RendezVousDAO implements IRendezVousRepository {
             Connection connexion,
             long idMedecin) throws SQLException {
 
-        // Le verrou porte directement sur le compte médecin commun.
-        try (PreparedStatement ps = connexion.prepareStatement(
-                "SELECT actif, role FROM utilisateur WHERE id=? FOR UPDATE")) {
-            ps.setLong(1, idMedecin);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() && rs.getBoolean("actif") && "MEDECIN".equals(rs.getString("role"));
-            }
-        }
+        return FileAttenteJdbc.verrouillerMedecin(connexion, idMedecin);
     }
 
     // 8. CHEVAUCHEMENT AVEC TRANSACTION
@@ -321,10 +345,11 @@ public class RendezVousDAO implements IRendezVousRepository {
                     if (!verrouillerMedecin(cn, medecin)) {
                         cn.rollback(); return false;
                     }
-                    // Même verrou médecin que le début de consultation et les indisponibilités.
+                    Long patient = FileAttenteJdbc.patientLibre(cn, idRdv);
+                    if (patient == null) { cn.rollback(); return false; }
                     String sql = """
-                            UPDATE rendez_vous SET statut='ARRIVE', heure_arrivee=NOW()
-                            WHERE id_rdv=? AND id_medecin=?
+                            UPDATE rendez_vous SET statut='ARRIVE', heure_arrivee=NOW()%s
+                            WHERE id_rdv=? AND id_medecin=? AND id_patient=?
                               AND statut IN ('PLANIFIE','CONFIRME')
                               AND debut >= CURRENT_DATE()
                               AND debut < CURRENT_DATE() + INTERVAL 1 DAY
@@ -333,10 +358,10 @@ public class RendezVousDAO implements IRendezVousRepository {
                                 WHERE i.id_medecin=rendez_vous.id_medecin
                                   AND i.debut < rendez_vous.fin AND i.fin > rendez_vous.debut
                               )
-                            """;
+                            """.formatted(FileAttenteJdbc.typeDisponible(cn) ? ", sans_rdv=FALSE" : "");
                     boolean ok;
                     try (PreparedStatement ps = cn.prepareStatement(sql)) {
-                        ps.setLong(1, idRdv); ps.setLong(2, medecin);
+                        ps.setLong(1, idRdv); ps.setLong(2, medecin); ps.setLong(3, patient);
                         ok = ps.executeUpdate() == 1;
                     }
                     cn.commit(); return ok;
@@ -357,7 +382,7 @@ public class RendezVousDAO implements IRendezVousRepository {
             List<RendezVous> liste = new ArrayList<>();
 
             String sql = "SELECT * FROM rendez_vous " +
-                    "WHERE statut = 'ARRIVE' " +
+                    "WHERE " + FileAttenteJdbc.PRESENT + " " +
                     "ORDER BY heure_arrivee ASC, id_rdv ASC";
 
             try (Connection connexion = db.getConnection();
@@ -375,89 +400,41 @@ public class RendezVousDAO implements IRendezVousRepository {
         }
     }
 
+    @Override
+    public SalleAttenteDto lireSalle(Long medecin) {
+        try (Connection cn = db.getConnection()) {
+            return FileAttenteJdbc.lire(cn, medecin);
+        } catch (SQLException e) {
+            throw new RepositoryException("Lecture de la salle d’attente impossible.", e);
+        }
+    }
+
+    @Override
+    public int compterEnAttente(Long medecin) {
+        try (Connection cn = db.getConnection()) {
+            return FileAttenteJdbc.compter(cn, medecin);
+        } catch (SQLException e) {
+            throw new RepositoryException("Comptage de la file impossible.", e);
+        }
+    }
+
     // 14. COMMENCER UNE CONSULTATION
     @Override
     public boolean commencerConsultation(long idRdv, long medecinConnecte) {
-        try {
-            try (Connection connexion = db.getConnection()) {
-
-                connexion.setAutoCommit(false);
-
-                try {
-                    long idMedecin = trouverIdMedecin(connexion, idRdv);
-                    if (idMedecin != medecinConnecte) { connexion.rollback(); return false; }
-
-                    // Verrouiller le médecin pendant la transaction
-                    if (!verrouillerMedecin(connexion, idMedecin)) {
-                        connexion.rollback();
-                        return false;
-                    }
-
-                    // Vérifier si le médecin est déjà occupé
-                    String verification = "SELECT 1 FROM rendez_vous " +
-                            "WHERE id_medecin = ? " +
-                            "AND statut = 'EN_COURS' LIMIT 1 FOR UPDATE";
-
-                    try (PreparedStatement ps =
-                                 connexion.prepareStatement(verification)) {
-
-                        ps.setLong(1, idMedecin);
-
-                        try (ResultSet rs = ps.executeQuery()) {
-                            if (rs.next()) {
-                                connexion.rollback();
-                                return false;
-                            }
-                        }
-                    }
-
-                    // FIFO par médecin, contrôlé dans la transaction et non seulement dans l'interface.
-                    String premier = "SELECT id_rdv FROM rendez_vous " +
-                            "WHERE id_medecin=? AND statut='ARRIVE' " +
-                            "ORDER BY heure_arrivee ASC, id_rdv ASC LIMIT 1 FOR UPDATE";
-                    try (PreparedStatement ps = connexion.prepareStatement(premier)) {
-                        ps.setLong(1, idMedecin);
-                        try (ResultSet rs = ps.executeQuery()) {
-                            if (!rs.next() || rs.getLong(1) != idRdv) {
-                                connexion.rollback(); return false;
-                            }
-                        }
-                    }
-
-                    // Commencer uniquement si le patient est arrivé
-                    String sql = "UPDATE rendez_vous " +
-                            "SET statut = 'EN_COURS' " +
-                            "WHERE id_rdv = ? AND id_medecin = ? " +
-                            "AND statut = 'ARRIVE' AND NOT EXISTS (SELECT 1 FROM indisponibilite_medecin i " +
-                            "WHERE i.id_medecin=rendez_vous.id_medecin AND " +
-                            "((i.debut < rendez_vous.fin AND i.fin > rendez_vous.debut) " +
-                            "OR (i.debut <= NOW() AND i.fin > NOW())))";
-
-                    boolean succes;
-
-                    try (PreparedStatement ps =
-                                 connexion.prepareStatement(sql)) {
-
-                        ps.setLong(1, idRdv);
-                        ps.setLong(2, idMedecin);
-
-                        succes = ps.executeUpdate() > 0;
-                    }
-
-                    connexion.commit();
-                    return succes;
-
-                } catch (SQLException | RuntimeException e) {
-                    try {
-                        connexion.rollback();
-                    } catch (SQLException erreurRollback) {
-                        e.addSuppressed(erreurRollback);
-                    }
-                    throw e;
-                }
+        try (Connection cn = db.getConnection()) {
+            cn.setAutoCommit(false);
+            try {
+                boolean succes = verrouillerMedecin(cn, medecinConnecte)
+                        && FileAttenteJdbc.demarrer(cn, medecinConnecte, idRdv);
+                if (succes) cn.commit();
+                else cn.rollback();
+                return succes;
+            } catch (SQLException | RuntimeException ex) {
+                try { cn.rollback(); } catch (SQLException r) { ex.addSuppressed(r); }
+                throw ex;
             }
         } catch (SQLException e) {
-            throw new ma.emsi.cabinet.exception.RepositoryException("Erreur d’accès aux données Agenda.", e);
+            throw new RepositoryException("Erreur lors de la prise en charge.", e);
         }
     }
 
