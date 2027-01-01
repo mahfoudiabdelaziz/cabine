@@ -140,8 +140,9 @@ dans `application.properties`.
 Dans un écran, prendre les couleurs dans `Charte` (pas de `new Color(...)` en dur), `Ui.bouton(...)` pour l'action
 principale, `Ui.boutonSecondaire(...)` pour les autres, `PanneauCarte` pour un bloc blanc arrondi, et
 `champ.putClientProperty(ChampUI.INDICATION, "texte d'aide")` pour un texte grisé dans un champ vide.
-`Ui.largeurs(table, ...)` règle les colonnes, `Ui.aDroite(table, ...)` aligne les montants et `Ui.defilant(...)` fait défiler
-un formulaire quand l'écran est petit (l'application est prévue à partir de 1280 × 720).
+`Ui.largeurs(table, ...)` règle les colonnes, `Ui.aDroite(table, ...)` aligne les montants, `Ui.defilant(...)` fait défiler
+un formulaire quand l'écran est petit et `Ui.ajuster(dialogue, largeur, hauteur)` donne sa taille à une boîte de dialogue
+(l'application est prévue à partir de 1280 × 720). Un document à imprimer hérite de `view/impression/ApercuDocumentDialog`.
 
 Modèle à suivre : le module Utilisateurs (`UtilisateurController` → `UtilisateurService` → `UtilisateurRepository` →
 `MySqlUtilisateurRepository`).

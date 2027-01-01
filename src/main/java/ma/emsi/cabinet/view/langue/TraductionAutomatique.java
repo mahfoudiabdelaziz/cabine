@@ -10,6 +10,7 @@ import java.awt.Frame;
 import java.awt.Toolkit;
 import java.awt.Window;
 import java.awt.event.ContainerEvent;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeListener;
 
@@ -185,12 +186,14 @@ public final class TraductionAutomatique {
     // ----- Tableaux et listes : les valeurs affichées passent par le Traducteur
 
     private static void envelopper(JTable table) {
-        table.getTableHeader().setDefaultRenderer(RenduTableau.de(table.getTableHeader().getDefaultRenderer()));
-        table.setDefaultRenderer(Object.class, RenduTableau.de(table.getDefaultRenderer(Object.class)));
-        table.setDefaultRenderer(String.class, RenduTableau.de(table.getDefaultRenderer(String.class)));
-        for (int i = 0; i < table.getColumnModel().getColumnCount(); i++) {
-            envelopper(table.getColumnModel().getColumn(i));
-        }
+        envelopperRendus(table);
+        // un écran peut changer ses renderers après avoir ajouté le tableau : on les reprend quand il s'affiche
+        table.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && table.isShowing()
+                    && Traducteur.langue() != Langue.FRANCAIS) {
+                envelopperRendus(table);
+            }
+        });
         table.getColumnModel().addColumnModelListener(new TableColumnModelListener() {
             @Override
             public void columnAdded(TableColumnModelEvent e) {
@@ -217,6 +220,15 @@ public final class TraductionAutomatique {
                 // rien à faire
             }
         });
+    }
+
+    private static void envelopperRendus(JTable table) {
+        table.getTableHeader().setDefaultRenderer(RenduTableau.de(table.getTableHeader().getDefaultRenderer()));
+        table.setDefaultRenderer(Object.class, RenduTableau.de(table.getDefaultRenderer(Object.class)));
+        table.setDefaultRenderer(String.class, RenduTableau.de(table.getDefaultRenderer(String.class)));
+        for (int i = 0; i < table.getColumnModel().getColumnCount(); i++) {
+            envelopper(table.getColumnModel().getColumn(i));
+        }
     }
 
     private static void envelopper(TableColumn colonne) {
