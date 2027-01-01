@@ -92,7 +92,7 @@ class DossierConsultationsView extends JPanel {
     private final DefaultComboBoxModel<ActeDto> modeleActes = new DefaultComboBoxModel<>();
     private final JComboBox<ActeDto> acte = new JComboBox<>(modeleActes);
     private final JTextField dent = new JTextField(4);
-    private final JButton choisirDent = new JButton("Choisir sur le schéma");
+    private final JButton choisirDent = new JButton("Choisir la dent");
     private final transient SchemaDentaireController schemaDentaire;     // null : pas de schéma dentaire
     private final JSpinner quantite = new JSpinner(new SpinnerNumberModel(1, 1, 32, 1));
     private final JTextField prix = new JTextField(5);

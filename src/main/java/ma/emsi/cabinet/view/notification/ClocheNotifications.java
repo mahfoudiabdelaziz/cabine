@@ -32,7 +32,6 @@ import javax.swing.Timer;
 import ma.emsi.cabinet.controller.notification.NotificationController;
 import ma.emsi.cabinet.dto.response.notification.EtatNotificationsDto;
 import ma.emsi.cabinet.dto.response.notification.NotificationDto;
-import ma.emsi.cabinet.model.entity.notification.TypeNotification;
 import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
@@ -53,7 +52,7 @@ public class ClocheNotifications extends JButton {
 
     private final transient NotificationController controller;
     private final transient Consumer<NotificationDto> ouvrir;
-    private final transient Consumer<TypeNotification> rafraichir;
+    private final transient Runnable rafraichir;
     private final transient AnnoncesEcran annonces;
     private final Timer horloge = new Timer(PERIODE_MS, e -> demander());
     private final JPopupMenu menu = new JPopupMenu();
@@ -63,10 +62,10 @@ public class ClocheNotifications extends JButton {
 
     /**
      * @param ouvrir     ouvre l'écran concerné par la notification choisie
-     * @param rafraichir recharge l'écran affiché quand une notification le concerne
+     * @param rafraichir recharge l'écran affiché quand une nouvelle notification arrive
      */
     public ClocheNotifications(JFrame fenetre, NotificationController controller, Consumer<NotificationDto> ouvrir,
-                               Consumer<TypeNotification> rafraichir) {
+                               Runnable rafraichir) {
         super(Theme.symbol(Symbol.BELL, 21, Charte.TEXTE_MOYEN));
         this.controller = controller;
         this.ouvrir = ouvrir;
@@ -135,7 +134,9 @@ public class ClocheNotifications extends JButton {
         for (NotificationDto n : etat.nouvelles()) {
             derniere = Math.max(derniere, n.id());
             annonces.afficher(n);
-            rafraichir.accept(n.type());
+        }
+        if (!etat.nouvelles().isEmpty()) {
+            rafraichir.run();
         }
     }
 

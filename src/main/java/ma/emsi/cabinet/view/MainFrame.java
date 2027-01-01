@@ -56,7 +56,6 @@ import ma.emsi.cabinet.controller.utilisateur.UtilisateurController;
 import ma.emsi.cabinet.dto.response.cabinet.CabinetDto;
 import ma.emsi.cabinet.dto.response.notification.NotificationDto;
 import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
-import ma.emsi.cabinet.model.entity.notification.TypeNotification;
 import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.view.agenda.AgendaPanel;
@@ -110,6 +109,7 @@ public class MainFrame extends JFrame {
     private final Map<String, JButton> boutons = new LinkedHashMap<>();
     private final Map<String, Runnable> ouvertures = new LinkedHashMap<>();
     private final List<Runnable> actualisations = new ArrayList<>();
+    private final transient Map<JPanel, Runnable> ecransSuivis = new LinkedHashMap<>();  // rechargés quand une autre session agit
     private final JLabel nomCabinet = new JLabel("Cabinet dentaire");
     private FacturationPanel facturation;
     private SalleAttentePanel salle;
@@ -178,6 +178,7 @@ public class MainFrame extends JFrame {
         DashboardPanel dashboard = new DashboardPanel(contexte.getBean(DashboardController.class), utilisateur,
                 medecin ? contexte.getBean(ChargeController.class) : null);  // Aya
         ajouterModule("Tableau de bord", dashboard, dashboard::recharger);
+        ecransSuivis.put(dashboard, dashboard::recharger);
         PatientWorkspacePanel patients = new PatientWorkspacePanel(contexte.getBean(PatientController.class),
                 utilisateur, contexte.getBean(RendezVousController.class),
                 contexte.getBean(SuiviPatientController.class));            // module DentalPro
@@ -201,8 +202,10 @@ public class MainFrame extends JFrame {
         // ----- argent et gestion
         facturation = new FacturationPanel(contexte.getBean(FacturationController.class));     // Zakaria
         ajouterModule("Facturation", facturation, facturation::recharger);
+        ecransSuivis.put(facturation, facturation::recharger);
         CaissePanel caisse = new CaissePanel(contexte.getBean(CaisseController.class));         // Abdelaziz
         ajouterModule("Caisse", caisse, caisse::aujourdhui);
+        ecransSuivis.put(caisse, caisse::recharger);
         if (medecin) {
             ChargePanel charges = new ChargePanel(contexte.getBean(ChargeController.class), dashboard::recharger);
             ajouterModule("Charges", charges, charges::recharger);                             // Aya
@@ -248,6 +251,7 @@ public class MainFrame extends JFrame {
                 },
                 n -> compteur.setText(n < 0 ? "—" : n > 99 ? "99+" : Integer.toString(n)));
         ajouterModule(SALLE, salle, salle::recharger);
+        ecransSuivis.put(salle, salle::recharger);
         JButton entreeSalle = boutons.get(SALLE);
         entreeSalle.setLayout(new BorderLayout());
         entreeSalle.add(compteur, BorderLayout.LINE_END);
@@ -286,13 +290,16 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /** L'écran affiché se met à jour quand une autre session vient de changer ses données. */
-    private void rafraichir(TypeNotification type) {
-        if (salle != null && (type == TypeNotification.PATIENT_ARRIVE || type == TypeNotification.PATIENT_APPELE)) {
+    /** Une autre session vient d'agir : l'écran affiché et le compteur de la salle d'attente se mettent à jour. */
+    private void rafraichir() {
+        if (!salle.isShowing()) {
             salle.recharger();
-        } else if (facturation != null && facturation.isShowing()) {
-            facturation.recharger();
         }
+        ecransSuivis.forEach((ecran, recharger) -> {
+            if (ecran.isShowing()) {
+                recharger.run();
+            }
+        });
     }
 
     /** Vrai si l'utilisateur connecté a l'un des rôles donnés. */

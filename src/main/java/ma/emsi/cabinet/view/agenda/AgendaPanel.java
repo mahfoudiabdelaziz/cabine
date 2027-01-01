@@ -79,7 +79,7 @@ public class AgendaPanel extends JPanel {
     private static final String AIDE_CALENDRIER = "Double-cliquez sur un créneau libre ou sur un jour du mois pour planifier.";
     private static final String AIDE_SAISIE = "Cliquez sur un autre jour ou créneau pour changer l’horaire.";
     private static final String TOUS = "Tous les médecins";
-    private static final int HAUTEUR_COMPACTE = 640;
+    private static final int HAUTEUR_COMPACTE = 690;
     private static final String BLEU = "#087F83";
     private static final String TEXTE = "#13323B";
     private static final String GRIS = "#607681";
@@ -908,7 +908,7 @@ public class AgendaPanel extends JPanel {
         recherchePatient.setStyle("-fx-background-color: white; -fx-border-color: #CFE2E5;"
                 + "-fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 10;");
         resultatsPatients = new ListView<>();
-        resultatsPatients.setPrefHeight(170);
+        resultatsPatients.prefHeightProperty().bind(racine.heightProperty().multiply(0.19));
         Label aucunDossier = texte("Aucun dossier trouvé. Pour créer un dossier, ouvrez la rubrique Patients.", 12, GRIS, false);
         aucunDossier.setWrapText(true);
         aucunDossier.setPadding(new Insets(10));
@@ -922,7 +922,7 @@ public class AgendaPanel extends JPanel {
         resumePatient = texte("Sélectionnez un patient", 13, TEXTE, true);
         resumePatient.setWrapText(true);
         rendezVousPatient = new ListView<>();
-        rendezVousPatient.setPrefHeight(210);
+        rendezVousPatient.prefHeightProperty().bind(racine.heightProperty().multiply(0.19));
         rendezVousPatient.setPlaceholder(texte("Aucun rendez-vous à afficher", 12, GRIS, false));
         rendezVousPatient.setCellFactory(v -> new ListCell<>() {
             @Override protected void updateItem(RendezVousDTO rdv, boolean vide) {
