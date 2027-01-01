@@ -56,7 +56,7 @@ public class UtilisateurTableModel extends AbstractTableModel {
             case 0 -> u.id();
             case 1 -> u.login();
             case 2 -> u.nomComplet();
-            case 3 -> u.role().name();
+            case 3 -> u.role().libelle();
             default -> u.actif();
         };
     }

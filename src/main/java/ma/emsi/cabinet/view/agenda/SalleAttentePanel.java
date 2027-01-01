@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javax.swing.*;
@@ -26,10 +25,11 @@ import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
 import ma.emsi.cabinet.view.theme.PanneauCarte;
 import ma.emsi.cabinet.view.theme.Pictos;
+import ma.emsi.cabinet.view.langue.Traducteur;
 
 /** Une seule salle par session. Les accès JDBC sont effectués hors du thread Swing. */
 public final class SalleAttentePanel extends JPanel {
-    private static final DateTimeFormatter JOUR = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE);
+    private static final DateTimeFormatter JOUR = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy");   // + langue choisie
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("HH:mm:ss");
     private final RendezVousController controleur;
     private final AgendaReferentielController referentiel;
@@ -261,7 +261,7 @@ public final class SalleAttentePanel extends JPanel {
         aVerifier.setText(etat == A_VERIFIER ? "Retour à la file" : "À vérifier (" + precedents + ")");
         aVerifier.setVisible(precedents > 0 || etat == A_VERIFIER);
         var lignes = salle.liste(etat, id);
-        sousTitre.setText(JOUR.format(salle.heureServeur()) + "  •  "
+        sousTitre.setText(JOUR.withLocale(Traducteur.langue().locale()).format(salle.heureServeur()) + "  •  "
                 + (medecin == 0 ? "Accueil du cabinet" : ((PersonneOptionDTO) filtre.getSelectedItem()).nomComplet()));
         titreListe.setText(switch (etat) {
             case ATTENTE -> "Patients en attente";

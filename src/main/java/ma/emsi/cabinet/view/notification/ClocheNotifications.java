@@ -185,6 +185,7 @@ public class ClocheNotifications extends JButton {
         if (!isShowing()) {
             return;
         }
+        annonces.fermer();                                       // la liste remplace les annonces à l'écran
         menu.removeAll();
         JPanel contenu = new JPanel(new BorderLayout());
         contenu.setBackground(Charte.SURFACE);

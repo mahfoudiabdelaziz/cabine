@@ -92,7 +92,7 @@ public class StockPanel extends JPanel {
         haut.setOpaque(false);
         JPanel titres = new JPanel(new GridLayout(2, 1, 0, 2));
         titres.setOpaque(false);
-        JLabel titre = new JLabel("Stock des produits", Theme.symbol(Symbol.PACKAGE, 26, Charte.PRIMAIRE), JLabel.LEFT);
+        JLabel titre = new JLabel("Stock des produits", Theme.symbol(Symbol.PACKAGE, 26, Charte.PRIMAIRE), JLabel.LEADING);
         titre.setFont(Charte.gras(24));
         titre.setIconTextGap(10);
         JLabel sousTitre = new JLabel("Médicaments et consommables du cabinet  •  suivi par lot et par date de péremption");
@@ -167,11 +167,8 @@ public class StockPanel extends JPanel {
                 chargerDetail();
             }
         });
-        int[] largeurs = {210, 110, 150, 50, 100, 175};
-        table.getColumnModel().getColumn(5).setMinWidth(150);
-        for (int i = 0; i < largeurs.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
-        }
+        Ui.largeurs(table, 180, 108, 146, 62, 102, 168);
+        table.getColumnModel().getColumn(5).setMinWidth(160);
         table.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
             private static final long serialVersionUID = 1L;
 
@@ -191,7 +188,6 @@ public class StockPanel extends JPanel {
     private JComponent detail() {
         PanneauCarte carte = new PanneauCarte(null, 16);
         carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
-        carte.setPreferredSize(new Dimension(380, 400));
         titreDetail.setFont(Charte.police(Font.BOLD, 16));
         titreDetail.setForeground(Charte.TEXTE);
         infoDetail.setFont(Charte.police(Font.PLAIN, 12));
@@ -215,22 +211,22 @@ public class StockPanel extends JPanel {
         actions.add(modifier);
         actions.add(retirer);
         carte.add(aGauche(actions));
-        carte.add(aGauche(sousTitre("Lots en stock (péremption la plus proche d'abord)")));
-        carte.add(aGauche(petitTableau(lots, new int[] {90, 150, 50}, 120)));
+        carte.add(aGauche(sousTitre("Lots en stock (péremption proche d'abord)")));
+        carte.add(aGauche(petitTableau(lots, new int[] {95, 130, 60}, 120)));
         carte.add(aGauche(sousTitre("Derniers mouvements")));
-        carte.add(aGauche(petitTableau(mouvements, new int[] {80, 150, 45, 100}, 170)));
-        return carte;
+        carte.add(aGauche(petitTableau(mouvements, new int[] {80, 128, 54, 88}, 170)));
+        JScrollPane defilement = Ui.defilant(carte);
+        defilement.setPreferredSize(new Dimension(345, 400));
+        return defilement;
     }
 
     private static JScrollPane petitTableau(Tableau<?> modele, int[] largeurs, int hauteur) {
         JTable t = new JTable(modele);
         t.setRowHeight(28);
         t.setFillsViewportHeight(true);
-        for (int i = 0; i < largeurs.length; i++) {
-            t.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
-        }
+        Ui.largeurs(t, largeurs);
         JScrollPane s = new JScrollPane(t);
-        s.setPreferredSize(new Dimension(340, hauteur));
+        s.setPreferredSize(new Dimension(310, hauteur));
         s.setMaximumSize(new Dimension(Integer.MAX_VALUE, hauteur));
         return s;
     }

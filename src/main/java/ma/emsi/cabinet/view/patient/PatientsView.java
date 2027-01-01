@@ -10,6 +10,7 @@ import ma.emsi.cabinet.dto.request.patient.SortDirection;
 import ma.emsi.cabinet.dto.response.patient.PatientPageDto;
 import ma.emsi.cabinet.dto.response.patient.PatientSummaryDto;
 import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
+import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.model.patient.PatientTableModel;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.alert.Alert;
@@ -95,7 +96,7 @@ public class PatientsView extends JPanel {
 
         var titles = new JPanel(new GridLayout(2, 1, 0, 2));
         titles.setOpaque(false);
-        var title = new JLabel("Patients", Theme.symbol(Theme.Symbol.SEX, 26, Theme.PRIMARY), JLabel.LEFT);
+        var title = new JLabel("Patients", Theme.symbol(Theme.Symbol.SEX, 26, Theme.PRIMARY), JLabel.LEADING);
         title.setFont(Theme.titleFont());
         title.setForeground(Theme.TEXT);
         title.setIconTextGap(10);
@@ -173,6 +174,7 @@ public class PatientsView extends JPanel {
     private DynamicDataTable buildTable() {
         var table = dataTable.getTable();
         dataTable.setTargetVisibleRows(10);
+        Ui.largeurs(table, 44, 155, 46, 68, 116, 106, 204, 120);
         table.getSelectionModel().addListSelectionListener(event -> updateActions());
         table.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent event) {

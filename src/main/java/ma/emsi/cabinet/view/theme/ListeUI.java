@@ -25,6 +25,8 @@ import javax.swing.plaf.basic.ComboPopup;
 /** Listes déroulantes plates : fond blanc, contour arrondi, chevron discret, liste aérée. */
 public class ListeUI extends BasicComboBoxUI {
 
+    private static final int HAUTEUR = 36;
+
     public static ComponentUI createUI(JComponent c) {
         return new ListeUI();
     }
@@ -35,6 +37,14 @@ public class ListeUI extends BasicComboBoxUI {
         if (comboBox.getBorder() instanceof BordureArrondie) {
             comboBox.setBorder(new BordureArrondie(Charte.ARRONDI_CHAMP, new java.awt.Insets(2, 4, 2, 4), true));
         }
+    }
+
+    /** Même hauteur que les champs de saisie, même si l'écran a son propre rendu des lignes. */
+    @Override
+    public Dimension getMinimumSize(JComponent c) {
+        Dimension d = super.getMinimumSize(c);
+        int ajout = Math.max(0, HAUTEUR - d.height);                 // la flèche, carrée, s'élargit d'autant
+        return new Dimension(d.width + ajout, d.height + ajout);
     }
 
     @Override

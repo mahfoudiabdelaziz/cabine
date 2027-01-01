@@ -7,16 +7,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.LookAndFeel;
-import javax.swing.SwingConstants;
 import javax.swing.plaf.ComponentUI;
 import javax.swing.plaf.UIResource;
 import javax.swing.plaf.basic.BasicTableUI;
 import javax.swing.table.JTableHeader;
 
 /**
- * Tableaux : lignes hautes, traits horizontaux seulement, en-têtes alignés à gauche,
+ * Tableaux : lignes hautes, traits horizontaux seulement, en-têtes alignés comme les valeurs,
  * et la ligne sous la souris légèrement teintée.
  */
 public class TableauUI extends BasicTableUI {
@@ -49,8 +47,8 @@ public class TableauUI extends BasicTableUI {
         JTableHeader entete = table.getTableHeader();
         if (entete != null) {
             entete.setReorderingAllowed(false);
-            if (entete.getDefaultRenderer() instanceof JLabel rendu && rendu instanceof UIResource) {
-                rendu.setHorizontalAlignment(SwingConstants.LEADING);
+            if (entete.getDefaultRenderer() instanceof UIResource) {          // sauf si l'écran a le sien
+                entete.setDefaultRenderer(new EnteteTableau());
             }
         }
     }

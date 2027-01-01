@@ -226,7 +226,7 @@ public class Dent3DDialog extends JDialog {
         grille.setOpaque(false);
         for (Face f : Face.values()) {
             JToggleButton b = new JToggleButton();
-            b.setHorizontalAlignment(SwingConstants.LEFT);
+            b.setHorizontalAlignment(SwingConstants.LEADING);
             b.setFont(Charte.police(Font.PLAIN, 13));
             b.setFocusPainted(false);
             b.addActionListener(e -> choisirFace(f, false));

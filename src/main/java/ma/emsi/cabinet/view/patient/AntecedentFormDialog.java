@@ -56,7 +56,7 @@ public final class AntecedentFormDialog extends JDialog {
         titles.setOpaque(false);
         var title = new JLabel(current == null ? "Ajouter un antécédent" : "Modifier l'antécédent",
                 Theme.symbol(current == null ? Theme.Symbol.ADD : Theme.Symbol.EDIT,
-                        28, Theme.ACCENT), JLabel.LEFT);
+                        28, Theme.ACCENT), JLabel.LEADING);
         title.setFont(Theme.font(java.awt.Font.BOLD, 28));
         title.setForeground(Theme.TEXT);
         var subtitle = new JLabel(
@@ -136,7 +136,7 @@ public final class AntecedentFormDialog extends JDialog {
     private JPanel fieldBlock(String label, Theme.Symbol symbol, Component field) {
         var block = new JPanel(new BorderLayout(0, Theme.SPACE_XS));
         block.setOpaque(false);
-        var caption = new JLabel(label, Theme.symbol(symbol, 16, Theme.PRIMARY), JLabel.LEFT);
+        var caption = new JLabel(label, Theme.symbol(symbol, 16, Theme.PRIMARY), JLabel.LEADING);
         caption.setFont(Theme.font(java.awt.Font.BOLD, 14));
         caption.setIconTextGap(Theme.SPACE_XS);
         block.add(caption, BorderLayout.NORTH);

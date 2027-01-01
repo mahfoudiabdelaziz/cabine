@@ -1,5 +1,6 @@
 package ma.emsi.cabinet.view;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
@@ -14,14 +15,19 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
+import javax.swing.JTable;
 import javax.swing.SpinnerDateModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
+import javax.swing.table.DefaultTableCellRenderer;
 
 import ma.emsi.cabinet.exception.CabinetException;
 import ma.emsi.cabinet.exception.RepositoryException;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
+import ma.emsi.cabinet.view.theme.PanneauDefilant;
 
 /**
  * Outils communs aux écrans Swing : couleurs de la charte, sélecteur de date,
@@ -36,6 +42,10 @@ public final class Ui {
     public static final Color FOND = Charte.FOND;
     public static final Color ERREUR = Charte.ROUGE;
     public static final Color SUCCES = Charte.VERT;
+
+    /** Heure du dernier message de réussite, pour ne pas l'effacer pendant le rechargement qui le suit. */
+    private static final String REUSSITE = "ui.reussite";
+    private static final long DUREE_REUSSITE = 1_500_000_000L;               // 1,5 s, en nanosecondes
 
     private Ui() {
     }
@@ -72,6 +82,36 @@ public final class Ui {
         c.setBorder(BorderFactory.createEmptyBorder(px, px, px, px));
     }
 
+    /** Contenu qui suit la largeur visible et ne défile (en hauteur) que si l'écran est trop petit. */
+    public static JScrollPane defilant(JComponent contenu) {
+        PanneauDefilant panneau = new PanneauDefilant();
+        panneau.setLayout(new BorderLayout());
+        panneau.setOpaque(false);
+        panneau.add(contenu, BorderLayout.CENTER);
+        JScrollPane defilement = new JScrollPane(panneau);
+        defilement.setBorder(null);
+        defilement.setOpaque(false);
+        defilement.getViewport().setOpaque(false);
+        defilement.getVerticalScrollBar().setUnitIncrement(18);
+        return defilement;
+    }
+
+    /** Largeurs souhaitées des colonnes, dans l'ordre du tableau. */
+    public static void largeurs(JTable table, int... pixels) {
+        for (int i = 0; i < pixels.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(pixels[i]);
+        }
+    }
+
+    /** Montants et quantités alignés à droite (le titre de la colonne suit). */
+    public static void aDroite(JTable table, int... colonnes) {
+        DefaultTableCellRenderer droite = new DefaultTableCellRenderer();
+        droite.setHorizontalAlignment(SwingConstants.RIGHT);
+        for (int colonne : colonnes) {
+            table.getColumnModel().getColumn(colonne).setCellRenderer(droite);
+        }
+    }
+
     /** Sélecteur de date (Swing n'a pas de DatePicker) : JSpinner au format jj/mm/aaaa. */
     public static JSpinner selecteurDate(LocalDate initiale) {
         JSpinner s = new JSpinner(new SpinnerDateModel());
@@ -87,6 +127,7 @@ public final class Ui {
     /**
      * Exécute un appel (service, base de données) dans un thread de fond pour ne pas figer la fenêtre,
      * puis affiche le résultat sur le thread Swing. Les erreurs sont affichées dans « message ».
+     * Une réussite affichée juste avant (« Compte enregistré ») reste lisible pendant le rechargement de la liste.
      *
      * @param declencheur composant désactivé pendant le travail (bouton), peut être null
      */
@@ -94,8 +135,11 @@ public final class Ui {
         if (declencheur != null) {
             declencheur.setEnabled(false);
         }
-        message.setForeground(Charte.TEXTE_DOUX);
-        message.setText("Chargement…");
+        if (!reussiteRecente(message)) {
+            message.setForeground(Charte.TEXTE_DOUX);
+            message.setText("Chargement…");
+        }
+        String attente = message.getText();                                  // texte affiché, traduit au besoin
         new SwingWorker<T, Void>() {
             @Override
             protected T doInBackground() throws Exception {
@@ -109,7 +153,9 @@ public final class Ui {
                 }
                 try {
                     T resultat = get();
-                    message.setText(" ");
+                    if (!reussiteRecente(message) && message.getText().equals(attente)) {
+                        message.setText(" ");
+                    }
                     succes.accept(resultat);
                 } catch (ExecutionException e) {
                     afficherErreur(message, e.getCause());
@@ -136,5 +182,12 @@ public final class Ui {
     public static void afficherSucces(JLabel message, String texte) {
         message.setForeground(SUCCES);
         message.setText(texte);
+        message.putClientProperty(REUSSITE, System.nanoTime());
+    }
+
+    /** Vrai si un message de réussite vient d'être affiché : un rechargement ne doit pas l'effacer. */
+    public static boolean reussiteRecente(JLabel message) {
+        return message.getClientProperty(REUSSITE) instanceof Long heure
+                && System.nanoTime() - heure < DUREE_REUSSITE && !message.getText().isBlank();
     }
 }

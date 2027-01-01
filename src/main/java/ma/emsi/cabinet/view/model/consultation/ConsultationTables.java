@@ -13,20 +13,20 @@ import ma.emsi.cabinet.dto.response.consultation.ConsultationSummaryDto;
 import ma.emsi.cabinet.dto.response.consultation.InterventionDto;
 import ma.emsi.cabinet.model.enums.StatutConsultation;
 
-/** Colonnes des tables du module et formats d'affichage (dates, montants en MAD). */
+/** Colonnes des tables du module et formats d'affichage (dates, montants en DH). */
 public final class ConsultationTables {
 
-    public static final DateTimeFormatter DATE_HEURE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    public static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private ConsultationTables() {
     }
 
-    /** Montant au format marocain/français : 1 250,00 MAD (espace simple : affiché par toutes les polices). */
-    public static String mad(BigDecimal montant) {
+    /** Montant au format marocain/français : 1 250,00 DH (espace simple : affiché par toutes les polices). */
+    public static String montant(BigDecimal montant) {
         DecimalFormatSymbols symboles = DecimalFormatSymbols.getInstance(Locale.FRANCE);
         symboles.setGroupingSeparator(' ');
         symboles.setDecimalSeparator(',');
-        return new DecimalFormat("#,##0.00", symboles).format(montant == null ? BigDecimal.ZERO : montant) + " MAD";
+        return new DecimalFormat("#,##0.00", symboles).format(montant == null ? BigDecimal.ZERO : montant) + " DH";
     }
 
     /** « Dr » devant le nom, sauf s'il y est déjà (les comptes du socle s'appellent « Dr Youssef Alami »). */
@@ -50,10 +50,9 @@ public final class ConsultationTables {
 
     public static LignesTableModel<ConsultationSummaryDto> historique() {
         return new LignesTableModel<ConsultationSummaryDto>()
-                .colonne("Date", String.class, c -> c.dateConsultation().format(DATE_HEURE))
+                .colonne("Date", String.class, c -> c.dateConsultation().format(DATE))
                 .colonne("Médecin", String.class, c -> medecin(c.medecin()))
-                .colonne("Actes", Integer.class, ConsultationSummaryDto::nombreActes)
-                .colonne("Total", String.class, c -> mad(c.total()))
+                .colonne("Total", String.class, c -> montant(c.total()))
                 .colonne("Statut", String.class, c -> statut(c.statut()));
     }
 
@@ -62,15 +61,15 @@ public final class ConsultationTables {
                 .colonne("Acte", String.class, InterventionDto::libelleActe)
                 .colonne("Dent", String.class, i -> i.dent() == null ? "global" : i.dent())
                 .colonne("Qté", Integer.class, InterventionDto::quantite)
-                .colonne("Prix unit.", String.class, i -> mad(i.prixUnitaire()))
-                .colonne("Sous-total", String.class, i -> mad(i.sousTotal()));
+                .colonne("Prix unit.", String.class, i -> montant(i.prixUnitaire()))
+                .colonne("Sous-total", String.class, i -> montant(i.sousTotal()));
     }
 
     public static LignesTableModel<ActeDto> catalogue() {
         return new LignesTableModel<ActeDto>()
                 .colonne("Libellé", String.class, ActeDto::libelle)
                 .colonne("Catégorie", String.class, a -> a.categorie() == null ? "" : a.categorie())
-                .colonne("Tarif", String.class, a -> mad(a.prixBase()))
+                .colonne("Tarif", String.class, a -> montant(a.prixBase()))
                 .colonne("Dent requise", String.class, a -> a.localise() ? "oui" : "non")
                 .colonne("État", String.class, a -> a.actif() ? "actif" : "désactivé");
     }

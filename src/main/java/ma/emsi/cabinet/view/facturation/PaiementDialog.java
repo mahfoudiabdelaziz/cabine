@@ -24,7 +24,7 @@ public class PaiementDialog extends JDialog {
     public PaiementDialog(Window parent, FacturationController controller, FactureDetailsDto facture,
                           Consumer<FactureDetailsDto> apres) {
         super(parent, "Encaisser un paiement", ModalityType.APPLICATION_MODAL);
-        JTextField montant = new JTextField(facture.resteDu().toPlainString(), 12);
+        JTextField montant = new JTextField(facture.resteDu().toPlainString().replace('.', ','), 12);
         JComboBox<ModePaiement> mode = new JComboBox<>(ModePaiement.values());
         JLabel message = Ui.message();
         JButton encaisser = Ui.bouton("Encaisser");

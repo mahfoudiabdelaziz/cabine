@@ -23,6 +23,7 @@ import ma.emsi.cabinet.dto.response.consultation.ActeDto;
 import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.model.consultation.ConsultationTables;
 import ma.emsi.cabinet.view.model.consultation.LignesTableModel;
+import ma.emsi.cabinet.view.theme.WrapLayout;
 
 /**
  * Onglet « Catalogue des actes » (BF-22) : liste, création, modification du tarif, activation.
@@ -60,7 +61,8 @@ class CatalogueActesView extends JPanel {
         table.setFillsViewportHeight(true);
         table.setAutoCreateRowSorter(true);
         table.setRowHeight(32);
-        ConsultationTables.largeurs(table, 230, 110, 90, 90, 80);
+        ConsultationTables.largeurs(table, 200, 100, 115, 105, 65);
+        Ui.aDroite(table, 2);
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && table.getSelectedRow() >= 0) {
                 remplir(modele.getLigne(table.convertRowIndexToModel(table.getSelectedRow())));
@@ -75,20 +77,23 @@ class CatalogueActesView extends JPanel {
         g.anchor = GridBagConstraints.WEST;
         ligne(formulaire, g, 0, "Libellé *", libelle);
         ligne(formulaire, g, 1, "Catégorie", categorie);
-        ligne(formulaire, g, 2, "Tarif (MAD) *", tarif);
+        ligne(formulaire, g, 2, "Tarif (DH) *", tarif);
         g.gridx = 1;
         g.gridy = 3;
         formulaire.add(localise, g);
         g.gridy = 4;
         aideTarif.setForeground(java.awt.Color.GRAY);
         formulaire.add(aideTarif, g);
-        JPanel boutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel boutons = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 4));
+        boutons.setBorder(BorderFactory.createEmptyBorder(0, -6, 0, 0));
         boutons.setOpaque(false);
         boutons.add(nouveau);
         boutons.add(enregistrer);
         boutons.add(basculer);
         g.gridy = 5;
+        g.fill = GridBagConstraints.HORIZONTAL;
         formulaire.add(boutons, g);
+        g.fill = GridBagConstraints.NONE;
         g.gridy = 6;
         g.weighty = 1;
         g.anchor = GridBagConstraints.NORTHWEST;
@@ -97,6 +102,12 @@ class CatalogueActesView extends JPanel {
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, new JScrollPane(table), formulaire);
         split.setResizeWeight(0.6);
         split.setBorder(null);
+        split.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                split.setDividerLocation(0.58);
+            }
+        });
         add(split, BorderLayout.CENTER);
 
         nouveau.addActionListener(e -> vider());
@@ -174,6 +185,10 @@ class CatalogueActesView extends JPanel {
         g.gridy = y;
         p.add(new JLabel(texte), g);
         g.gridx = 1;
+        g.weightx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;              // le champ suit la largeur du formulaire
         p.add(champ, g);
+        g.weightx = 0;
+        g.fill = GridBagConstraints.NONE;
     }
 }

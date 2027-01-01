@@ -8,7 +8,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Formats d'affichage communs à tous les écrans (dates françaises, montants en MAD). */
+/** Formats d'affichage communs à tous les écrans (dates françaises, montants en DH). */
 public final class Formats {
 
     public static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -30,6 +30,6 @@ public final class Formats {
             return "";
         }
         DecimalFormat f = new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.FRANCE));
-        return f.format(m) + " MAD";
+        return f.format(m) + " DH";
     }
 }

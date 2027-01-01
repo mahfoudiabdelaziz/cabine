@@ -26,8 +26,8 @@ public class CustomEnumComboBox<E extends Enum<E>> extends JComboBox<CustomEnumC
     private Color gainColor = Theme.TEXT;
     private Color lostColor = Theme.TEXT_MUTED;
 
-    private Font gainFont = Theme.fieldFont().deriveFont(Font.BOLD);
-    private Font lostFont = Theme.font(Font.ITALIC, 15);
+    private Font gainFont = Theme.fieldFont();
+    private Font lostFont = Theme.fieldFont();
 
     private Dimension preferred = new Dimension(360, Theme.FIELD_HEIGHT);
 
@@ -205,7 +205,6 @@ public class CustomEnumComboBox<E extends Enum<E>> extends JComboBox<CustomEnumC
             // Placeholder style
             if (it != null && it.isPlaceholder()) {
                 lbl.setForeground(Theme.TEXT_MUTED);
-                lbl.setFont(Theme.font(Font.ITALIC, 15));
             }
 
             // Petite séparation visuelle après placeholder (dans dropdown uniquement)

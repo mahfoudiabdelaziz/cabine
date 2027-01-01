@@ -35,7 +35,7 @@ public final class CustomDateField extends JPanel {
         // La marge droite réserve une zone exclusive au bouton calendrier superposé.
         field.setBorder(new EmptyBorder(5, 16, 5, 58));
         field.setHorizontalAlignment(CustomTextField.LEFT);
-        field.setAlignmentX(Component.CENTER_ALIGNMENT);
+        field.setAlignmentX(Component.RIGHT_ALIGNMENT);
         field.setAlignmentY(Component.CENTER_ALIGNMENT);
 
         var calendarButton = new JButton(Theme.symbol(Theme.Symbol.CALENDAR, 19, Theme.PRIMARY));
@@ -43,7 +43,7 @@ public final class CustomDateField extends JPanel {
         calendarButton.setPreferredSize(new Dimension(42, 42));
         calendarButton.setMinimumSize(new Dimension(42, 42));
         calendarButton.setMaximumSize(new Dimension(42, 42));
-        calendarButton.setAlignmentX(0.98f);
+        calendarButton.setAlignmentX(Component.RIGHT_ALIGNMENT);          // bord droit du champ
         calendarButton.setAlignmentY(Component.CENTER_ALIGNMENT);
         calendarButton.setOpaque(false);
         calendarButton.setContentAreaFilled(false);

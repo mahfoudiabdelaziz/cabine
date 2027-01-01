@@ -11,8 +11,11 @@ import java.awt.RenderingHints;
 
 import javax.swing.AbstractButton;
 import javax.swing.ButtonModel;
+import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JOptionPane;
 import javax.swing.LookAndFeel;
+import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.plaf.BorderUIResource;
 import javax.swing.plaf.ComponentUI;
@@ -175,6 +178,10 @@ public class BoutonUI extends BasicButtonUI {
         }
         if (!b.isContentAreaFilled()) {
             return NU;
+        }
+        if (b instanceof JButton j && j.isDefaultButton()
+                && SwingUtilities.getAncestorOfClass(JOptionPane.class, b) != null) {
+            return PRIMAIRE;                                    // « Oui » ou « OK » d'une boîte de dialogue standard
         }
         Color fond = b.getBackground();
         if (fond == null || fond instanceof UIResource || presqueBlanc(fond)) {

@@ -102,7 +102,7 @@ public class RappelPanel extends JPanel {
         haut.setOpaque(false);
         JPanel titres = new JPanel(new GridLayout(2, 1, 0, 2));
         titres.setOpaque(false);
-        JLabel titre = new JLabel("Rappels de rendez-vous", Theme.symbol(Symbol.PHONE, 26, Charte.PRIMAIRE), JLabel.LEFT);
+        JLabel titre = new JLabel("Rappels de rendez-vous", Theme.symbol(Symbol.PHONE, 26, Charte.PRIMAIRE), JLabel.LEADING);
         titre.setFont(Charte.gras(24));
         titre.setIconTextGap(10);
         JLabel detail = new JLabel("WhatsApp ou SMS, au choix pour chaque patient  •  rendez-vous planifiés ou "
@@ -139,10 +139,9 @@ public class RappelPanel extends JPanel {
         });
         JComboBox<Canal> choix = new JComboBox<>(Canal.values());
         table.getColumnModel().getColumn(RappelTableModel.COL_CANAL).setCellEditor(new DefaultCellEditor(choix));
-        int[] largeurs = {34, 72, 140, 140, 130, 100, 96, 200};
-        int[] minimums = {34, 72, 110, 132, 90, 60, 104, 120};
-        for (int i = 0; i < largeurs.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
+        Ui.largeurs(table, 34, 68, 125, 122, 142, 92, 98, 158);
+        int[] minimums = {34, 64, 90, 112, 80, 52, 96, 100};
+        for (int i = 0; i < minimums.length; i++) {
             table.getColumnModel().getColumn(i).setMinWidth(minimums[i]);
         }
         table.getColumnModel().getColumn(0).setMaxWidth(40);
@@ -180,8 +179,8 @@ public class RappelPanel extends JPanel {
     private JComponent carteMessage() {
         PanneauCarte carte = new PanneauCarte(null, 16);
         carte.setLayout(new BoxLayout(carte, BoxLayout.Y_AXIS));
-        carte.setPreferredSize(new Dimension(340, 400));
-        carte.add(aGauche(titreCarte("Message envoyé")));
+        carte.setPreferredSize(new Dimension(300, 400));
+        carte.add(aGauche(titreCarte("Message à envoyer")));
         carte.add(Box.createVerticalStrut(6));
         texteModele.setLineWrap(true);
         texteModele.setWrapStyleWord(true);

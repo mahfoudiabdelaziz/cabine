@@ -11,7 +11,7 @@ import ma.emsi.cabinet.dto.response.ChargeDto;
 public class ChargeTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
-    private static final String[] COLONNES = {"Date", "Titre", "Description", "Montant (MAD)"};
+    private static final String[] COLONNES = {"Date", "Titre", "Description", "Montant (DH)"};
 
     private final List<ChargeDto> lignes = new ArrayList<>();
 

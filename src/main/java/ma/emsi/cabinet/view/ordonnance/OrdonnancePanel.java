@@ -49,6 +49,7 @@ public class OrdonnancePanel extends JPanel {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
         table.setAutoCreateRowSorter(true);
+        Ui.largeurs(table, 210, 110, 260, 120, 120);
         table.getSelectionModel().addListSelectionListener(e -> apercu.setEnabled(table.getSelectedRow() >= 0));
         add(new JScrollPane(table), BorderLayout.CENTER);
 

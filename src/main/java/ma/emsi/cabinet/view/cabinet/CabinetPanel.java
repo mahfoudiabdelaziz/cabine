@@ -68,7 +68,7 @@ public class CabinetPanel extends JPanel {
     private final JTextField ice = champ("15 chiffres");
     private final JComboBox<LocalTime> ouverture = heures();
     private final JComboBox<LocalTime> fermeture = heures();
-    private final JComboBox<Integer> duree = new JComboBox<>(CabinetServiceImpl.DUREES.toArray(Integer[]::new));
+    private final JComboBox<Duree> duree = new JComboBox<>(CabinetServiceImpl.DUREES.stream().map(Duree::new).toArray(Duree[]::new));
     private final Map<DayOfWeek, JCheckBox> jours = new EnumMap<>(DayOfWeek.class);
     private final JButton enregistrer = Ui.bouton("Créer le cabinet");
     private final JLabel message = Ui.message();
@@ -78,6 +78,14 @@ public class CabinetPanel extends JPanel {
     private final JLabel apercuAdresse = new JLabel(" ");
     private final JLabel apercuContact = new JLabel(" ");
     private final JLabel apercuHoraires = new JLabel(" ");
+
+    /** Choix de la liste « Durée d'un rendez-vous ». */
+    private record Duree(int minutes) {
+        @Override
+        public String toString() {
+            return minutes + " min";
+        }
+    }
 
     /** @param apresEnregistrement action de la fenêtre principale (nom du cabinet dans le menu) */
     public CabinetPanel(CabinetController controller, Consumer<CabinetDto> apresEnregistrement) {
@@ -93,7 +101,7 @@ public class CabinetPanel extends JPanel {
         colonnes.setOpaque(false);
         GridBagConstraints g = new GridBagConstraints();
         g.fill = GridBagConstraints.BOTH;
-        g.weighty = 1;
+        g.gridy = 0;
         g.weightx = 0.58;
         g.insets = new Insets(0, 0, 0, 16);
         colonnes.add(carteIdentite(), g);
@@ -104,13 +112,20 @@ public class CabinetPanel extends JPanel {
         droite.add(carteHoraires(), BorderLayout.CENTER);
         droite.add(carteApercu(), BorderLayout.SOUTH);
         colonnes.add(droite, g);
+        g.gridy = 1;
+        g.gridwidth = 2;
+        g.insets = new Insets(18, 0, 0, 0);
+        colonnes.add(pied(), g);
+        g.gridy = 2;
+        g.weighty = 1;
+        g.insets = new Insets(0, 0, 0, 0);
+        colonnes.add(Box.createGlue(), g);                       // petit écran : la page défile
         JScrollPane defilement = new JScrollPane(colonnes);
         defilement.setBorder(null);
         defilement.setOpaque(false);
         defilement.getViewport().setOpaque(false);
         defilement.getVerticalScrollBar().setUnitIncrement(18);
         add(defilement, BorderLayout.CENTER);
-        add(pied(), BorderLayout.SOUTH);
 
         ecouter(nom, adresse, ville, telephone, email);
         ouverture.addActionListener(e -> majApercu());
@@ -144,28 +159,29 @@ public class CabinetPanel extends JPanel {
     }
 
     private JPanel carteIdentite() {
-        PanneauCarte carte = new PanneauCarte(new BorderLayout(0, 16), 22);
+        PanneauCarte carte = new PanneauCarte(new BorderLayout(0, 14), 20);
         carte.add(sousTitre("Identité", "Imprimée sur les factures, les ordonnances et les certificats"), BorderLayout.NORTH);
         JPanel formulaire = new JPanel(new GridBagLayout());
         formulaire.setOpaque(false);
         GridBagConstraints g = contraintes();
         ligne(formulaire, g, "Nom du cabinet *", nom);
         ligne(formulaire, g, "Adresse *", adresse);
-        ligne(formulaire, g, paire(bloc("Ville *", ville), bloc("Téléphone *", telephone)));
-        ligne(formulaire, g, paire(bloc("E-mail", email), bloc("ICE", ice)));
+        ligne(formulaire, g, cote(bloc("Ville *", ville), bloc("Téléphone *", telephone)));
+        ligne(formulaire, g, cote(bloc("E-mail", email), bloc("ICE", ice)));
         remplir(formulaire, g);
         carte.add(formulaire, BorderLayout.CENTER);
         return carte;
     }
 
     private JPanel carteHoraires() {
-        PanneauCarte carte = new PanneauCarte(new BorderLayout(0, 16), 22);
+        PanneauCarte carte = new PanneauCarte(new BorderLayout(0, 14), 20);
         carte.add(sousTitre("Horaires et rendez-vous", "Appliqués à l'agenda du secrétariat et des médecins"),
                 BorderLayout.NORTH);
         JPanel formulaire = new JPanel(new GridBagLayout());
         formulaire.setOpaque(false);
         GridBagConstraints g = contraintes();
-        ligne(formulaire, g, paire(bloc("Ouverture *", ouverture), bloc("Fermeture *", fermeture)));
+        ligne(formulaire, g, cote(bloc("Ouverture *", ouverture), bloc("Fermeture *", fermeture),
+                bloc("Durée d'un RDV *", duree)));
         JPanel cases = new JPanel(new GridLayout(0, 4, 6, 6));
         cases.setOpaque(false);
         for (DayOfWeek jour : DayOfWeek.values()) {
@@ -175,23 +191,13 @@ public class CabinetPanel extends JPanel {
             cases.add(c);
         }
         ligne(formulaire, g, "Jours d'ouverture *", cases);
-        duree.setRenderer(new javax.swing.DefaultListCellRenderer() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public Component getListCellRendererComponent(javax.swing.JList<?> liste, Object valeur, int index,
-                                                          boolean selection, boolean focus) {
-                return super.getListCellRendererComponent(liste, valeur + " minutes", index, selection, focus);
-            }
-        });
-        ligne(formulaire, g, "Durée d'un rendez-vous *", duree);
         remplir(formulaire, g);
         carte.add(formulaire, BorderLayout.CENTER);
         return carte;
     }
 
     private JPanel carteApercu() {
-        PanneauCarte carte = new PanneauCarte(new BorderLayout(14, 12), 20).fond(Charte.PRIMAIRE_DOUX);
+        PanneauCarte carte = new PanneauCarte(new BorderLayout(14, 8), 16).fond(Charte.PRIMAIRE_DOUX);
         carte.add(new JLabel(Pictos.logo(DashboardStyle.icon("tooth", Charte.TEXTE_INVERSE, 28), 50)), BorderLayout.WEST);
         JPanel textes = new JPanel(new GridLayout(4, 1, 0, 2));
         textes.setOpaque(false);
@@ -235,7 +241,7 @@ public class CabinetPanel extends JPanel {
             enregistrer.setText("Créer le cabinet");
             ouverture.setSelectedItem(LocalTime.of(9, 0));
             fermeture.setSelectedItem(LocalTime.of(18, 0));
-            duree.setSelectedItem(30);
+            duree.setSelectedItem(new Duree(30));
         } else {
             CabinetDto c = cabinet.get();
             nom.setText(c.nom());
@@ -246,7 +252,7 @@ public class CabinetPanel extends JPanel {
             ice.setText(c.ice());
             ouverture.setSelectedItem(c.ouverture());
             fermeture.setSelectedItem(c.fermeture());
-            duree.setSelectedItem(c.dureeRdv());
+            duree.setSelectedItem(new Duree(c.dureeRdv()));
             jours.forEach((jour, c1) -> c1.setSelected(c.joursOuverts().contains(jour)));
             configure();
         }
@@ -270,7 +276,7 @@ public class CabinetPanel extends JPanel {
         String i = ice.getText();
         LocalTime debut = (LocalTime) ouverture.getSelectedItem();
         LocalTime fin = (LocalTime) fermeture.getSelectedItem();
-        int d = (Integer) duree.getSelectedItem();
+        int d = ((Duree) duree.getSelectedItem()).minutes();
         Set<DayOfWeek> ouverts = EnumSet.noneOf(DayOfWeek.class);
         jours.forEach((jour, c) -> {
             if (c.isSelected()) {
@@ -348,7 +354,7 @@ public class CabinetPanel extends JPanel {
         g.weightx = 1;
         g.fill = GridBagConstraints.HORIZONTAL;
         g.anchor = GridBagConstraints.NORTHWEST;
-        g.insets = new Insets(0, 0, 16, 0);
+        g.insets = new Insets(0, 0, 12, 0);
         return g;
     }
 
@@ -379,11 +385,13 @@ public class CabinetPanel extends JPanel {
         return p;
     }
 
-    private static JPanel paire(Component gauche, Component droite) {
-        JPanel p = new JPanel(new GridLayout(1, 2, 16, 0));
+    /** Champs côte à côte, de même largeur. */
+    private static JPanel cote(Component... champs) {
+        JPanel p = new JPanel(new GridLayout(1, 0, 14, 0));
         p.setOpaque(false);
-        p.add(gauche);
-        p.add(droite);
+        for (Component c : champs) {
+            p.add(c);
+        }
         return p;
     }
 

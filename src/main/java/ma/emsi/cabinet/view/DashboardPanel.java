@@ -151,7 +151,7 @@ public class DashboardPanel extends JPanel {
         JPanel graphHead = clear(new BorderLayout());
         JPanel titre = clear(new GridLayout(2, 1, 0, 2));
         titre.add(label("Évolution des recettes", 16, true, INK));
-        titre.add(label("Montants encaissés par sous-période (MAD)", 12, false, MUTED));
+        titre.add(label("Montants encaissés par sous-période (DH)", 12, false, MUTED));
         graphHead.add(titre, BorderLayout.WEST);
         graphHead.add(recettes, BorderLayout.EAST);
         graph.add(graphHead, BorderLayout.NORTH);

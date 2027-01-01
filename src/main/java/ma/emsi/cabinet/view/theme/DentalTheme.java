@@ -10,6 +10,7 @@ import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
+import javax.swing.SwingConstants;
 import javax.swing.UIDefaults;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -17,9 +18,14 @@ import javax.swing.border.Border;
 import javax.swing.plaf.BorderUIResource;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
+import javax.swing.plaf.IconUIResource;
 import javax.swing.plaf.InsetsUIResource;
+import javax.swing.plaf.basic.BasicSplitPaneUI;
 import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
+
+import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.palette.Theme.Symbol;
 
 /**
  * Thème Swing de DentalSoft, installé une seule fois au démarrage par {@code Main}.
@@ -94,7 +100,7 @@ public final class DentalTheme {
         d.put("control", fond);
         d.put("Viewport.background", surface);
         d.put("ScrollPane.background", surface);
-        d.put("OptionPane.background", surface);
+        d.put("OptionPane.background", fond);
         d.put("OptionPane.messageForeground", texte);
         d.put("SplitPane.background", fond);
         d.put("TabbedPane.background", fond);
@@ -162,11 +168,22 @@ public final class DentalTheme {
         d.put("TextFieldUI", ChampUI.class.getName());
         d.put("PasswordFieldUI", ChampUI.MotDePasse.class.getName());
         d.put("Spinner.editorBorderPainted", Boolean.FALSE);
-        d.put("Spinner.editorAlignment", javax.swing.SwingConstants.LEADING);
+        d.put("Spinner.editorAlignment", SwingConstants.LEADING);
         d.put("Button.margin", new InsetsUIResource(9, 16, 9, 16));
         d.put("TabbedPane.contentOpaque", Boolean.FALSE);
         d.put("TabbedPane.tabsOverlapBorder", Boolean.TRUE);
-        d.put("SplitPane.dividerSize", 8);
+        d.put("SplitPaneUI", BasicSplitPaneUI.class.getName());                 // séparateur sans motif
+        d.put("SplitPane.dividerSize", 10);
+        d.put("OptionPane.buttonOrientation", SwingConstants.RIGHT);
+        d.put("OptionPane.informationIcon", pictoDialogue(Symbol.CHECK, Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX));
+        d.put("OptionPane.questionIcon", pictoDialogue(Symbol.ABOUT, Charte.BLEU, Charte.BLEU_DOUX));
+        d.put("OptionPane.warningIcon", pictoDialogue(Symbol.EMERGENCY, Charte.ORANGE, Charte.ORANGE_DOUX));
+        d.put("OptionPane.errorIcon", pictoDialogue(Symbol.CANCEL_CIRCLE, Charte.ROUGE, Charte.ROUGE_DOUX));
+    }
+
+    /** Icône des boîtes de dialogue standard (JOptionPane), dans le même style que les cartes. */
+    private static IconUIResource pictoDialogue(Symbol symbole, Color couleur, Color fond) {
+        return new IconUIResource(Pictos.badge(Theme.symbol(symbole, 24, couleur), fond, 46));
     }
 
     private static void bordures(UIDefaults d) {

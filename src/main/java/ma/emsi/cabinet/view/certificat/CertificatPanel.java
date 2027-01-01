@@ -71,7 +71,7 @@ public class CertificatPanel extends JPanel {
         JPanel titres = new JPanel(new GridLayout(2, 1, 0, 2));
         titres.setOpaque(false);
         JLabel titre = new JLabel("Certificats médicaux", Theme.symbol(Symbol.CERTIFICATE, 26, Charte.PRIMAIRE),
-                JLabel.LEFT);
+                JLabel.LEADING);
         titre.setFont(Charte.gras(24));
         titre.setIconTextGap(10);
         JLabel detail = new JLabel("Rédaction, aperçu et impression des certificats  •  espace médecin");
@@ -122,10 +122,7 @@ public class CertificatPanel extends JPanel {
                 }
             }
         });
-        int[] largeurs = {170, 100, 220, 230, 150, 90};
-        for (int i = 0; i < largeurs.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
-        }
+        Ui.largeurs(table, 170, 100, 220, 230, 150, 90);
         table.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
             private static final long serialVersionUID = 1L;
 

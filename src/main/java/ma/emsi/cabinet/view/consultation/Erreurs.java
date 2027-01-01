@@ -46,12 +46,15 @@ final class Erreurs {
 
     /** Lance un appel en arrière-plan ; le déclencheur est désactivé pendant le travail. */
     <T> void executer(Component declencheur, Callable<T> travail, Consumer<T> succes) {
-        effacer();
+        boolean garder = Ui.reussiteRecente(message);           // « Acte enregistré », puis rechargement de la liste
+        if (!garder) {
+            effacer();
+            message.setForeground(Color.GRAY);
+            message.setText("Chargement…");
+        }
         if (declencheur != null) {
             declencheur.setEnabled(false);
         }
-        message.setForeground(Color.GRAY);
-        message.setText("Chargement…");
         new SwingWorker<T, Void>() {
             @Override
             protected T doInBackground() throws Exception {
@@ -65,7 +68,9 @@ final class Erreurs {
                 }
                 try {
                     T resultat = get();
-                    message.setText(" ");
+                    if (!garder) {
+                        message.setText(" ");
+                    }
                     succes.accept(resultat);
                 } catch (ExecutionException e) {
                     afficher(e.getCause());

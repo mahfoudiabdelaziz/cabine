@@ -204,12 +204,15 @@ public class Theme {
 
     public static void style(CustomTextField field) {
         field.setFont(fieldFont());
-        field.setGainFont(fieldFont().deriveFont(Font.BOLD));
-        field.setLostFont(font(Font.ITALIC, 15));
+        field.setGainFont(fieldFont());
+        field.setLostFont(fieldFont());
+        field.setHorizontalAlignment(CustomTextField.LEADING);
+        field.setBorder(new EmptyBorder(5, 14, 5, 14));
         field.setGainColor(TEXT);
         field.setLostColor(TEXT_MUTED);
         field.setBackgroundColor(FIELD_BACKGROUND);
         field.setBorderColor(BORDER);
+        field.setFocusColor(PRIMARY);
         field.setArcWeight(18);
         configureFieldSize(field);
     }

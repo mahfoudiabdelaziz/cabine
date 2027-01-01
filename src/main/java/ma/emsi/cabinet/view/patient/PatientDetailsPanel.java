@@ -21,7 +21,7 @@ public class PatientDetailsPanel extends JPanel {
         var header = new JPanel(new BorderLayout());
         header.setOpaque(false);
         var title = new JLabel("Profil de " + patient.nomComplet(),
-                Theme.symbol(Theme.Symbol.DETAILS, 28, Theme.ACCENT), JLabel.LEFT);
+                Theme.symbol(Theme.Symbol.DETAILS, 28, Theme.ACCENT), JLabel.LEADING);
         title.setFont(Theme.titleFont());
         var backButton = Theme.actionButton("Retour aux patients", Theme.Symbol.BACK, false);
         backButton.addActionListener(event -> back.run());
@@ -64,7 +64,7 @@ public class PatientDetailsPanel extends JPanel {
     }
 
     private void addField(JPanel panel, String label, Object value, Theme.Symbol symbol) {
-        var key = new JLabel(label, Theme.symbol(symbol, 15, Theme.PRIMARY), JLabel.LEFT);
+        var key = new JLabel(label, Theme.symbol(symbol, 15, Theme.PRIMARY), JLabel.LEADING);
         key.setFont(Theme.font(java.awt.Font.BOLD, 14));
         key.setForeground(Theme.TEXT_MUTED);
         panel.add(key);

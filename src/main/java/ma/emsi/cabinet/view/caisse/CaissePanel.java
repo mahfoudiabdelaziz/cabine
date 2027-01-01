@@ -19,8 +19,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
-import javax.swing.table.DefaultTableCellRenderer;
 
 import ma.emsi.cabinet.controller.caisse.CaisseController;
 import ma.emsi.cabinet.dto.response.caisse.JournalCaisseDto;
@@ -207,13 +205,8 @@ public class CaissePanel extends JPanel {
         carte.add(titre, BorderLayout.NORTH);
         table.setFillsViewportHeight(true);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        int[] largeurs = {70, 230, 190, 150, 130};
-        for (int i = 0; i < largeurs.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
-        }
-        DefaultTableCellRenderer droite = new DefaultTableCellRenderer();
-        droite.setHorizontalAlignment(SwingConstants.RIGHT);
-        table.getColumnModel().getColumn(4).setCellRenderer(droite);
+        Ui.largeurs(table, 70, 230, 190, 150, 130);
+        Ui.aDroite(table, 4);
         carte.add(new JScrollPane(table), BorderLayout.CENTER);
         return carte;
     }

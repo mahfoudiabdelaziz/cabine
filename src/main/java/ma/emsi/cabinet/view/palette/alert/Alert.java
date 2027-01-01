@@ -1,238 +1,209 @@
 package ma.emsi.cabinet.view.palette.alert;
 
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Point;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import javax.swing.*;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.BorderFactory;
+import javax.swing.InputMap;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRootPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.KeyStroke;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.theme.Charte;
+import ma.emsi.cabinet.view.theme.Pictos;
 
+/**
+ * Boîtes de message du module Patients (DentalPro), aux couleurs de DentalSoft : une icône, un titre, le texte
+ * et les boutons. La hauteur suit le texte ; un texte très long défile.
+ */
 public final class Alert {
 
-    private Alert() {}
+    private static final int LARGEUR_TEXTE = 380;
+    private static final int HAUTEUR_MAX = 240;
 
-    // 🎨 Couleurs
-    private static final Color INFO_BG     = new Color(52, 152, 219);
-    private static final Color SUCCESS_BG  = new Color(17, 69, 119); //new Color(46, 204, 113);
-    private static final Color WARNING_BG  = new Color(241, 196, 15);
-    private static final Color ERROR_BG    = new Color(231, 76, 60);
+    private enum Genre {
+        INFO("Information", Theme.Symbol.CHECK, Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX),
+        SUCCES("Succès", Theme.Symbol.CHECK, Charte.VERT, Charte.VERT_DOUX),
+        ATTENTION("Attention", Theme.Symbol.EMERGENCY, Charte.ORANGE, Charte.ORANGE_DOUX),
+        ERREUR("Erreur", Theme.Symbol.CANCEL_CIRCLE, Charte.ROUGE, Charte.ROUGE_DOUX),
+        CONFIRMATION("Confirmation", Theme.Symbol.ABOUT, Charte.BLEU, Charte.BLEU_DOUX);
 
-    private static final Font TITLE_FONT = new Font("Optima", Font.BOLD, 16);
-    private static final Font TEXT_FONT  = new Font("Optima", Font.PLAIN, 14);
+        private final String titre;
+        private final Theme.Symbol symbole;
+        private final Color couleur;
+        private final Color fond;
 
-    // Limites UI (pro)
-    private static final int MSG_WIDTH  = 520;
-    private static final int MSG_HEIGHT = 220;
+        Genre(String titre, Theme.Symbol symbole, Color couleur, Color fond) {
+            this.titre = titre;
+            this.symbole = symbole;
+            this.couleur = couleur;
+            this.fond = fond;
+        }
+    }
 
-    /* ======================
-       API PUBLIQUE
-       ====================== */
+    private Alert() {
+    }
 
     public static void info(Component parent, String message) {
-        show(parent, "Information", message, INFO_BG, false);
+        show(parent, Genre.INFO, message);
     }
 
     public static void success(Component parent, String message) {
-        show(parent, "Succès", message, SUCCESS_BG, false);
+        show(parent, Genre.SUCCES, message);
     }
 
     public static void warning(Component parent, String message) {
-        show(parent, "Attention", message, WARNING_BG, false);
+        show(parent, Genre.ATTENTION, message);
     }
 
     public static void error(Component parent, String message) {
-        show(parent, "Erreur", message, ERROR_BG, false);
+        show(parent, Genre.ERREUR, message);
     }
 
     public static boolean confirm(Component parent, String message) {
-        return show(parent, "Confirmation", message, INFO_BG, true);
+        return show(parent, Genre.CONFIRMATION, message);
     }
 
-    /* ======================
-       IMPLÉMENTATION
-       ====================== */
+    private static boolean show(Component parent, Genre genre, String message) {
+        boolean[] resultat = {false};
+        Window fenetre = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
+        JDialog dialogue = new JDialog(fenetre, Dialog.ModalityType.APPLICATION_MODAL);
+        dialogue.setUndecorated(true);
 
-    private static boolean show(Component parent,
-                                String title,
-                                String message,
-                                Color headerColor,
-                                boolean confirm) {
+        JPanel contenu = new JPanel(new BorderLayout(16, 18));
+        contenu.setBackground(Charte.SURFACE);
+        contenu.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Charte.BORDURE_CHAMP), new EmptyBorder(22, 22, 18, 22)));
+        JLabel icone = new JLabel(Pictos.badge(Theme.symbol(genre.symbole, 24, genre.couleur), genre.fond, 46));
+        icone.setVerticalAlignment(SwingConstants.TOP);
+        contenu.add(icone, BorderLayout.LINE_START);
 
-        final boolean[] result = {false};
+        JPanel textes = new JPanel(new BorderLayout(0, 6));
+        textes.setOpaque(false);
+        JLabel titre = new JLabel(genre.titre);
+        titre.setFont(Charte.gras(17));
+        textes.add(titre, BorderLayout.NORTH);
+        textes.add(zoneTexte(Traducteur.t(message)), BorderLayout.CENTER);
+        contenu.add(textes, BorderLayout.CENTER);
 
-        Window owner = (parent != null)
-                ? SwingUtilities.getWindowAncestor(parent)
-                : null;
-
-        JDialog dialog = new JDialog(owner, Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setUndecorated(true);
-        dialog.setLayout(new BorderLayout());
-        dialog.setBackground(Theme.SURFACE);
-
-        // ---------- HEADER ----------
-        JPanel header = new JPanel(new BorderLayout(10, 0));
-        header.setBackground(headerColor);
-        header.setBorder(new EmptyBorder(10, 12, 10, 12));
-
-        JLabel lblIcon  = new JLabel(Theme.symbol(symbolFor(title), 24, Color.WHITE));
-        JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(TITLE_FONT);
-        lblTitle.setForeground(Color.WHITE);
-
-        JButton btClose = createHeaderCloseButton();
-        btClose.addActionListener(e -> dialog.dispose());
-
-        header.add(lblIcon, BorderLayout.WEST);
-        header.add(lblTitle, BorderLayout.CENTER);
-        header.add(btClose, BorderLayout.EAST);
-
-        makeDraggable(dialog, header);
-
-        // ---------- MESSAGE (PRO avec scroll) ----------
-        JTextArea area = new JTextArea(message);
-        area.setFont(TEXT_FONT);
-        area.setEditable(false);
-        area.setLineWrap(true);
-        area.setWrapStyleWord(true);
-        area.setOpaque(false);
-        area.setForeground(Theme.TEXT);
-        area.setBorder(new EmptyBorder(12, 12, 12, 12));
-
-        JScrollPane sp = new JScrollPane(area);
-        sp.setBorder(new EmptyBorder(0, 0, 0, 0));
-        sp.setOpaque(false);
-        sp.getViewport().setOpaque(false);
-        sp.setPreferredSize(new Dimension(MSG_WIDTH, MSG_HEIGHT));
-        sp.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-
-        JPanel body = new JPanel(new BorderLayout());
-        body.setBackground(Theme.SURFACE);
-        body.setBorder(new EmptyBorder(12, 12, 12, 12));
-        body.add(sp, BorderLayout.CENTER);
-
-        // ---------- FOOTER ----------
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        footer.setBackground(Theme.SURFACE);
-
-        // Bouton principal (OK / Oui)
-        JButton btnOk = createButton(confirm ? "Oui" : "OK");
-        btnOk.addActionListener(e -> {
-            result[0] = true;
-            dialog.dispose();
+        JButton oui = bouton(genre == Genre.CONFIRMATION ? "Oui" : "OK", true);
+        oui.addActionListener(e -> {
+            resultat[0] = true;
+            dialogue.dispose();
         });
-        footer.add(btnOk);
-
-        // Bouton secondaire (Non) pour confirm
-        JButton btnNo = null;
-        if (confirm) {
-            btnNo = createButton("Non");
-            btnNo.addActionListener(e -> dialog.dispose());
-            footer.add(btnNo);
+        JButton non = bouton("Non", false);
+        non.addActionListener(e -> dialogue.dispose());
+        JPanel boutons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 10, 0));
+        boutons.setOpaque(false);
+        if (genre == Genre.CONFIRMATION) {
+            boutons.add(non);
         }
+        boutons.add(oui);
+        contenu.add(boutons, BorderLayout.SOUTH);
 
-        // ✅ KeyBindings (sans setDefaultButton => pas de style bleu)
-        installDialogKeyBindings(dialog, btnOk, btnNo);
-
-        // ---------- ASSEMBLY ----------
-        dialog.add(header, BorderLayout.NORTH);
-        dialog.add(body, BorderLayout.CENTER);
-        dialog.add(footer, BorderLayout.SOUTH);
-
-        dialog.pack();
-        dialog.setLocationRelativeTo(parent);
-        dialog.setVisible(true);
-
-        return result[0];
+        raccourcis(dialogue, oui);
+        deplacable(dialogue, contenu);
+        dialogue.setContentPane(contenu);
+        dialogue.pack();
+        dialogue.setLocationRelativeTo(fenetre);
+        dialogue.setVisible(true);
+        return resultat[0];
     }
 
-    /* ======================
-       OUTILS UI
-       ====================== */
-
-    private static JButton createButton(String text) {
-        JButton btn = Theme.actionButton(text,
-                "Non".equals(text) ? Theme.Symbol.CANCEL_ACTION : Theme.Symbol.SAVE,
-                !"Non".equals(text));
-        btn.setFont(TEXT_FONT);
-        btn.setFocusPainted(false);
-        btn.setPreferredSize(new Dimension(110, 34));
-        // ⚠️ On ne touche pas au background/foreground => Look&Feel original conservé
-        return btn;
+    /** Texte renvoyé à la ligne, à sa hauteur exacte ; au-delà de la limite, il défile. */
+    private static JComponent zoneTexte(String message) {
+        JTextArea zone = new JTextArea(message);
+        zone.setFont(Charte.police(Font.PLAIN, 14));
+        zone.setForeground(Charte.TEXTE_MOYEN);
+        zone.setEditable(false);
+        zone.setFocusable(false);
+        zone.setLineWrap(true);
+        zone.setWrapStyleWord(true);
+        zone.setOpaque(false);
+        zone.setBorder(new EmptyBorder(0, 0, 0, 0));
+        zone.setSize(LARGEUR_TEXTE, Short.MAX_VALUE);                 // largeur fixée : la hauteur se calcule
+        int hauteur = zone.getPreferredSize().height + 2;
+        JScrollPane defilement = new JScrollPane(zone, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        defilement.setBorder(null);
+        defilement.setOpaque(false);
+        defilement.getViewport().setOpaque(false);
+        defilement.setPreferredSize(new Dimension(LARGEUR_TEXTE, Math.min(hauteur, HAUTEUR_MAX)));
+        return defilement;
     }
 
-    private static Theme.Symbol symbolFor(String title) {
-        return switch (title) {
-            case "Succès" -> Theme.Symbol.SAVE;
-            case "Attention" -> Theme.Symbol.EMERGENCY;
-            case "Erreur" -> Theme.Symbol.CANCEL_ACTION;
-            case "Confirmation" -> Theme.Symbol.DETAILS;
-            default -> Theme.Symbol.ABOUT;
+    private static JButton bouton(String texte, boolean principal) {
+        JButton b = Theme.actionButton(texte, principal ? Theme.Symbol.CHECK : Theme.Symbol.CANCEL_ACTION, principal);
+        b.setPreferredSize(new Dimension(104, 38));
+        return b;
+    }
+
+    /** Entrée valide, Échap ferme (équivaut à « Non »). */
+    private static void raccourcis(JDialog dialogue, JButton oui) {
+        JRootPane racine = dialogue.getRootPane();
+        InputMap touches = racine.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actions = racine.getActionMap();
+        touches.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "valider");
+        actions.put("valider", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                oui.doClick();
+            }
+        });
+        touches.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "fermer");
+        actions.put("fermer", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialogue.dispose();
+            }
+        });
+    }
+
+    /** La boîte n'a pas de barre de titre : on la déplace en tirant son fond. */
+    private static void deplacable(JDialog dialogue, JComponent poignee) {
+        Point[] depart = {null};
+        MouseAdapter souris = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                depart[0] = e.getPoint();
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                if (depart[0] != null) {
+                    Point p = e.getLocationOnScreen();
+                    dialogue.setLocation(p.x - depart[0].x, p.y - depart[0].y);
+                }
+            }
         };
-    }
-
-    private static JButton createHeaderCloseButton() {
-        JButton bt = new JButton(Theme.symbol(Theme.Symbol.CANCEL_ACTION, 16, Color.WHITE));
-        bt.setToolTipText("Fermer");
-        bt.setForeground(Color.WHITE);
-        bt.setFocusPainted(false);
-        bt.setBorderPainted(false);
-        bt.setContentAreaFilled(false);
-        bt.setOpaque(false);
-        bt.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        bt.setBorder(new EmptyBorder(0, 8, 0, 0));
-        return bt;
-    }
-
-    /**
-     * KeyBindings pro au niveau du rootPane :
-     * - ENTER => clique sur btnOk (OK / Oui)
-     * - ESC   => si confirm => clique "Non", sinon => ferme
-     *
-     * Important : on N'utilise PAS setDefaultButton(btnOk)
-     * pour ne pas changer le style/couleur du bouton (bleu sur macOS/Nimbus).
-     */
-    private static void installDialogKeyBindings(JDialog dialog, JButton btnOk, JButton btnNo) {
-        JRootPane root = dialog.getRootPane();
-
-        InputMap im = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
-        ActionMap am = root.getActionMap();
-
-        // ENTER : action principale
-        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "ALERT_OK");
-        am.put("ALERT_OK", new AbstractAction() {
-            @Override public void actionPerformed(ActionEvent e) {
-                btnOk.doClick();
-            }
-        });
-
-        // ESC : annuler (Non si confirm, sinon close)
-        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "ALERT_CANCEL");
-        am.put("ALERT_CANCEL", new AbstractAction() {
-            @Override public void actionPerformed(ActionEvent e) {
-                if (btnNo != null) btnNo.doClick();
-                else dialog.dispose();
-            }
-        });
-    }
-
-    // 🖱️ Permet de déplacer une fenêtre undecorated
-    private static void makeDraggable(JDialog dialog, JComponent dragArea) {
-        final Point[] click = {null};
-
-        dragArea.addMouseListener(new MouseAdapter() {
-            @Override public void mousePressed(MouseEvent e) {
-                click[0] = e.getPoint();
-            }
-        });
-
-        dragArea.addMouseMotionListener(new MouseAdapter() {
-            @Override public void mouseDragged(MouseEvent e) {
-                if (click[0] == null) return;
-                Point p = e.getLocationOnScreen();
-                dialog.setLocation(p.x - click[0].x, p.y - click[0].y);
-            }
-        });
+        poignee.addMouseListener(souris);
+        poignee.addMouseMotionListener(souris);
     }
 }

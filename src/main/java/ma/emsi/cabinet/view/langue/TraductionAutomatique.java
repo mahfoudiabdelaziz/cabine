@@ -242,6 +242,11 @@ public final class TraductionAutomatique {
         }
     }
 
+    /** Renderer d'origine d'une colonne, sans l'enveloppe de traduction. */
+    public static TableCellRenderer origine(TableCellRenderer rendu) {
+        return rendu instanceof RenduTableau r ? r.origine() : rendu;
+    }
+
     /** Renderer de tableau qui traduit le texte produit par le renderer d'origine. */
     private record RenduTableau(TableCellRenderer origine) implements TableCellRenderer {
         static TableCellRenderer de(TableCellRenderer r) {

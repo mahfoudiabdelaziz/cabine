@@ -9,13 +9,25 @@
 (périmé)	(expired)	(منتهي الصلاحية)
 * Champs obligatoires	* Required fields	* حقول إلزامية
 * Champs obligatoires • Les erreurs sont affichées sous les champs	* Required fields • Errors are shown under the fields	* حقول إلزامية • تظهر الأخطاء تحت الحقول
++ Nouveau RDV	+ New appointment	+ موعد جديد
 + Nouvelle consultation	+ New consultation	+ استشارة جديدة
++ Planifier un rendez-vous	+ Schedule an appointment	+ برمجة موعد
+15 chiffres	15 digits	15 رقمًا
+< 1 min	< 1 min	أقل من دقيقة
+[Critique]	[Critical]	[حرجة]
+[Faible]	[Low]	[منخفضة]
+[Moyenne]	[Medium]	[متوسطة]
+[Élevée]	[High]	[عالية]
 A negatif	A negative	A سالب
 A positif	A positive	A موجب
 Ab negatif	AB negative	AB سالب
 Ab positif	AB positive	AB موجب
 Absent	No-show	غائب
+Absent • {0}	Away • {0}	غائب • {0}
 Absente	Missing	غائبة
+Absents	No-shows	الغائبون
+Accueil des patients et organisation des rendez-vous	Patient reception and appointment scheduling	استقبال المرضى وتنظيم المواعيد
+Accueil patient	Patient check-in	استقبال مريض
 Accès non autorisé pour le rôle {0}.	Access denied for the {0} role.	الدخول غير مسموح لدور {0}.
 Accès réservé au personnel autorisé.	Access restricted to authorised staff.	الدخول مخصص للموظفين المرخّص لهم فقط.
 Accédez à votre espace de travail	Access your workspace	ادخل إلى مساحة عملك
@@ -30,76 +42,135 @@ Actes déjà réalisés	Procedures already done	إجراءات منجزة
 Actes réalisés (interventions)	Procedures performed	الإجراءات المنجزة
 Actes réalisés sur cette dent	Procedures on this tooth	الإجراءات على هذه السن
 Actif	Active	نشط
+Action refusée par les règles de gestion.	Action refused by the business rules.	تم رفض العملية حسب قواعد التسيير.
 Action sur le patient sélectionné	Action on the selected patient	إجراء على المريض المحدد
 Actions rapides	Quick actions	إجراءات سريعة
 Activer	Activate	تفعيل
 ACTIVITÉ DE LA PÉRIODE	ACTIVITY FOR THE PERIOD	نشاط الفترة
 activé.	activated.	فُعّل.
+Actualisation toutes les 30 s	Refreshed every 30 s	تحديث كل 30 ثانية
 Actualiser	Refresh	تحديث
 Actualiser la liste	Refresh the list	تحديث القائمة
+Actualisez la salle d’attente pour retrouver cette consultation.	Refresh the waiting room to find this consultation.	حدّث قاعة الانتظار للعثور على هذه الاستشارة.
 Administrateur	Administrator	المدير
 Adresse	Address	العنوان
+Adresse *	Address *	العنوان *
 Adresse complète	Full address	العنوان الكامل
+Adresse e-mail invalide.	Invalid email address.	عنوان بريد إلكتروني غير صالح.
 Adresse email	Email address	البريد الإلكتروني
 Adresse email invalide	Invalid email address	بريد إلكتروني غير صالح
+Afficher la liste • {0}	Show the list • {0}	عرض القائمة • {0}
 Afficher le mot de passe	Show password	إظهار كلمة المرور
 Age	Age	العمر
+Agenda	Calendar	الأجندة
+Agenda / {0}	Calendar / {0}	الأجندة / {0}
+Agenda / {0} / {1}	Calendar / {0} / {1}	الأجندة / {0} / {1}
+Agenda d’un autre médecin.	Another doctor's calendar.	أجندة طبيب آخر.
+Agenda et salle d'attente	Calendar and waiting room	الأجندة وقاعة الانتظار
+Agenda synchronisé • {0}	Calendar up to date • {0}	تم تحديث الأجندة • {0}
+Ajouter	Add	إضافة
 Ajouter l'acte	Add procedure	إضافة الإجراء
 Ajouter l'antécédent	Add history item	إضافة سابقة
 Ajouter le patient	Add patient	إضافة المريض
 Ajouter un antécédent	Add a history item	إضافة سابقة طبية
 Ajouter un patient	Add a patient	إضافة مريض
+Ajouter à la file d’attente	Add to the waiting list	إضافة إلى قائمة الانتظار
+Ajoutez au moins un médicament à l'ordonnance.	Add at least one medicine to the prescription.	أضف دواءً واحدًا على الأقل إلى الوصفة.
 Alertes seulement	Alerts only	التنبيهات فقط
+All Day	All day	طوال اليوم
 Allergie	Allergy	حساسية
 Annuler	Cancel	إلغاء
 Annuler le certificat	Cancel certificate	إلغاء الشهادة
 Annuler le certificat {0} de {1} ?	Cancel certificate {0} for {1}?	إلغاء الشهادة {0} الخاصة بـ {1}؟
+Annuler le rendez-vous	Cancel the appointment	إلغاء الموعد
+Annuler le rendez-vous pour ce rendez-vous ?	Cancel this appointment?	إلغاء هذا الموعد؟
 Annulé	Cancelled	ملغاة
+Annulés	Cancelled	الملغاة
+Année	Year	السنة
 Antécédent actif introuvable : {0}	Active history item not found: {0}	السابقة النشطة غير موجودة: {0}
 Antécédents	Medical history	السوابق
 Antécédents importants	Important history	سوابق مهمة
 Antécédents médicaux du patient	Patient's medical history	السوابق الطبية للمريض
 Aperçu	Preview	معاينة
 Aperçu / Imprimer	Preview / Print	معاينة / طباعة
+Aperçu / imprimer	Preview / print	معاينة / طباعة
 Aperçu / PDF	Preview / PDF	معاينة / PDF
+Aperçu de l'en-tête	Header preview	معاينة الترويسة
 Aperçu impossible.	Preview unavailable.	تعذّرت المعاينة.
 Appliquer à la liste	Apply to the list	تطبيق على القائمة
+Appliqués à l'agenda du secrétariat et des médecins	Applied to the front desk and doctors' calendars	تُطبَّق على أجندة السكرتارية والأطباء
 Appuyez sur Envoyer dans WhatsApp, puis sur « Suivant ».	Press Send in WhatsApp, then “Next”.	اضغط «إرسال» في واتساب، ثم «التالي».
 Arrivé	Arrived	وصل
+Arrivée	Arrival	الوصول
+Arrivée enregistrée : le patient est dans la file d’attente.	Arrival recorded: the patient is on the waiting list.	تم تسجيل الوصول: المريض في قائمة الانتظار.
+Arrivée enregistrée : {0} • RDV #{1} • File d’attente.	Arrival recorded: {0} • Appointment #{1} • Waiting list.	تم تسجيل الوصول: {0} • الموعد رقم {1} • قائمة الانتظار.
+Arrivée hors de la file du jour. Consultez la rubrique À vérifier.	Arrival outside today's list. See the "To check" section.	وصول خارج قائمة اليوم. راجع قسم «للتحقق».
+Arrivée impossible pour ce statut : {0}	Arrival not possible for this status: {0}	لا يمكن تسجيل الوصول لهذه الحالة: {0}
+Arrivée refusée. Vérifiez le statut et si ce patient est déjà en salle ou en consultation.	Arrival refused. Check the status and whether this patient is already waiting or in consultation.	تم رفض تسجيل الوصول. تحقق من الحالة ومن أن المريض ليس في الانتظار أو في الاستشارة.
+Arrivées hors de la file du jour, en lecture seule	Arrivals outside today's list, read-only	وصول خارج قائمة اليوم، للقراءة فقط
+Arrivées à vérifier	Arrivals to check	وصول للتحقق
 Arrêter	Stop	إيقاف
 Ascendant	Ascending	تصاعدي
+Attente	Waiting	الانتظار
 Attention	Warning	تنبيه
 Attestation de soins dentaires	Dental care attestation	شهادة علاج الأسنان
 Au	To	إلى
 Aucun	None	لا شيء
 Aucun acte enregistré sur cette dent.	No procedure recorded on this tooth.	لا يوجد إجراء مسجل على هذه السن.
 Aucun antécédent déclaré	No history declared	لا توجد سوابق مصرّح بها
+Aucun cabinet pour le moment : créez-le, puis ajoutez les comptes de l'équipe.	No clinic yet: create it, then add the team accounts.	لا توجد عيادة بعد: أنشئها ثم أضف حسابات الفريق.
 Aucun constat : toutes les dents sont saines	No findings: all teeth are healthy	لا ملاحظات: كل الأسنان سليمة
 Aucun dossier patient : créez-le dans l'écran Patients.	No patient record: create it in the Patients screen.	لا يوجد ملف مريض: أنشئه في شاشة المرضى.
+Aucun dossier trouvé. Pour créer un dossier, ouvrez la rubrique Patients.	No record found. To create one, open the Patients section.	لم يُعثر على أي ملف. لإنشاء ملف، افتح قسم المرضى.
+Aucun encaissement ce jour	No receipts on this day	لا توجد مداخيل في هذا اليوم
 Aucun lot périmé pour « {0} ».	No expired batch for “{0}”.	لا توجد دفعة منتهية الصلاحية لـ «{0}».
 Aucun module autorisé pour ce rôle.	No module allowed for this role.	لا توجد وحدة مسموحة لهذا الدور.
 aucun patient arrivé pour vous	no patient waiting for you	لا يوجد مريض في انتظارك
+Aucun patient en attente pour le moment.	No patient waiting at the moment.	لا يوجد مريض في الانتظار حاليًا.
+Aucun patient en attente.	No patient waiting.	لا يوجد مريض في الانتظار.
 Aucun patient ne correspond à la recherche.	No patient matches the search.	لا يوجد مريض يطابق البحث.
+Aucun patient à appeler	No patient to call	لا يوجد مريض للمناداة عليه
+Aucun rendez-vous pour ce patient.	No appointment for this patient.	لا يوجد موعد لهذا المريض.
 Aucun rendez-vous sur la période.	No appointment in this period.	لا توجد مواعيد في هذه الفترة.
+Aucun rendez-vous à afficher	No appointment to display	لا توجد مواعيد للعرض
+Aucun rendez-vous à cette date	No appointment on this date	لا توجد مواعيد في هذا التاريخ
 Aucun rendez-vous à rappeler ce jour-là.	No appointment to remind on that day.	لا توجد مواعيد للتذكير في ذلك اليوم.
 Aucune (facultatif)	None (optional)	لا شيء (اختياري)
+Aucune arrivée à vérifier.	No arrival to check.	لا يوجد وصول للتحقق.
 Aucune charge sur la période.	No expense in this period.	لا توجد مصاريف في هذه الفترة.
 Aucune consultation clôturée à facturer.	No closed consultation to invoice.	لا توجد استشارة مغلقة للفوترة.
+Aucune consultation en cours.	No consultation in progress.	لا توجد استشارة جارية.
+Aucune consultation pour ce médecin : l'ordonnance ne peut pas être émise.	No consultation for this doctor: the prescription cannot be issued.	لا توجد استشارة لهذا الطبيب: لا يمكن إصدار الوصفة.
 Aucune consultation pour ce patient	No consultation for this patient	لا توجد استشارة لهذا المريض
+Aucune consultation terminée aujourd’hui.	No consultation completed today.	لا توجد استشارة منتهية اليوم.
 Aucune donnée chargée	No data loaded	لا توجد بيانات محمّلة
 Aucune donnée saisie.	Nothing was entered.	لم يتم إدخال أي بيانات.
+Aucune indisponibilité.	No unavailability.	لا توجد فترات غياب.
+Aucune notification pour le moment.	No notifications at the moment.	لا توجد إشعارات حاليًا.
+Aujourd'hui	Today	اليوم
+aujourd'hui	today	اليوم
 Aujourd’hui	Today	اليوم
 Autre	Other	أخرى
+Avec RDV	With appointment	بموعد
 B negatif	B negative	B سالب
 B positif	B positive	B موجب
 Bilan financier	Financial summary	الحصيلة المالية
+Blocage introuvable.	Blocked slot not found.	لم يُعثر على الفترة المحجوزة.
+Blocage retiré.	Blocked slot removed.	تمت إزالة الحجز.
+Blocages enregistrés	Blocked slots	الفترات المحجوزة
+Bloquer le créneau	Block the slot	حجز الفترة
 Bonjour, {0}	Hello, {0}	مرحبًا، {0}
 Bord incisif	Incisal edge	الحافة القاطعة
 bord incisif	incisal edge	الحافة القاطعة
 Brouillon	Draft	مسودة
+Cabinet	Clinic	العيادة
 Cabinet dentaire	Dental clinic	عيادة الأسنان
 Cabinet dentaire DentalSoft	DentalSoft dental clinic	عيادة الأسنان DentalSoft
+Cabinet « {0} » créé. Ajoutez maintenant les comptes dans Utilisateurs.	Clinic "{0}" created. Now add the accounts in Users.	تم إنشاء العيادة «{0}». أضف الآن الحسابات في قسم المستخدمين.
 Cachet et signature	Stamp and signature	الختم والتوقيع
+Caisse	Cash register	الصندوق
+Calendars	Calendars	الأجندات
+Calendriers	Calendars	الأجندات
 Canal	Channel	القناة
 Canal pour tous	Channel for all	القناة للجميع
 Canine	Canine	ناب
@@ -112,6 +183,7 @@ Catégorie trop longue (60 caractères max)	Category too long (60 characters max
 Ce certificat est déjà annulé.	This certificate is already cancelled.	هذه الشهادة ملغاة بالفعل.
 Ce compte est désactivé. Contactez l'administrateur.	This account is disabled. Contact the administrator.	هذا الحساب معطّل. اتصل بالمدير.
 Ce lot est périmé ({0}) : il ne peut pas entrer en stock.	This batch is expired ({0}): it cannot enter stock.	هذه الدفعة منتهية الصلاحية ({0}): لا يمكن إدخالها إلى المخزون.
+Ce patient est déjà dans la file d’attente.	This patient is already on the waiting list.	هذا المريض موجود مسبقًا في قائمة الانتظار.
 Ce produit ne périme pas	This product does not expire	هذا المنتج لا تنتهي صلاحيته
 Ce rendez-vous appartient à un autre patient	This appointment belongs to another patient	هذا الموعد يخص مريضًا آخر
 Ce rendez-vous est prévu avec un autre médecin	This appointment is with another doctor	هذا الموعد مع طبيب آخر
@@ -132,33 +204,47 @@ Cette facture est déjà entièrement payée.	This invoice is already fully paid
 Cette intervention n'appartient pas à la consultation	This procedure line does not belong to the consultation	هذا التدخل لا ينتمي إلى الاستشارة
 Changer le tarif ne modifie pas les consultations déjà enregistrées.	Changing the price does not change consultations already saved.	تغيير السعر لا يغيّر الاستشارات المسجلة.
 Chaque lot retiré reste dans l'historique.	Each removed batch stays in the history.	كل دفعة مسحوبة تبقى في السجل.
+Chargement de la salle…	Loading the waiting room…	جارٍ تحميل قاعة الانتظار…
 Chargement de l’activité…	Loading activity…	جارٍ تحميل النشاط…
+Chargement des rendez-vous…	Loading appointments…	جارٍ تحميل المواعيد…
+Chargement interrompu.	Loading interrupted.	توقف التحميل.
 Chargement…	Loading…	جارٍ التحميل…
 Charges	Expenses	المصاريف
 Charges du cabinet	Clinic expenses	مصاريف العيادة
 Chirurgie anterieure	Past surgery	جراحة سابقة
 Choisir la dent de l'acte	Choose the procedure's tooth	اختر سن الإجراء
 Choisir sur le schéma	Pick on the chart	اختيار من المخطط
+Choisir un médecin	Choose a doctor	اختر طبيبًا
+Choisir un patient	Choose a patient	اختر مريضًا
 Choisir une date	Choose a date	اختر تاريخًا
+Choisissez aujourd'hui ou une date passée.	Choose today or a past date.	اختر اليوم أو تاريخًا سابقًا.
 Choisissez aujourd'hui ou une date à venir.	Choose today or a future date.	اختر اليوم أو تاريخًا قادمًا.
 Choisissez d'abord un patient	Choose a patient first	اختر مريضًا أولًا
 Choisissez l'état de la dent.	Choose the tooth status.	اختر حالة السن.
 Choisissez l'état de la face.	Choose the surface status.	اختر حالة السطح.
 Choisissez la catégorie du produit.	Choose the product category.	اختر فئة المنتج.
 Choisissez la consultation à facturer.	Choose the consultation to invoice.	اختر الاستشارة المراد فوترتها.
+Choisissez la consultation à laquelle rattacher l'ordonnance.	Choose the consultation for this prescription.	اختر الاستشارة التي ترتبط بها الوصفة.
+Choisissez la durée d'un rendez-vous dans la liste.	Choose the appointment duration from the list.	اختر مدة الموعد من القائمة.
 Choisissez la face avec les boutons à droite.	Choose the surface with the buttons on the right.	اختر السطح بالأزرار على اليمين.
 Choisissez la face de la dent.	Choose the tooth surface.	اختر سطح السن.
 Choisissez la facture à régler.	Choose the invoice to pay.	اختر الفاتورة المراد تسديدها.
 Choisissez le dossier du patient	Choose the patient's record	اختر ملف المريض
 Choisissez le mode de paiement.	Choose the payment method.	اختر طريقة الدفع.
+Choisissez le médecin et la durée.	Choose the doctor and the duration.	اختر الطبيب والمدة.
 Choisissez le type de certificat.	Choose the certificate type.	اختر نوع الشهادة.
 Choisissez un acte	Choose a procedure	اختر إجراءً
+Choisissez un créneau futur dans le calendrier.	Choose a future slot in the calendar.	اختر موعدًا لاحقًا في الأجندة.
+Choisissez un créneau futur.	Choose a future slot.	اختر موعدًا لاحقًا.
+Choisissez un début futur et une fin après le début.	Choose a future start and an end after the start.	اختر بداية لاحقة ونهاية بعد البداية.
+Choisissez un médecin et une période valide non terminée.	Choose a doctor and a valid period that is not over.	اختر طبيبًا وفترة صالحة لم تنته بعد.
 Choisissez un patient	Choose a patient	اختر مريضًا
 Choisissez un patient existant.	Choose an existing patient.	اختر مريضًا موجودًا.
 Choisissez un patient pour afficher son schéma dentaire.	Choose a patient to show their dental chart.	اختر مريضًا لعرض مخطط أسنانه.
 Choisissez un patient pour voir son historique.	Choose a patient to see their history.	اختر مريضًا لعرض سجله.
 Choisissez un patient.	Choose a patient.	اختر مريضًا.
 Choisissez un produit	Choose a product	اختر منتجًا
+Choisissez un rendez-vous pour consulter ses détails et ses actions.	Choose an appointment to see its details and actions.	اختر موعدًا لعرض تفاصيله وعملياته.
 Choisissez une date de début et une date de fin.	Choose a start date and an end date.	اختر تاريخ البداية وتاريخ النهاية.
 Choisissez une face : cliquez dessus en 3D ou sur un bouton.	Choose a surface: click it in 3D or use a button.	اختر سطحًا: انقر عليه بالأبعاد الثلاثية أو على زر.
 Choisissez une période.	Choose a period.	اختر فترة.
@@ -166,29 +252,44 @@ Choisissez WhatsApp ou SMS.	Choose WhatsApp or SMS.	اختر واتساب أو �
 Chèque	Cheque	شيك
 Cliquez pour ouvrir la dent en 3D	Click to open the tooth in 3D	انقر لفتح السن بالأبعاد الثلاثية
 Cliquez sur la dent de l'acte	Click the procedure's tooth	انقر على سن الإجراء
+Cliquez sur un autre jour ou créneau pour changer l’horaire.	Click another day or slot to change the time.	انقر على يوم أو فترة أخرى لتغيير الوقت.
 Cliquez sur une ligne pour la modifier	Click a row to edit it	انقر على سطر لتعديله
+Clôture	Closed at	الإغلاق
 Clôturer ?	Close?	إغلاق؟
 Clôturer la consultation	Close consultation	إغلاق الاستشارة
+Clôturez la consultation dans le module Consultations.	Close the consultation in the Consultations module.	أغلق الاستشارة في وحدة الاستشارات.
 CLÔTURÉE	CLOSED	مغلقة
 Clôturée	Closed	مغلقة
+Cochez au moins un jour d'ouverture.	Tick at least one opening day.	حدد يوم عمل واحدًا على الأقل.
 Cochez au moins un rendez-vous.	Tick at least one appointment.	حدّد موعدًا واحدًا على الأقل.
 Cochez tous les risques connus. Utilisez le filtre pour une liste longue.	Tick all known risks. Use the filter for a long list.	حدّد كل المخاطر المعروفة. استعمل التصفية للقوائم الطويلة.
 Code	Code	الرمز
 Code *	Code *	الرمز *
 Code unique, ex. ALL-ANESTH	Unique code, e.g. ALL-ANESTH	رمز فريد، مثال ALL-ANESTH
+Commencer la consultation de {0} (RDV n° {1}) ?	Start the consultation of {0} (appointment no. {1})?	بدء استشارة {0} (الموعد رقم {1})؟
 Compte	Account	الحساب
 Compte actif	Active account	حساب نشط
+Compte « {0} » créé ({1}).	Account "{0}" created ({1}).	تم إنشاء الحساب «{0}» ({1}).
 Compte « {0} » enregistré.	Account “{0}” saved.	تم حفظ الحساب «{0}».
 Compte « {0} » {1}	Account “{0}” {1}	الحساب «{0}» {1}
 Comptes	Accounts	الحسابات
 Comptes de l'équipe, rôles et accès à l'application	Team accounts, roles and access to the application	حسابات الفريق والأدوار والوصول إلى التطبيق
+Configuration du cabinet enregistrée.	Clinic settings saved.	تم حفظ إعدادات العيادة.
+Configuré	Configured	تم الإعداد
 Confirmation	Confirmation	تأكيد
+Confirmer	Confirm	تأكيد
+Confirmer pour ce rendez-vous ?	Confirm this appointment?	تأكيد هذا الموعد؟
 Confirmé	Confirmed	مؤكد
+Confirmés	Confirmed	المؤكدة
+Congé, formation, absence…	Leave, training, absence…	عطلة، تكوين، غياب…
 Connexion	Sign in	تسجيل الدخول
+Connexion indisponible	Connection unavailable	الاتصال غير متاح
+Connexion à MySQL…	Connecting to MySQL…	جارٍ الاتصال بـ MySQL…
 Consommable	Consumable	مستهلكات
 Constatée le {0} par {1}	Recorded on {0} by {1}	سُجّلت في {0} من طرف {1}
 Constatée le {0} à {1} par {2}	Recorded on {0} at {1} by {2}	سُجّلت في {0} على الساعة {1} من طرف {2}
 Consultation	Consultation	الاستشارة
+Consultation *	Consultation *	الاستشارة *
 Consultation clôturée :	Consultation closed:	استشارة مغلقة:
 Consultation clôturée : elle ne peut plus être modifiée	Consultation closed: it can no longer be changed	الاستشارة مغلقة: لم يعد بالإمكان تعديلها
 Consultation clôturée : {0}.	Consultation closed: {0}.	تم إغلاق الاستشارة: {0}.
@@ -196,21 +297,31 @@ Consultation d'un confrère : lecture seule.	A colleague's consultation: read on
 Consultation du {0} à {1}	Consultation of {0} at {1}	استشارة {0} على الساعة {1}
 Consultation du {0} à {1} (brouillon)	Consultation of {0} at {1} (draft)	استشارة {0} على الساعة {1} (مسودة)
 Consultation du {0}{1}	Consultation of {0}{1}	استشارة {0}{1}
+Consultation en cours	Consultation in progress	استشارة جارية
 Consultation enregistrée (en cours). Clôturez-la quand les actes sont complets.	Consultation saved (in progress). Close it when the procedures are complete.	تم حفظ الاستشارة (جارية). أغلقها عند اكتمال الإجراءات.
 Consultation enregistrée.	Consultation saved.	تم حفظ الاستشارة.
 Consultation introuvable	Consultation not found	الاستشارة غير موجودة
 Consultation introuvable.	Consultation not found.	الاستشارة غير موجودة.
 Consultation n° {0} - {1}	Consultation no. {0} - {1}	الاستشارة رقم {0} - {1}
+Consultation n° {0} introuvable : une ordonnance doit être rattachée à une consultation existante.	Consultation no. {0} not found: a prescription must belong to an existing consultation.	الاستشارة رقم {0} غير موجودة: يجب ربط الوصفة باستشارة موجودة.
 Consultation n° {0} introuvable.	Consultation no. {0} not found.	الاستشارة رقم {0} غير موجودة.
 Consultation à l'origine du certificat	Consultation behind the certificate	الاستشارة المرتبطة بالشهادة
 Consultations	Consultations	الاستشارات
+Consultations en cours	Consultations in progress	الاستشارات الجارية
 Consultations et actes	Consultations and procedures	الاستشارات والإجراءات
+Consultations terminées aujourd’hui	Consultations completed today	الاستشارات المنتهية اليوم
+Consulter le rendez-vous	View the appointment	عرض الموعد
 Contact d'urgence	Emergency contact	جهة اتصال للطوارئ
 Contre indication	Contraindication	مانع طبي
 Couronne	Crown	تاج
 Critique	Critical	حرجة
 Création	Creation	الإنشاء
+Créer le cabinet	Create the clinic	إنشاء العيادة
 Créer un compte ou modifier la sélection	Create an account or edit the selection	إنشاء حساب أو تعديل المحدد
+Créez le dossier médical dans Patients pour continuer.	Create the medical record in Patients to continue.	أنشئ الملف الطبي في قسم المرضى للمتابعة.
+Créneau bloqué. Consultez les RDV à déplacer ci-dessous.	Slot blocked. See the appointments to move below.	تم حجز الفترة. راجع المواعيد الواجب نقلها أدناه.
+Créneau immédiat à partir de l’heure d’enregistrement. Si le médecin est occupé, choisissez un autre médecin ou planifiez un RDV.	Immediate slot starting at the check-in time. If the doctor is busy, choose another doctor or schedule an appointment.	موعد فوري ابتداءً من وقت التسجيل. إذا كان الطبيب مشغولًا، اختر طبيبًا آخر أو برمج موعدًا.
+Créneau occupé ou médecin indisponible.	Slot taken or doctor unavailable.	الموعد محجوز أو الطبيب غير متاح.
 Date	Date	التاريخ
 Date *	Date *	التاريخ *
 Date de consultation invalide	Invalid consultation date	تاريخ استشارة غير صالح
@@ -218,7 +329,9 @@ Date de naissance	Date of birth	تاريخ الازدياد
 Date de péremption{0}	Expiry date{0}	تاريخ انتهاء الصلاحية{0}
 Date et heure *	Date and time *	التاريخ والساعة *
 Date invalide.	Invalid date.	تاريخ غير صالح.
+Date passée interdite	Past dates are not allowed	لا يُسمح بتاريخ ماضٍ
 Daté du {0}, à votre nom.	Dated {0}, in your name.	بتاريخ {0}، باسمك.
+Day	Day	اليوم
 Dent	Tooth	السن
 Dent absente : changez d'abord son état.	Missing tooth: change its status first.	السن غائبة: غيّر حالتها أولًا.
 Dent absente du schéma : {0}	Tooth not in the chart: {0}	السن غير موجودة في المخطط: {0}
@@ -226,27 +339,41 @@ Dent requise	Tooth required	السن مطلوبة
 Dent {0}	Tooth {0}	السن {0}
 Dent {0} – {1}	Tooth {0} – {1}	السن {0} – {1}
 DentalSoft - Connexion	DentalSoft - Sign in	DentalSoft - تسجيل الدخول
+DENTALSOFT / MÉDECIN	DENTALSOFT / DOCTOR	DENTALSOFT / الطبيب
+DENTALSOFT / MÉDECIN • {0}	DENTALSOFT / DOCTOR • {0}	DENTALSOFT / الطبيب • {0}
+DENTALSOFT / SECRÉTARIAT	DENTALSOFT / FRONT DESK	DENTALSOFT / السكرتارية
 DentalSoft – Connexion	DentalSoft – Sign in	DentalSoft – تسجيل الدخول
 Dents	Teeth	الأسنان
 Dernier rappel	Last reminder	آخر تذكير
 Derniers mouvements	Latest movements	آخر الحركات
+Dernière mise à jour à {0}	Last updated at {0}	آخر تحديث على الساعة {0}
 Dernières charges	Latest expenses	آخر المصاريف
+Des modifications ne sont pas enregistrées. Abandonner la saisie ?	Some changes are not saved. Discard them?	توجد تغييرات غير محفوظة. هل تريد التخلي عنها؟
 Descendant	Descending	تنازلي
 Description	Description	الوصف
 Description et précautions cliniques	Description and clinical precautions	الوصف والاحتياطات السريرية
 Deuxième molaire	Second molar	الضرس الثاني
 Deuxième prémolaire	Second premolar	الضاحك الثاني
+Dimanche	Sunday	الأحد
+dimanche	Sunday	الأحد
 Dispense d'activité physique	Exemption from physical activity	إعفاء من النشاط البدني
 Disponible immédiatement dans les formulaires patient	Available right away in patient forms	متاح فورًا في استمارات المرضى
 Distale	Distal	وحشية
 distale	distal	وحشية
+Document envoyé à l'imprimante.	Document sent to the printer.	أُرسل المستند إلى الطابعة.
+Document PDF	PDF document	مستند PDF
+Données non actualisées. Vérifiez la connexion puis cliquez sur Actualiser.	Data not refreshed. Check the connection, then click Refresh.	بيانات غير محدثة. تحقق من الاتصال ثم انقر على تحديث.
 Dossier	Record	الملف
+Dossier #{0}	Record #{0}	الملف رقم {0}
+Dossier introuvable. Vérifiez la fiche dans Patients.	Record not found. Check it in Patients.	الملف غير موجود. تحقق منه في قسم المرضى.
 Dossier médical	Medical record	الملف الطبي
 Dossier médical introuvable	Medical record not found	الملف الطبي غير موجود
 Dossier médical introuvable.	Medical record not found.	الملف الطبي غير موجود.
 Dossier médical — {0}	Medical record — {0}	الملف الطبي — {0}
+Dossier n° {0}	Record no. {0}	الملف رقم {0}
 Dossier patient introuvable	Patient record not found	ملف المريض غير موجود
 Dossiers patients et antécédents	Patient records and history	ملفات المرضى والسوابق
+Double-cliquez sur un créneau libre ou sur un jour du mois pour planifier.	Double-click a free slot or a day of the month to schedule.	انقر نقرًا مزدوجًا على فترة فارغة أو على يوم من الشهر لبرمجة موعد.
 Dr {0}	Dr {0}	د. {0}
 DROITE DU PATIENT	PATIENT'S RIGHT	يمين المريض
 Du	From	من
@@ -254,30 +381,61 @@ Du {0} au {1}	From {0} to {1}	من {0} إلى {1}
 Du {0} au {1} inclus ({2} jour)	From {0} to {1} inclusive ({2} day)	من {0} إلى {1} ضمنًا ({2} يوم)
 Du {0} au {1} inclus ({2} jours)	From {0} to {1} inclusive ({2} days)	من {0} إلى {1} ضمنًا ({2} أيام)
 Du {0} au {1} inclus ({2}{3}	From {0} to {1} inclusive ({2}{3}	من {0} إلى {1} ضمنًا ({2}{3}
+Durée (jours)	Duration (days)	المدة (بالأيام)
+Durée (minutes) *	Duration (minutes) *	المدة (بالدقائق) *
+Durée d'un RDV *	Appt. duration *	مدة الموعد *
+Durée invalide.	Invalid duration.	مدة غير صالحة.
+Début	Start	البداية
+Début (JJ/MM/AAAA HH:mm)	Start (DD/MM/YYYY HH:mm)	البداية (يوم/شهر/سنة ساعة:دقيقة)
+Début (JJ/MM/AAAA HH:mm) *	Start (DD/MM/YYYY HH:mm) *	البداية (يوم/شهر/سنة ساعة:دقيقة) *
 Déconnexion	Sign out	تسجيل الخروج
 Définissez les risques à contrôler avant les soins dentaires.	Define the risks to check before dental care.	حدّد المخاطر الواجب مراقبتها قبل علاج الأسنان.
 Déjà payé	Already paid	مدفوع مسبقًا
 Dépendance circulaire : {0}	Circular dependency: {0}	تبعية دائرية: {0}
 Dépense « {0} » enregistrée.	Expense “{0}” saved.	تم حفظ المصروف «{0}».
+Dépenses du jour	Today's expenses	مصاريف اليوم
+Déplacement impossible. Vérifiez MySQL.	Unable to move the appointment. Check MySQL.	تعذر نقل الموعد. تحقق من MySQL.
+Déplacement refusé : créneau occupé, médecin indisponible ou statut incompatible.	Move refused: slot taken, doctor unavailable or incompatible status.	رُفض النقل: الموعد محجوز أو الطبيب غير متاح أو الحالة غير مناسبة.
+Déplacer le rendez-vous	Move the appointment	نقل الموعد
 Désactiver	Deactivate	تعطيل
 désactivé	deactivated	معطّل
 désactivé.	deactivated.	عُطّل.
+E-mail	Email	البريد الإلكتروني
 Elevee	High	مرتفعة
 Email	Email	البريد الإلكتروني
-En cours	In progress	جارية
+En attente	Waiting	في الانتظار
+En consultation	In consultation	في الاستشارة
 EN COURS	IN PROGRESS	جارية
+En cours	In progress	جارية
+en cours	in progress	جارٍ
+En salle d’attente	In the waiting room	في قاعة الانتظار
 En stock	In stock	في المخزون
 En toute simplicité.	Made simple.	بكل بساطة.
+Encaissements	Receipts	المداخيل
+Encaissements de la journée, mis à jour à chaque paiement	Today's receipts, updated with every payment	مداخيل اليوم، تُحدَّث مع كل أداء
 Encaisser	Collect	تحصيل
 Encaisser un paiement	Record a payment	تسجيل دفعة
+Encaissé ce mois	Received this month	مداخيل هذا الشهر
 English	English	English
+Enregistrement de l’arrivée…	Recording the arrival…	جارٍ تسجيل الوصول…
+Enregistrement en cours…	Saving…	جارٍ الحفظ…
+Enregistrement impossible : {0}	Unable to save: {0}	تعذر الحفظ: {0}
+Enregistrement impossible. Actualisez avant de réessayer.	Unable to save. Refresh before trying again.	تعذر الحفظ. حدّث الصفحة قبل المحاولة من جديد.
+Enregistrement impossible. Vérifiez MySQL.	Unable to save. Check MySQL.	تعذر الحفظ. تحقق من MySQL.
+Enregistrement…	Saving…	جارٍ الحفظ…
 Enregistrer	Save	حفظ
+Enregistrer en PDF	Save as PDF	حفظ بصيغة PDF
 Enregistrer et voir l'aperçu	Save and preview	حفظ ومعاينة
 Enregistrer l'acte	Save procedure	حفظ الإجراء
 Enregistrer l'entrée	Save stock entry	حفظ الإدخال
 Enregistrer l'état	Save status	حفظ الحالة
 Enregistrer la face	Save surface	حفظ السطح
 Enregistrer la sortie	Save stock exit	حفظ الإخراج
+Enregistrer le déplacement	Save the new time	حفظ الموعد الجديد
+Enregistrer le rendez-vous	Save the appointment	حفظ الموعد
+Enregistrer les modifications	Save changes	حفظ التغييرات
+Enregistrer l’arrivée	Record the arrival	تسجيل الوصول
+Enregistrer l’arrivée pour ce rendez-vous ?	Record the arrival for this appointment?	تسجيل الوصول لهذا الموعد؟
 Enregistrez d'abord la consultation	Save the consultation first	احفظ الاستشارة أولًا
 Enregistrez vos dépenses et suivez leur historique.	Record your expenses and follow their history.	سجّل مصاريفك وتابع سجلها.
 Enter password	Enter password	أدخل كلمة المرور
@@ -290,8 +448,10 @@ envoyé	sent	مُرسَل
 Erreur	Error	خطأ
 Erreur de base de données. Vérifiez que MySQL est démarré (docker compose up -d).	Database error. Check that MySQL is running (docker compose up -d).	خطأ في قاعدة البيانات. تأكد من تشغيل MySQL ‏(docker compose up -d).
 Erreur inattendue : {0}	Unexpected error: {0}	خطأ غير متوقع: {0}
+Erreur MySQL : vérifiez la connexion et la table.	MySQL error: check the connection and the table.	خطأ في MySQL: تحقق من الاتصال والجدول.
 Espèces	Cash	نقدًا
 Ex. 0612345678	E.g. 0612345678	مثال 0612345678
+Ex. {0}	E.g. {0}	مثال: {0}
 Face absente : {0}	Missing surface: {0}	السطح غير موجود: {0}
 Face sans zone : {0}	Surface without zone: {0}	سطح بدون منطقة: {0}
 Face {0} ({1})	Surface {0} ({1})	السطح {0} ({1})
@@ -301,8 +461,8 @@ Faces	Surfaces	الأسطح
 Faces de la dent	Tooth surfaces	أسطح السن
 Facturation	Billing	الفوترة
 Facturation et suivi des paiements	Billing and payment tracking	الفوترة وتتبع الدفعات
-Facture	Invoice	الفاتورة
 FACTURE	INVOICE	فاتورة
+Facture	Invoice	الفاتورة
 Facture introuvable.	Invoice not found.	الفاتورة غير موجودة.
 Facture {0}	Invoice {0}	الفاتورة {0}
 Facture {0} générée pour {1} : {2}.	Invoice {0} created for {1}: {2}.	تم إنشاء الفاتورة {0} لـ {1}: {2}.
@@ -312,9 +472,16 @@ Facultatif : numéro FDI, ex : 36	Optional: FDI number, e.g. 36	اختياري: 
 Faible	Low	منخفضة
 Femme	Female	أنثى
 Fermer	Close	إغلاق
+Fermeture *	Closes *	الإغلاق *
+FICHE RENDEZ-VOUS	APPOINTMENT DETAILS	بطاقة الموعد
 Fichier de configuration introuvable : {0}. Copiez application.properties.example en application.properties à côté du JAR (ou à la racine du projet dans IntelliJ), ou donnez son chemin au lancement.	Configuration file not found: {0}. Copy application.properties.example to application.properties next to the JAR (or at the project root in IntelliJ), or pass its path at launch.	ملف الإعدادات غير موجود: {0}. انسخ application.properties.example إلى application.properties بجانب ملف JAR (أو في جذر المشروع في IntelliJ)، أو مرّر مساره عند التشغيل.
 File d’attente	Waiting list	قائمة الانتظار
 Filtrer par code, libellé ou type	Filter by code, label or type	التصفية حسب الرمز أو التسمية أو النوع
+Filtrer par médecin	Filter by doctor	تصفية حسب الطبيب
+Fin	End	النهاية
+Fin (JJ/MM/AAAA HH:mm)	End (DD/MM/YYYY HH:mm)	النهاية (يوم/شهر/سنة ساعة:دقيقة)
+Fin (JJ/MM/AAAA HH:mm) *	End (DD/MM/YYYY HH:mm) *	النهاية (يوم/شهر/سنة ساعة:دقيقة) *
+Format attendu : JJ/MM/AAAA HH:mm.	Expected format: DD/MM/YYYY HH:mm.	الصيغة المطلوبة: يوم/شهر/سنة ساعة:دقيقة.
 Fournisseur	Supplier	المورّد
 Fracture	Fracture	كسر
 Français	Français	Français
@@ -328,34 +495,49 @@ Générer une facture	Create an invoice	إنشاء فاتورة
 Gérer les antécédents	Manage history	تسيير السوابق
 Habitude a risque	Risky habit	عادة خطرة
 Heure	Time	الساعة
+hier	yesterday	أمس
 Historique des charges	Expense history	سجل المصاريف
 Historique du patient	Patient history	سجل المريض
 Homme	Male	ذكر
+Horaires et rendez-vous	Hours and appointments	أوقات العمل والمواعيد
 Hygiène et stérilisation	Hygiene and sterilization	النظافة والتعقيم
 Icône Lucide introuvable : {0}	Lucide icon not found: {0}	أيقونة Lucide غير موجودة: {0}
+Id	ID	الرقم
 Identifiant	Username	اسم المستخدم
 Identifiant du médecin	Doctor's ID	معرّف الطبيب
+Identifiants invalides.	Invalid identifiers.	معرّفات غير صالحة.
 Identité	Identity	الهوية
+Identité et horaires du cabinet, utilisés par tous les modules	Clinic details and hours, used by all modules	هوية العيادة وأوقات عملها، تستعملها كل الوحدات
 Il reste {0} {1} de « {2} » : faites une sortie ou retirez les lots périmés avant de retirer le produit.	{0} {1} of “{2}” left: record an exit or remove the expired batches before removing the product.	يتبقى {0} {1} من «{2}»: سجّل إخراجًا أو اسحب الدفعات المنتهية قبل سحب المنتج.
 Il restera dans la liste, marqué annulé. Motif de l'annulation :	It will stay in the list, marked cancelled. Reason for cancelling:	ستبقى في القائمة بعلامة «ملغاة». سبب الإلغاء:
+il y a {0} min	{0} min ago	قبل {0} د
 Implant	Implant	زرعة
 Impossible d'attribuer un numéro de certificat, réessayez.	Could not assign a certificate number, try again.	تعذّر إسناد رقم للشهادة، أعد المحاولة.
 Impossible d'ouvrir le navigateur sur ce poste.	Could not open the browser on this computer.	تعذّر فتح المتصفح على هذا الجهاز.
 Impossible de charger l'icône Lucide {0}	Could not load Lucide icon {0}	تعذّر تحميل أيقونة Lucide ‏{0}
 Impossible de charger la liste des patients.	Could not load the patient list.	تعذّر تحميل قائمة المرضى.
 Impossible de clôturer : ajoutez au moins un acte réalisé	Cannot close: add at least one procedure performed	تعذّر الإغلاق: أضف إجراءً منجزًا واحدًا على الأقل
+Impossible de confirmer l’arrivée. Vérifiez MySQL et actualisez.	Unable to confirm the arrival. Check MySQL and refresh.	تعذر تأكيد الوصول. تحقق من MySQL ثم حدّث.
 Impossible de restaurer l'auto-commit JDBC	Could not restore JDBC auto-commit	تعذّرت استعادة auto-commit في JDBC
+Impossible de réserver dans le passé	Unable to book in the past	لا يمكن الحجز في الماضي
 Impossible d’afficher le dossier médical.	Could not show the medical record.	تعذّر عرض الملف الطبي.
 Impossible d’afficher le patient.	Could not show the patient.	تعذّر عرض المريض.
+Impossible d’afficher les rendez-vous.	Unable to display the appointments.	تعذر عرض المواعيد.
+Impossible d’enregistrer la modification. Vérifiez la connexion.	Unable to save the change. Check the connection.	تعذر حفظ التغيير. تحقق من الاتصال.
 Impossible d’ouvrir la fiche du patient.	Could not open the patient's file.	تعذّر فتح بطاقة المريض.
 Impossible d’ouvrir le formulaire d’ajout du patient.	Could not open the add-patient form.	تعذّر فتح استمارة إضافة المريض.
 Impression	Printing	الطباعة
 Impression impossible : {0}	Printing failed: {0}	تعذّرت الطباعة: {0}
+Impression impossible. Utilisez « Enregistrer en PDF ».	Unable to print. Use "Save as PDF".	تعذرت الطباعة. استعمل «حفظ بصيغة PDF».
+Imprimer	Print	طباعة
 Imprimer / PDF	Print / PDF	طباعة / PDF
+Imprimée sur les factures, les ordonnances et les certificats	Printed on invoices, prescriptions and certificates	تُطبع على الفواتير والوصفات والشهادات
 Incisive	Incisor	قاطعة
 Incisive centrale	Central incisor	القاطعة المركزية
 Incisive latérale	Lateral incisor	القاطعة الجانبية
 Inconnu	Unknown	غير معروف
+Inconnue	Unknown	غير معروفة
+Indisponibilités	Unavailability	فترات الغياب
 Information	Information	معلومة
 Informations administratives, contact et antécédents médicaux	Administrative details, contact and medical history	المعلومات الإدارية والاتصال والسوابق الطبية
 inférieure	lower	سفلية
@@ -363,14 +545,24 @@ Instanciation impossible de {0}	Could not instantiate {0}	تعذّر إنشاء 
 Jamais modifié : dent présente par défaut.	Never changed: tooth present by default.	لم تُعدَّل قط: السن موجودة افتراضيًا.
 Jamais notée : saine par défaut.	Never recorded: healthy by default.	لم يُسجَّل قط: سليم افتراضيًا.
 Jamais rappelé	Never reminded	لم يُذكَّر قط
+Jeudi	Thursday	الخميس
+jeudi	Thursday	الخميس
 JJ/MM/AAAA	DD/MM/YYYY	يي/شش/سسسس
+Jour	Day	اليوم
+Jours	Days	الأيام
+Jours d'ouverture *	Opening days *	أيام العمل *
 L'acte est obligatoire	The procedure is required	الإجراء إلزامي
 L'acte à modifier est obligatoire	The procedure to edit is required	الإجراء المراد تعديله إلزامي
 L'action « {0} » nécessite de sélectionner d'abord une ligne du tableau.	The “{0}” action needs a table row to be selected first.	يتطلب الإجراء «{0}» تحديد سطر من الجدول أولًا.
+L'adresse	The address	العنوان
 L'antécédent est obligatoire	The history item is required	السابقة إلزامية
 L'antécédent et son identifiant sont obligatoires	The history item and its ID are required	السابقة ومعرّفها إلزاميان
 L'antécédent ne peut pas être null	The history item cannot be null	لا يمكن أن تكون السابقة فارغة
+L'e-mail	The email	البريد الإلكتروني
+L'heure de fermeture doit être après l'heure d'ouverture.	The closing time must be after the opening time.	يجب أن يكون وقت الإغلاق بعد وقت الافتتاح.
 L'historique des consultations apparaîtra ici.	The consultation history will appear here.	سيظهر سجل الاستشارات هنا.
+L'ICE	The ICE	رقم ICE
+L'ICE contient exactement 15 chiffres.	The ICE has exactly 15 digits.	يتكون رقم ICE من 15 رقمًا بالضبط.
 L'identifiant de l'antécédent est obligatoire	The history item ID is required	معرّف السابقة إلزامي
 L'identifiant du médecin doit être numérique	The doctor's ID must be a number	يجب أن يكون معرّف الطبيب رقمًا
 L'identifiant du médecin est invalide	The doctor's ID is invalid	معرّف الطبيب غير صالح
@@ -400,16 +592,26 @@ La date ne peut pas être dans le futur	The date cannot be in the future	لا ي
 La date sélectionnée est hors de la période autorisée	The selected date is outside the allowed period	التاريخ المحدد خارج الفترة المسموح بها
 La dent {0} est marquée absente : changez d'abord l'état de la dent.	Tooth {0} is marked missing: change the tooth status first.	السن {0} مسجلة غائبة: غيّر حالة السن أولًا.
 La description	The description	الوصف
+La durée de « {0} » doit être entre 1 et 365 jours.	The duration of "{0}" must be between 1 and 365 days.	يجب أن تكون مدة «{0}» بين 1 و365 يومًا.
 La durée doit être comprise entre 1 et {0} jours.	The duration must be between 1 and {0} days.	يجب أن تكون المدة بين 1 و{0} يومًا.
+La fin doit être après le début	The end must be after the start	يجب أن تكون النهاية بعد البداية
+La fin doit être après le début.	The end must be after the start.	يجب أن تكون النهاية بعد البداية.
 La nouvelle consultation n'est pas enregistrée. Abandonner la saisie ?	The new consultation is not saved. Discard what you entered?	الاستشارة الجديدة غير محفوظة. هل تريد التخلي عن الإدخال؟
+La posologie de « {0} »	The dosage of "{0}"	جرعة «{0}»
+La prochaine arrivée apparaîtra ici.	The next arrival will appear here.	سيظهر الوصول التالي هنا.
+La quantité de « {0} » doit être entre 1 et 99.	The quantity of "{0}" must be between 1 and 99.	يجب أن تكون كمية «{0}» بين 1 و99.
 La quantité doit être comprise entre 1 et {0}.	The quantity must be between 1 and {0}.	يجب أن تكون الكمية بين 1 و{0}.
 La quantité doit être supérieure à 0	The quantity must be greater than 0	يجب أن تكون الكمية أكبر من 0
 La recherche	The search	البحث
 La remarque	The remark	الملاحظة
+La salle d’attente n’a pas pu être chargée.	The waiting room could not be loaded.	تعذر تحميل قاعة الانتظار.
+La ville	The city	المدينة
 La vue 3D n'est pas disponible sur ce poste (carte graphique).	The 3D view is not available on this computer (graphics card).	العرض ثلاثي الأبعاد غير متاح على هذا الجهاز (بطاقة الرسوميات).
 Laisser vide pour appliquer le tarif du catalogue	Leave empty to use the catalog price	اتركه فارغًا لتطبيق سعر الدليل
 Laisser vide pour conserver le mot de passe actuel	Leave empty to keep the current password	اتركه فارغًا للاحتفاظ بكلمة المرور الحالية
 Le cabinet dentaire,	The dental clinic,	عيادة الأسنان،
+Le cabinet est fermé le {0}.	The clinic is closed on {0}.	العيادة مغلقة يوم {0}.
+Le cabinet est ouvert de {0} à {1}.	The clinic is open from {0} to {1}.	العيادة مفتوحة من {0} إلى {1}.
 Le code et le libellé sont obligatoires	The code and the label are required	الرمز والتسمية إلزاميان
 Le constructeur de {0} a échoué : {1}	The constructor of {0} failed: {1}	فشل مُنشئ {0}: {1}
 Le dossier médical et son identifiant sont obligatoires	The medical record and its ID are required	الملف الطبي ومعرّفه إلزاميان
@@ -431,7 +633,12 @@ Le montant se saisit au centime près (2 décimales au plus).	Enter the amount t
 Le mot de passe doit contenir 8 à 72 caractères, dont au moins une lettre et un chiffre.	The password must have 8 to 72 characters, with at least one letter and one digit.	يجب أن تحتوي كلمة المرور على 8 إلى 72 حرفًا، منها حرف ورقم على الأقل.
 Le motif	The reason	السبب
 Le motif d'annulation	The cancellation reason	سبب الإلغاء
+Le motif dépasse 255 caractères.	The reason exceeds 255 characters.	السبب يتجاوز 255 حرفًا.
+Le motif est obligatoire (255 caractères maximum).	The reason is required (255 characters maximum).	السبب إلزامي (255 حرفًا كحد أقصى).
+Le médecin est indisponible sur ce créneau.	The doctor is unavailable at this time.	الطبيب غير متاح في هذه الفترة.
+Le médicament « {0} » figure deux fois.	The medicine "{0}" appears twice.	الدواء «{0}» مكرر.
 Le nom complet	The full name	الاسم الكامل
+Le nom du cabinet	The clinic name	اسم العيادة
 Le nom du produit	The product name	اسم المنتج
 Le nom est obligatoire	The name is required	الاسم إلزامي
 Le numéro de lot	The batch number	رقم الدفعة
@@ -439,8 +646,10 @@ Le numéro de {0} ({1}) n'est pas un portable marocain : corrigez-le dans la fic
 Le numéro du dossier est obligatoire	The record number is required	رقم الملف إلزامي
 Le patient doit être marqué ARRIVÉ avant la consultation (statut actuel : {0})	The patient must be marked ARRIVED before the consultation (current status: {0})	يجب تسجيل وصول المريض قبل الاستشارة (الحالة الحالية: {0})
 Le patient enregistré est obligatoire	The saved patient is required	المريض المسجَّل إلزامي
+Le patient est présent ? Enregistrez son arrivée.	Is the patient here? Record the arrival.	هل المريض حاضر؟ سجّل وصوله.
 Le prix doit être un nombre (ex : 450 ou 450,50), ou vide pour le tarif	The price must be a number (e.g. 450 or 450.50), or empty for the list price	يجب أن يكون السعر رقمًا (مثال: 450 أو 450,50)، أو فارغًا لتطبيق السعر
 Le prix ne peut pas être négatif	The price cannot be negative	لا يمكن أن يكون السعر سالبًا
+Le rendez-vous a changé. Actualisez avant de réessayer.	The appointment has changed. Refresh before trying again.	تغيّر الموعد. حدّث الصفحة قبل المحاولة من جديد.
 Le rendez-vous de {0} est déjà passé.	{0}'s appointment has already passed.	موعد {0} قد مضى.
 Le rendez-vous de {0} est « {1} » : pas de rappel.	{0}'s appointment is “{1}”: no reminder.	موعد {0} هو «{1}»: لا تذكير.
 Le rôle est obligatoire.	The role is required.	الدور إلزامي.
@@ -452,19 +661,25 @@ Le titre	The title	العنوان
 Le traitement transactionnel est obligatoire	The transaction manager is required	مسيّر المعاملات إلزامي
 Le type d'antécédent est obligatoire	The history type is required	نوع السابقة إلزامي
 Le type et la priorité doivent être sélectionnés	The type and the priority must be selected	يجب تحديد النوع والأولوية
+Le téléphone	The phone number	رقم الهاتف
+Lecture de la file…	Reading the list…	جارٍ قراءة القائمة…
 Lecture impossible de {0}	Could not read {0}	تعذّرت قراءة {0}
 Lecture impossible du fichier {0}	Could not read file {0}	تعذّرت قراءة الملف {0}
 Les 5 plus récentes	The 5 most recent	الخمس الأحدث
 Les certificats médicaux apparaîtront ici.	Medical certificates will appear here.	ستظهر الشهادات الطبية هنا.
+Les consultations non clôturées restent visibles.	Consultations that are not closed stay visible.	تبقى الاستشارات غير المغلقة ظاهرة.
+Les dates sont obligatoires	Dates are required	التواريخ إلزامية
 Les observations	The notes	الملاحظات
 Les prescriptions et ordonnances apparaîtront ici.	Prescriptions will appear here.	ستظهر الوصفات الطبية هنا.
 Les rappels se préparent au plus {0} jours à l'avance.	Reminders are prepared at most {0} days ahead.	تُحضَّر التذكيرات قبل {0} أيام على الأكثر.
+Les remarques	The remarks	الملاحظات
 Les rendez-vous de ce patient apparaîtront ici.	This patient's appointments will appear here.	ستظهر مواعيد هذا المريض هنا.
 Les règlements, factures et soldes apparaîtront ici.	Payments, invoices and balances will appear here.	ستظهر الدفعات والفواتير والأرصدة هنا.
 Libellé	Label	التسمية
 Libellé *	Label *	التسمية *
 Libellé médical clair	Clear medical label	تسمية طبية واضحة
 Libellé trop long (150 caractères max)	Label too long (150 characters max)	التسمية طويلة جدًا (150 حرفًا كحد أقصى)
+Ligne d'ordonnance vide.	Empty prescription line.	سطر فارغ في الوصفة.
 Ligne {0} : {1}	Line {0}: {1}	السطر {0}: {1}
 Linguale	Lingual	لسانية
 linguale	lingual	لسانية
@@ -475,20 +690,29 @@ Login ou mot de passe incorrect.	Incorrect username or password.	اسم المس
 Lot	Batch	الدفعة
 Lot périmé le {0}	Batch expired on {0}	دفعة انتهت صلاحيتها في {0}
 Lot périmé à retirer	Expired batch to remove	دفعة منتهية يجب سحبها
-Lots en stock (péremption la plus proche d'abord)	Batches in stock (nearest expiry first)	الدفعات في المخزون (الأقرب انتهاءً أولًا)
+Lots en stock (péremption proche d'abord)	Batches in stock (nearest expiry first)	الدفعات في المخزون (الأقرب انتهاءً أولًا)
 Lots périmés	Expired batches	الدفعات المنتهية
 Lots périmés de « {0} » retirés du stock.	Expired batches of “{0}” removed from stock.	تم سحب الدفعات المنتهية لـ «{0}» من المخزون.
+Lundi	Monday	الاثنين
+lundi	Monday	الاثنين
+L’arrivée est réservée aux rendez-vous du jour.	Arrivals are only for today's appointments.	تسجيل الوصول خاص بمواعيد اليوم.
 MainFrame ouverte sans utilisateur connecté	MainFrame opened with no signed-in user	فُتحت MainFrame بدون مستخدم متصل
 Maladie chronique	Chronic disease	مرض مزمن
 Maladie hereditaire	Hereditary disease	مرض وراثي
 MANDIBULE (BAS)	MANDIBLE (LOWER)	الفك السفلي
+Mardi	Tuesday	الثلاثاء
+mardi	Tuesday	الثلاثاء
 Masquer le mot de passe	Hide password	إخفاء كلمة المرور
 MAXILLAIRE (HAUT)	MAXILLA (UPPER)	الفك العلوي
 MENU	MENU	القائمة
-Message envoyé	Message sent	تم إرسال الرسالة
+Mercredi	Wednesday	الأربعاء
+mercredi	Wednesday	الأربعاء
+Message à envoyer	Message to send	نص الرسالة
 Message préparé dans WhatsApp, envoyé par l'utilisateur.	Message prepared in WhatsApp, sent by the user.	رسالة محضَّرة في واتساب، أرسلها المستخدم.
+Mode de paiement	Payment method	طريقة الأداء
 Mode de paiement *	Payment method *	طريقة الدفع *
 Modification	Edit	التعديل
+Modification enregistrée.	Change saved.	تم حفظ التغيير.
 Modifier	Edit	تعديل
 Modifier ce profil	Edit this profile	تعديل هذا الملف الشخصي
 Modifier l'antécédent	Edit history item	تعديل السابقة
@@ -496,29 +720,44 @@ Modifier le dossier	Edit record	تعديل الملف
 Modifier le dossier médical	Edit medical record	تعديل الملف الطبي
 Modifier le patient	Edit patient	تعديل المريض
 Modifier le produit	Edit product	تعديل المنتج
+Modifier le rendez-vous	Edit the appointment	تعديل الموعد
 Modifié le {0} par {1}	Changed on {0} by {1}	عُدّل في {0} من طرف {1}
+Mois	Month	الشهر
 Mois précédent	Previous month	الشهر السابق
 Mois suivant	Next month	الشهر التالي
 Molaire	Molar	ضرس
+Mon agenda, mes patients et la prise en charge	My calendar, my patients and their care	أجندتي ومرضاي والتكفل بهم
+Mon espace médical	My medical space	فضائي الطبي
+MON PROCHAIN PATIENT	MY NEXT PATIENT	مريضي التالي
 Montant	Amount	المبلغ
-Montant (MAD)	Amount (MAD)	المبلغ (درهم)
-Montant (MAD) *	Amount (MAD) *	المبلغ (درهم) *
+Montant (DH)	Amount (DH)	المبلغ (درهم)
+Montant (DH) *	Amount (DH) *	المبلغ (درهم) *
 Montant encaissé (DH) *	Amount collected (DH) *	المبلغ المحصَّل (درهم) *
 Montant invalide : « {0} ».	Invalid amount: “{0}”.	مبلغ غير صالح: «{0}».
-Montants encaissés par sous-période (MAD)	Amounts collected per sub-period (MAD)	المبالغ المحصَّلة حسب الفترة الجزئية (درهم)
+Montants encaissés par sous-période (DH)	Amounts collected per sub-period (DH)	المبالغ المحصَّلة حسب الفترة الجزئية (درهم)
+Month	Month	الشهر
 Montrer la face :	Show surface:	عرض السطح:
 Mot de passe	Password	كلمة المرور
 Motif	Reason	السبب
 Motif (par défaut : Livraison)	Reason (default: Delivery)	السبب (افتراضيًا: توريد)
 Motif (par défaut : Utilisation au cabinet)	Reason (default: Used in the clinic)	السبب (افتراضيًا: استعمال في العيادة)
 Motif : {0}	Reason: {0}	السبب: {0}
+Motif de consultation	Reason for the visit	سبب الاستشارة
+Motif de la visite	Reason for the visit	سبب الزيارة
 Mouvement	Movement	الحركة
 Moyenne	Medium	متوسطة
 Mutuelle	Insurance	التأمين الصحي
 Médecin	Doctor	الطبيب
 médecin	doctor	الطبيب
+Médecin #{0}	Doctor #{0}	الطبيب رقم {0}
+Médecin *	Doctor *	الطبيب *
+Médecin indisponible : déplacez le rendez-vous.	Doctor unavailable: move the appointment.	الطبيب غير متاح: انقل الموعد.
+Médecin invalide	Invalid doctor	طبيب غير صالح
 Médicament	Medicine	دواء
+Médicament introuvable ou retiré du catalogue.	Medicine not found or removed from the catalogue.	الدواء غير موجود أو أُزيل من القائمة.
+Médicaments	Medicines	الأدوية
 Médicaments et consommables du cabinet • suivi par lot et par date de péremption	Clinic medicines and supplies • tracked by batch and expiry date	أدوية ومستهلكات العيادة • تتبع حسب الدفعة وتاريخ انتهاء الصلاحية
+Médicaments prescrits *	Prescribed medicines *	الأدوية الموصوفة *
 Mésiale	Mesial	إنسية
 mésiale	mesial	إنسية
 Ne périme pas	Does not expire	لا تنتهي صلاحيته
@@ -528,24 +767,33 @@ Nom *	Name *	الاسم *
 Nom complet	Full name	الاسم الكامل
 Nom complet *	Full name *	الاسم الكامل *
 Nom de la mutuelle	Insurance name	اسم التأمين الصحي
+Nom du cabinet	Clinic name	اسم العيادة
+Nom du cabinet *	Clinic name *	اسم العيادة *
 Nom du contact	Contact name	اسم جهة الاتصال
 Nom du patient	Patient name	اسم المريض
 Nom du produit *	Product name *	اسم المنتج *
+Nom ou prénom…	First or last name…	الاسم أو اللقب…
 Nom, prénom, CIN ou téléphone	Last name, first name, ID or phone	الاسم، النسب، رقم البطاقة أو الهاتف
 nom@exemple.ma	name@example.ma	name@example.ma
 Nombre de jours (1 à {0}) *	Number of days (1 to {0}) *	عدد الأيام (1 إلى {0}) *
 Non	No	لا
 NON ENREGISTRÉE	NOT SAVED	غير محفوظة
 Non payée	Unpaid	غير مدفوعة
+Non précisé	Not specified	غير محدد
 Non renseigné	Not specified	غير محدد
 Non renseignée	Not specified	غير محددة
+Notifications	Notifications	الإشعارات
 Nouveau	New	جديد
 Nouveau certificat	New certificate	شهادة جديدة
+Nouveau début (JJ/MM/AAAA HH:mm)	New start (DD/MM/YYYY HH:mm)	البداية الجديدة (يوم/شهر/سنة ساعة:دقيقة)
 Nouveau patient	New patient	مريض جديد
 Nouveau produit	New product	منتج جديد
+Nouveau rendez-vous	New appointment	موعد جديد
 Nouvel antécédent	New history item	سابقة جديدة
 Nouvelle consultation - {0}	New consultation - {0}	استشارة جديدة - {0}
 Nouvelle dépense	New expense	مصروف جديد
+Nouvelle fin (JJ/MM/AAAA HH:mm)	New end (DD/MM/YYYY HH:mm)	النهاية الجديدة (يوم/شهر/سنة ساعة:دقيقة)
+Nouvelle ordonnance	New prescription	وصفة جديدة
 Numéro d'assurance	Insurance number	رقم التأمين
 Numéro de CIN	ID card number	رقم البطاقة الوطنية
 Numéro de dent invalide (notation FDI, ex : 11, 36, 85)	Invalid tooth number (FDI notation, e.g. 11, 36, 85)	رقم سن غير صالح (ترقيم FDI، مثال: 11، 36، 85)
@@ -557,6 +805,8 @@ Numéro du dossier *	Record number *	رقم الملف *
 Numéro FDI, ex : 36 (vide pour un acte global)	FDI number, e.g. 36 (empty for a whole-mouth procedure)	رقم FDI، مثال: 36 (فارغ لإجراء شامل)
 N°	No.	الرقم
 N° assurance	Insurance no.	رقم التأمين
+N° {0} — {1} — {2} (clôturée)	No. {0} — {1} — {2} (closed)	رقم {0} — {1} — {2} (مغلقة)
+N° {0} — {1} — {2} (en cours)	No. {0} — {1} — {2} (in progress)	رقم {0} — {1} — {2} (جارية)
 N° {0} — {1} — {2} — {3} DH	No. {0} — {1} — {2} — {3} DH	رقم {0} — {1} — {2} — {3} درهم
 N° {0} • Créé le {1} • Dernière mise à jour {2}	No. {0} • Created on {1} • Last updated {2}	رقم {0} • أُنشئ في {1} • آخر تحديث {2}
 né(e) le	born on	المزداد(ة) في
@@ -569,52 +819,86 @@ Observations (facultatif, imprimées sur le certificat)	Notes (optional, printed
 Obturation	Filling	حشوة
 Occlusale	Occlusal	إطباقية
 occlusale	occlusal	إطباقية
+Ordonnance introuvable.	Prescription not found.	الوصفة غير موجودة.
+Ordonnance {0}	Prescription {0}	الوصفة {0}
+Ordonnance {0} émise pour {1}.	Prescription {0} issued for {1}.	تم إصدار الوصفة {0} لـ {1}.
 Ordonnances	Prescriptions	الوصفات الطبية
 Ordre	Order	الترتيب
+Ordre d’arrivée par médecin	Order of arrival, by doctor	ترتيب الوصول حسب الطبيب
 Oui	Yes	نعم
 Ouvert dans WhatsApp	Opened in WhatsApp	فُتح في واتساب
 ouvert dans whatsapp	opened in WhatsApp	فُتح في واتساب
+Ouvert de {0} à {1}	Open from {0} to {1}	مفتوح من {0} إلى {1}
+Ouverture *	Opens *	الافتتاح *
 Ouverture de la transaction impossible	Could not start the transaction	تعذّر فتح المعاملة
 Ouvrez une consultation ou créez-en une	Open a consultation or create one	افتح استشارة أو أنشئ واحدة
+Ouvrir	Open	فتح
+Ouvrir la consultation	Open the consultation	فتح الاستشارة
 Ouvrir le dossier médical	Open medical record	فتح الملف الطبي
 Ouvrir le schéma dentaire du patient et cliquer sur la dent	Open the patient's dental chart and click the tooth	افتح مخطط أسنان المريض وانقر على السن
 Page précédente	Previous page	الصفحة السابقة
 Page suivante	Next page	الصفحة التالية
 Page {0} / {1} • {2} patient(s)	Page {0} / {1} • {2} patient(s)	الصفحة {0} / {1} • {2} مريض
 Paiement enregistré. Reste dû sur {0} : {1} ({2}).	Payment saved. Balance due on {0}: {1} ({2}).	تم حفظ الدفعة. الباقي المستحق على {0}: {1} ({2}).
+Paiement enregistré. Reste dû sur {0} : {1}. Caisse du jour : {2}.	Payment saved. Balance due on {0}: {1}. Today's cash: {2}.	تم تسجيل الأداء. الباقي من {0}: {1}. صندوق اليوم: {2}.
+Paiement reçu	Payment received	تم استلام الأداء
 Paiements reçus	Payments received	الدفعات المستلمة
 Palatine	Palatal	حنكية
 palatine	palatal	حنكية
 Par	By	بواسطة
 Paramètre non injectable « {0} » dans le constructeur de {1}	Parameter “{0}” cannot be injected in the constructor of {1}	لا يمكن حقن المعامل «{0}» في مُنشئ {1}
 Partiellement payée	Partly paid	مدفوعة جزئيًا
+Passage	Visit	الزيارة
+Passages terminés	Completed visits	الزيارات المنتهية
 Patient	Patient	المريض
+Patient #{0}	Patient #{0}	المريض رقم {0}
 Patient *	Patient *	المريض *
 Patient :	Patient:	المريض:
 Patient : {0}	Patient: {0}	المريض: {0}
+Patient absent	Patient did not come	المريض لم يحضر
+Patient absent pour ce rendez-vous ?	Mark this patient as absent?	تسجيل غياب المريض عن هذا الموعد؟
+Patient appelé	Patient called	تمت مناداة المريض
+Patient arrivé	Patient arrived	وصل المريض
+patient arrivé	patient arrived	وصل المريض
 Patient introuvable : {0}	Patient not found: {0}	المريض غير موجود: {0}
 Patient invalide	Invalid patient	مريض غير صالح
+Patient invalide.	Invalid patient.	مريض غير صالح.
+Patient ou médecin invalide	Invalid patient or doctor	مريض أو طبيب غير صالح
+Patient pris en charge	Patient in care	تم التكفل بالمريض
 Patient propriétaire	Owning patient	المريض المالك
+Patient sans rendez-vous	Walk-in patient	مريض بدون موعد
+Patient, médecin, motif, statut ou ID…	Patient, doctor, reason, status or ID…	مريض، طبيب، سبب، حالة أو رقم…
 Patients	Patients	المرضى
 Patients actifs	Active patients	المرضى النشطون
 Patients arrivés, pas encore reçus	Patients arrived, not yet seen	مرضى وصلوا ولم يُستقبلوا بعد
+Patients en attente	Patients waiting	المرضى في الانتظار
 Patients reçus	Patients seen	المرضى المستقبَلون
 Payé	Paid	مدفوع
 Payée	Paid	مدفوعة
+PDF enregistré : {0}	PDF saved: {0}	تم حفظ ملف PDF: {0}
 Personne en salle d’attente.	Nobody in the waiting room.	لا أحد في قاعة الانتظار.
 Petit matériel	Small equipment	معدات صغيرة
 Planifié	Planned	مبرمج
+Planifiés	Scheduled	المبرمجة
+Planning du cabinet	Clinic schedule	برنامج العيادة
 Plusieurs classes déclarées implémentent {0} : {1}. Gardez-en une seule dans application.properties.	Several declared classes implement {0}: {1}. Keep only one in application.properties.	عدة أصناف مصرّح بها تنفذ {0}: {1}. احتفظ بواحد فقط في application.properties.
+Posologie	Dosage	الجرعة
 Pour {0}, à {1}	For {0}, at {1}	لـ {0}، على الساعة {1}
 Premier jour *	First day *	اليوم الأول *
 Première molaire	First molar	الضرس الأول
 Première prémolaire	First premolar	الضاحك الأول
+Prendre le suivant	Call the next patient	مناداة المريض التالي
 Priorité	Priority	الأولوية
 Priorités :	Priorities:	الأولويات:
+Prise en charge	Started at	بداية التكفل
+Prise en charge enregistrée. Ouvrez la consultation pour saisir les actes.	Patient called. Open the consultation to enter the procedures.	تم التكفل بالمريض. افتح الاستشارة لإدخال الأعمال.
+Prise en charge non confirmée. Vérifiez la file avant de réessayer.	Not confirmed. Check the list before trying again.	لم يتم التأكيد. تحقق من القائمة قبل المحاولة من جديد.
+Prise en charge refusée. Vérifiez l’ordre, vos disponibilités et la file.	Refused. Check the order, your availability and the list.	تم الرفض. تحقق من الترتيب ومن أوقاتك ومن القائمة.
 Prix	Price	السعر
 Prix trop élevé	Price too high	السعر مرتفع جدًا
 Prix unit.	Unit price	سعر الوحدة
 Prix unitaire	Unit price	سعر الوحدة
+Prochain patient	Next patient	المريض التالي
 Produit	Product	المنتج
 Produit introuvable.	Product not found.	المنتج غير موجود.
 Produit « {0} » ajouté : faites une entrée pour le mettre en stock.	Product “{0}” added: record an entry to put it in stock.	تمت إضافة المنتج «{0}»: سجّل إدخالًا لوضعه في المخزون.
@@ -632,39 +916,66 @@ Péremption < 30 jours	Expiry < 30 days	انتهاء الصلاحية < 30 يو�
 Péremption proche	Expiring soon	قريب الانتهاء
 Période	Period	الفترة
 Qté	Qty	الكمية
+Quantité	Quantity	الكمية
 Quantité ({0}) *	Quantity ({0}) *	الكمية ({0}) *
 Quantité trop élevée ({0} max)	Quantity too high ({0} max)	الكمية كبيرة جدًا ({0} كحد أقصى)
+Quitter ce formulaire ? Les informations non enregistrées seront perdues.	Leave this form? Unsaved information will be lost.	مغادرة هذه الاستمارة؟ ستضيع المعلومات غير المحفوظة.
+Quitter le formulaire	Leave the form	مغادرة الاستمارة
+Rang	Rank	الترتيب
 Rappel de {0} ({1})…	Reminder for {0} ({1})…	تذكير {0} ({1})…
 Rappel WhatsApp	WhatsApp reminder	تذكير عبر واتساب
 Rappels	Reminders	التذكيرات
 Rappels de rendez-vous	Appointment reminders	تذكيرات المواعيد
+RDV	Appt.	الموعد
+RDV #{0}	Appointment #{0}	الموعد رقم {0}
 RDV du {0} ({1})	Appointment on {0} ({1})	موعد {0} ({1})
+RDV n° {0}	Appointment no. {0}	الموعد رقم {0}
+RDV n° {0} • Arrivée le {1}	Appointment no. {0} • Arrived on {1}	الموعد رقم {0} • الوصول يوم {1}
+RDV n° {0} • Arrivée le {1} à {2}	Appointment no. {0} • Arrived on {1} at {2}	الموعد رقم {0} • الوصول يوم {1} على الساعة {2}
+RDV n° {0} • {1} • {2} • Créneau du {3}	Appointment no. {0} • {1} • {2} • Slot: {3}	الموعد رقم {0} • {1} • {2} • التوقيت: {3}
 Recettes	Revenue	المداخيل
 recettes	revenue	مداخيل
 Rechercher	Search	بحث
 Rechercher (numéro, nom ou CIN du patient)	Search (patient number, name or ID)	بحث (رقم المريض أو اسمه أو بطاقته)
 Rechercher un patient (nom, téléphone, CIN…)	Search a patient (name, phone, ID…)	البحث عن مريض (الاسم، الهاتف، البطاقة…)
 Rechercher un produit ou un fournisseur	Search a product or a supplier	البحث عن منتج أو مورّد
+Recherchez un dossier existant par nom ou prénom.	Search for an existing record by first or last name.	ابحث عن ملف موجود بالاسم أو اللقب.
 Remarque (facultative)	Remark (optional)	ملاحظة (اختيارية)
 Remarque facultative, {0} caractères au plus.	Optional remark, {0} characters at most.	ملاحظة اختيارية، {0} حرفًا على الأكثر.
+Remarques (facultatif)	Remarks (optional)	ملاحظات (اختياري)
 Rendez-vous	Appointments	المواعيد
 Rendez-vous du	Appointments on	مواعيد يوم
+Rendez-vous du jour	Today's appointments	مواعيد اليوم
+Rendez-vous du patient ({0})	Patient's appointments ({0})	مواعيد المريض ({0})
+Rendez-vous enregistré pour {0}.	Appointment saved for {0}.	تم حفظ الموعد لـ {0}.
+Rendez-vous indisponibles. Réessayez.	Appointments unavailable. Try again.	المواعيد غير متاحة. حاول من جديد.
 Rendez-vous introuvable	Appointment not found	الموعد غير موجود
 Rendez-vous introuvable.	Appointment not found.	الموعد غير موجود.
+Rendez-vous invalide	Invalid appointment	موعد غير صالح
 Rendez-vous n° {0}	Appointment no. {0}	الموعد رقم {0}
+Rendez-vous obligatoire	Appointment required	الموعد إلزامي
+Rendez-vous • {0}	Appointments • {0}	المواعيد • {0}
 Renvoyer aussi aux patients déjà rappelés	Also resend to patients already reminded	إعادة الإرسال أيضًا للمرضى الذين تم تذكيرهم
 Ressource introuvable dans le classpath : {0}	Resource not found in the classpath: {0}	المورد غير موجود في classpath: {0}
 Ressource introuvable: {0}	Resource not found: {0}	المورد غير موجود: {0}
 Reste dû	Balance due	الباقي المستحق
 Reste dû :	Balance due:	الباقي المستحق:
+Reste à payer	Balance due	الباقي للأداء
+Retirer cette indisponibilité ? Les rendez-vous sont conservés.	Remove this unavailability? Appointments are kept.	إزالة فترة الغياب هذه؟ تبقى المواعيد محفوظة.
 Retirer de la liste	Remove from the list	إزالة من القائمة
 Retirer du stock {0} {1} périmé(s) de « {2} » ?	Remove {0} expired {1} of “{2}” from stock?	سحب {0} {1} منتهية الصلاحية من «{2}» من المخزون؟
 Retirer la ligne	Remove row	حذف السطر
+Retirer le blocage	Remove the block	إزالة الحجز
 Retirer le produit	Remove product	سحب المنتج
 Retirer les lots périmés	Remove expired batches	سحب الدفعات المنتهية
 Retirer les périmés	Remove expired	سحب المنتهية
 Retirer « {0} » de la liste des produits ?	Remove “{0}” from the product list?	إزالة «{0}» من قائمة المنتجات؟
+Retour / Annuler	Back / Cancel	رجوع / إلغاء
+Retour au rendez-vous	Back to the appointment	الرجوع إلى الموعد
 Retour aux patients	Back to patients	العودة إلى المرضى
+Retour aux rendez-vous	Back to appointments	الرجوع إلى المواعيد
+Retour à la file	Back to the list	الرجوع إلى القائمة
+Retour à l’accueil	Back to check-in	الرجوع إلى الاستقبال
 Retrait périmé	Expired removal	سحب منتهي الصلاحية
 Rupture	Out of stock	نفاد
 Ruptures	Out of stock	حالات النفاد
@@ -681,23 +992,31 @@ Saisie en cours	Entry in progress	إدخال جارٍ
 Saisissez le montant.	Enter the amount.	أدخل المبلغ.
 Saisissez une date au format JJ/MM/AAAA ou utilisez le calendrier	Enter a date as DD/MM/YYYY or use the calendar	أدخل تاريخًا بصيغة يي/شش/سسسس أو استعمل التقويم
 Saisissez votre login et votre mot de passe.	Enter your username and password.	أدخل اسم المستخدم وكلمة المرور.
+Salle d’attente	Waiting room	قاعة الانتظار
+Samedi	Saturday	السبت
+samedi	Saturday	السبت
+Sans RDV	Walk-in	بدون موعد
 Sans rendez-vous	Walk-in	بدون موعد
 Schéma dentaire	Dental chart	مخطط الأسنان
 Schéma dentaire du patient • cliquez sur une dent pour l'ouvrir en 3D	Patient's dental chart • click a tooth to open it in 3D	مخطط أسنان المريض • انقر على سن لفتحها بالأبعاد الثلاثية
 Se connecter	Sign in	دخول
 Secrétaire	Secretary	السكرتيرة
 secrétaire	secretary	السكرتيرة
+Semaine	Week	الأسبوع
 Session expirée : reconnectez-vous.	Session expired: sign in again.	انتهت الجلسة: سجّل الدخول من جديد.
 Seuil	Threshold	الحد
 Seuil d'alerte : « à commander » à partir de ce stock	Alert threshold: “to order” from this stock level	حد التنبيه: «للطلب» ابتداءً من هذا المخزون
+Seul le médecin de la consultation peut émettre son ordonnance.	Only the consultation's doctor can issue its prescription.	الطبيب المعالج وحده يمكنه إصدار الوصفة.
 Seul le médecin qui a ouvert la consultation peut la modifier	Only the doctor who opened the consultation can edit it	وحده الطبيب الذي فتح الاستشارة يمكنه تعديلها
 Seul le médecin qui a rédigé ce certificat peut l'annuler.	Only the doctor who wrote this certificate can cancel it.	وحده الطبيب الذي حرّر هذه الشهادة يمكنه إلغاؤها.
 Sexe	Sex	الجنس
 simplement organisé.	simply organized.	بتنظيم بسيط.
 Situation financière	Financial status	الوضعية المالية
 Situation financière des patients	Patients' financial status	الوضعية المالية للمرضى
+Situation financière mise à jour	Financial status updated	تم تحديث الوضعية المالية
 SMS simulés (démonstration : aucun SMS réel n'est envoyé)	Simulated SMS (demo: no real SMS is sent)	رسائل نصية تجريبية (عرض: لا تُرسَل أي رسالة حقيقية)
 Solde	Balance	الرصيد
+Solde du jour	Today's balance	رصيد اليوم
 Solde global	Overall balance	الرصيد الإجمالي
 Son historique est conservé.	Its history is kept.	يُحتفظ بسجله.
 Sortie	Exit	إخراج
@@ -705,6 +1024,10 @@ Sortie de stock –	Stock exit –	إخراج من المخزون –
 Sous-total	Subtotal	المجموع الجزئي
 Statut	Status	الحالة
 Statut :	Status:	الحالة:
+Statut : {0}	Status: {0}	الحالة: {0}
+Statut hors salle d’attente	Status outside the waiting room	حالة خارج قاعة الانتظار
+Statut initial : En salle d’attente	Initial status: In the waiting room	الحالة الأولية: في قاعة الانتظار
+Statuts des rendez-vous	Appointment statuses	حالات المواعيد
 Stock	Stock	المخزون
 Stock des produits	Product stock	مخزون المنتجات
 Stock utilisable	Usable stock	المخزون القابل للاستعمال
@@ -728,26 +1051,40 @@ Sélectionner le sexe	Select sex	اختر الجنس
 Sélectionner le type	Select type	اختر النوع
 Sélectionner une valeur	Select a value	اختر قيمة
 Sélectionnez d'abord une ligne du tableau	Select a table row first	حدّد سطرًا من الجدول أولًا
+Sélectionnez un médecin.	Select a doctor.	اختر طبيبًا.
+Sélectionnez un patient	Select a patient	اختر مريضًا
+Sélectionnez un patient et un médecin.	Select a patient and a doctor.	اختر مريضًا وطبيبًا.
+Sélectionnez un rendez-vous dans la liste ou le calendrier.	Select an appointment in the list or the calendar.	اختر موعدًا من القائمة أو الأجندة.
+Sélectionnez un rendez-vous du jour.	Select one of today's appointments.	اختر أحد مواعيد اليوم.
 Sélectionnez une facture.	Select an invoice.	حدّد فاتورة.
 Tableau de bord	Dashboard	لوحة القيادة
 Tarif	Price	السعر
-Tarif (MAD) *	Price (MAD) *	السعر (درهم) *
+Tarif (DH) *	Price (DH) *	السعر (درهم) *
 Tarif trop élevé	Price too high	السعر مرتفع جدًا
 Terminé	Done	منتهٍ
+Terminés	Completed	المنتهية
+Terminés aujourd’hui	Completed today	المنتهية اليوم
 Titre	Title	العنوان
 Titre *	Title *	العنوان *
+Today	Today	اليوم
 Total	Total	المجموع
-Total : 0,00 MAD	Total: 0.00 MAD	المجموع: 0,00 درهم
+Total : 0,00 DH	Total: 0.00 DH	المجموع: 0,00 درهم
 Total : {0}	Total: {0}	المجموع: {0}
 Total des charges de la période	Total expenses for the period	مجموع مصاريف الفترة
 Total du cabinet	Clinic total	مجموع العيادة
+TOTAL ENCAISSÉ	TOTAL RECEIVED	مجموع المداخيل
 Total facturé	Total invoiced	مجموع المفوتر
 Total global des patients actifs, indépendamment de la période.	Overall total of active patients, regardless of the period.	المجموع الكلي للمرضى النشطين، بغض النظر عن الفترة.
 Total payé	Total paid	مجموع المدفوع
 Total payé :	Total paid:	مجموع المدفوع:
 Tourner la dent pour voir la face {0}	Turn the tooth to see the {0} surface	أدر السن لرؤية السطح {0}
+Tous les médecins	All doctors	كل الأطباء
+Tous les rendez-vous	All appointments	كل المواعيد
 Tous les types	All types	كل الأنواع
+Tout marquer comme lu	Mark all as read	تحديد الكل كمقروء
+Toute la journée	All day	طوال اليوم
 Toutes les catégories	All categories	كل الفئات
+Toutes les dates	All dates	كل التواريخ
 Toutes les priorités	All priorities	كل الأولويات
 Traitement de canal (molaire)	Root canal treatment (molar)	علاج قناة الجذر (ضرس)
 Traitement en cours	Ongoing treatment	علاج جارٍ
@@ -757,9 +1094,13 @@ Type	Type	النوع
 Type de certificat *	Certificate type *	نوع الشهادة *
 Type médical *	Medical type *	النوع الطبي *
 Tél. urgence	Emergency phone	هاتف الطوارئ
+Tél. {0}	Tel. {0}	الهاتف: {0}
+Tél. {0} • {1}	Tel. {0} • {1}	الهاتف: {0} • {1}
 Téléphone	Phone	الهاتف
+Téléphone *	Phone *	الهاتف *
 Téléphone d'urgence	Emergency phone	هاتف الطوارئ
 Téléphone du contact	Contact phone	هاتف جهة الاتصال
+Téléphone invalide : 10 chiffres, par exemple 05 37 12 34 56.	Invalid phone number: 10 digits, for example 05 37 12 34 56.	رقم هاتف غير صالح: 10 أرقام، مثل 05 37 12 34 56.
 Un acte porte déjà ce libellé	A procedure already has this label	يوجد إجراء يحمل هذه التسمية
 Un certificat annulé ne peut pas être imprimé.	A cancelled certificate cannot be printed.	لا يمكن طباعة شهادة ملغاة.
 Un identifiant d'antécédent est invalide	A history item ID is invalid	معرّف سابقة غير صالح
@@ -768,6 +1109,7 @@ Une consultation clôturée ne peut plus être modifiée (elle servira à la fac
 Une consultation existe déjà pour ce rendez-vous	A consultation already exists for this appointment	توجد استشارة لهذا الموعد
 Une dent doit être précisée	A tooth must be given	يجب تحديد سن
 Une facture existe déjà pour la consultation n° {0}.	An invoice already exists for consultation no. {0}.	توجد فاتورة للاستشارة رقم {0}.
+Une ordonnance contient au plus {0} médicaments.	A prescription contains at most {0} medicines.	تحتوي الوصفة على {0} أدوية كحد أقصى.
 Unité * (carpule, boîte, flacon, paquet…)	Unit * (cartridge, box, bottle, pack…)	الوحدة * (خرطوشة، علبة، قارورة، رزمة…)
 Utilisateur introuvable (id {0}).	User not found (id {0}).	المستخدم غير موجود (المعرّف {0}).
 Utilisateurs	Users	المستخدمون
@@ -777,12 +1119,16 @@ Validation de la transaction impossible	Could not commit the transaction	تعذ�
 Valide	Valid	صالحة
 Validee	Closed	مغلقة
 Variables : {0}	Variables: {0}	المتغيرات: {0}
+Vendredi	Friday	الجمعة
+vendredi	Friday	الجمعة
 Vestibulaire	Buccal	دهليزية
 vestibulaire	buccal	دهليزية
 Vide = tarif du catalogue ({0})	Empty = catalog price ({0})	فارغ = سعر الدليل ({0})
 Ville	City	المدينة
+Ville *	City *	المدينة *
 Virement	Bank transfer	تحويل بنكي
 Voir le profil	View profile	عرض الملف الشخصي
+Voir ma salle d’attente	View my waiting room	عرض قاعة انتظاري
 Votre cabinet.	Your clinic.	عيادتك.
 Votre compte médecin est désactivé : reconnectez-vous.	Your doctor account is disabled: sign in again.	حسابك كطبيب معطّل: سجّل الدخول من جديد.
 Votre identifiant	Your username	اسم المستخدم الخاص بك
@@ -793,30 +1139,47 @@ Vous ne pouvez pas désactiver votre propre compte.	You cannot disable your own 
 Vue 3/4	3/4 view	منظر 3/4
 Vue 3D indisponible sur ce poste.	3D view unavailable on this computer.	العرض ثلاثي الأبعاد غير متاح على هذا الجهاز.
 Vue d’ensemble de l’activité du cabinet	Overview of the clinic's activity	نظرة عامة على نشاط العيادة
+Vérification du créneau…	Checking the slot…	جارٍ التحقق من الموعد…
+Vérification du rendez-vous…	Checking the appointment…	جارٍ التحقق من الموعد…
+Vérification et enregistrement…	Checking and saving…	جارٍ التحقق والحفظ…
+Vérifiez l’arrivée du jour, l’ordre de passage et vos disponibilités dans la salle d’attente.	Check today's arrival, the order and your availability in the waiting room.	تحقق من الوصول اليوم ومن الترتيب ومن أوقاتك في قاعة الانتظار.
+Week	Week	الأسبوع
 WhatsApp	WhatsApp	واتساب
 WhatsApp est ouvert pour {0} avec le message déjà écrit.	WhatsApp is open for {0} with the message already written.	فُتح واتساب لـ {0} والرسالة مكتوبة مسبقًا.
 WhatsApp ou SMS, au choix pour chaque patient • rendez-vous planifiés ou confirmés • {0}	WhatsApp or SMS, chosen per patient • planned or confirmed appointments • {0}	واتساب أو رسالة نصية حسب كل مريض • مواعيد مبرمجة أو مؤكدة • {0}
+Year	Year	السنة
 {0} (pas un portable)	{0} (not a mobile)	{0} (ليس هاتفًا محمولًا)
 {0} (périmé)	{0} (expired)	{0} (منتهي الصلاحية)
+{0} ({1} DH)	{0} ({1} DH)	{0} ({1} درهم)
 {0} ({1} j)	{0} ({1} d)	{0} ({1} يوم)
-{0} ({1} MAD)	{0} ({1} MAD)	{0} ({1} درهم)
 {0} : classe introuvable « {1} » (faute de frappe ou mauvais package ?)	{0}: class “{1}” not found (typo or wrong package?)	{0}: الصنف «{1}» غير موجود (خطأ مطبعي أو حزمة خاطئة؟)
 {0} : {1} caractères maximum.	{0}: {1} characters maximum.	{0}: {1} حرفًا كحد أقصى.
 {0} : {1} est une interface ou une classe abstraite. Indiquez la classe d'implémentation.	{0}: {1} is an interface or an abstract class. Give the implementation class.	{0}: {1} واجهة أو صنف مجرد. حدّد صنف التنفيذ.
+{0} : {1} à facturer (consultation n° {2}, {3}).	{0}: {1} to invoice (consultation no. {2}, {3}).	{0}: {1} للفوترة (الاستشارة رقم {2}، {3}).
 {0} a déjà été rappelé(e) le {1} par {2} ({3}). Cochez « Renvoyer » pour envoyer un nouveau rappel.	{0} was already reminded on {1} by {2} ({3}). Tick “Resend” to send a new reminder.	تم تذكير {0} في {1} من طرف {2} ({3}). حدّد «إعادة الإرسال» لإرسال تذكير جديد.
+{0} a réglé {1} ({2}). Reste dû : {3}.	{0} paid {1} ({2}). Balance due: {3}.	أدى {0} مبلغ {1} ({2}). الباقي: {3}.
 {0} acte(s) réalisé(s)	{0} procedure(s) performed	{0} إجراء منجز
 {0} acte(s), du plus récent au plus ancien.	{0} procedure(s), newest first.	{0} إجراء، من الأحدث إلى الأقدم.
+{0} appelle {1} : faites entrer le patient.	{0} is calling {1}: please send the patient in.	{0} ينادي على {1}: أدخلوا المريض.
 {0} caractères • {1} SMS	{0} characters • {1} SMS	{0} حرفًا • {1} رسالة نصية
 {0} certificat(s) dont {1} annulé(s)	{0} certificate(s), {1} cancelled	{0} شهادة، منها {1} ملغاة
 {0} certificat(s){1}	{0} certificate(s){1}	{0} شهادة{1}
+{0} DH	{0} DH	{0} درهم
 {0} doit avoir exactement un constructeur public (trouvé : {1})	{0} must have exactly one public constructor (found: {1})	يجب أن يكون لـ {0} مُنشئ عام واحد بالضبط (الموجود: {1})
+{0} encaissement(s)	{0} receipt(s)	{0} عملية أداء
 {0} enregistrée : {1} {2} de « {3} » en stock.	{0} saved: {1} {2} of “{3}” in stock.	تم حفظ {0}: {1} {2} من «{3}» في المخزون.
 {0} enregistrée pour le patient « {1} ».	{0} saved for patient “{1}”.	تم حفظ {0} للمريض «{1}».
+{0} est en salle d'attente (rendez-vous de {1}).	{0} is in the waiting room ({1} appointment).	{0} في قاعة الانتظار (موعد الساعة {1}).
+{0} est en salle d'attente (sans rendez-vous).	{0} is in the waiting room (walk-in).	{0} في قاعة الانتظار (بدون موعد).
 {0} est obligatoire.	{0} is required.	{0} إلزامي.
+{0} h {1}	{0} h {1}	{0} س {1}
 {0} inférieure droite	{0}, lower right	{0} (سفلية يمنى)
 {0} inférieure gauche	{0}, lower left	{0} (سفلية يسرى)
 {0} j · {1} → {2}	{0} d · {1} → {2}	{0} يوم · {1} → {2}
-{0} MAD	{0} MAD	{0} درهم
+{0} min	{0} min	{0} د
+{0} non lue(s)	{0} unread	{0} غير مقروءة
+{0} pour ce rendez-vous ?	{0} for this appointment?	{0} لهذا الموعد؟
+{0} RDV à déplacer	{0} appointment(s) to move	{0} موعد (مواعيد) يجب نقلها
 {0} rendez-vous en attente	{0} appointment(s) waiting	{0} موعد في الانتظار
 {0} rendez-vous · {1} patient(s) reçu(s) · {2}	{0} appointment(s) · {1} patient(s) seen · {2}	{0} موعد · {1} مريض مستقبَل · {2}
 {0} rendez-vous, dont {1} déjà rappelé(s)	{0} appointment(s), {1} already reminded	{0} موعد، منها {1} تم التذكير بها
@@ -829,20 +1192,33 @@ WhatsApp ou SMS, au choix pour chaque patient • rendez-vous planifiés ou conf
 {0} {1} (+{2} périmé)	{0} {1} (+{2} expired)	{0} {1} (+{2} منتهية الصلاحية)
 {0} · {1} le {2} par {3}	{0} · {1} on {2} by {3}	{0} · {1} في {2} من طرف {3}
 {0} · {1} le {2} à {3} par {4}	{0} · {1} on {2} at {3} by {4}	{0} · {1} في {2} على الساعة {3} من طرف {4}
+{0} · {1} · né(e) le {2}	{0} · {1} · born {2}	{0} · {1} · تاريخ الميلاد {2}
+{0} — Rendez-vous	{0} — Appointments	{0} — المواعيد
+{0} • Accueil du cabinet	{0} • Clinic reception	{0} • استقبال العيادة
 {0} • {1} {2} utilisable(s), seuil {3}	{0} • {1} {2} usable, threshold {3}	{0} • {1} {2} قابلة للاستعمال، الحد {3}
 {0} • {1} {2} utilisable(s), seuil {3} • {4}	{0} • {1} {2} usable, threshold {3} • {4}	{0} • {1} {2} قابلة للاستعمال، الحد {3} • {4}
 {0}. Non envoyés : {1}	{0}. Not sent: {1}	{0}. غير مُرسلة: {1}
 « {0} » a été retiré de la liste des produits.	“{0}” was removed from the product list.	تمت إزالة «{0}» من قائمة المنتجات.
 « {0} » retiré de la liste.	“{0}” removed from the list.	تمت إزالة «{0}» من القائمة.
 À commander	To order	للطلب
+À créer	To create	يجب إنشاؤها
+À DÉPLACER : le médecin est indisponible sur ce créneau.	TO MOVE: the doctor is unavailable at this time.	يجب النقل: الطبيب غير متاح في هذه الفترة.
+À DÉPLACER • {0}	TO MOVE • {0}	يجب النقل • {0}
 À extraire	To extract	للقلع
+À facturer	To invoice	للفوترة
+À jour	Paid up	مسوّى
+à l'instant	just now	الآن
 À surveiller	To monitor	للمراقبة
+À vérifier	To check	للتحقق
+À vérifier ({0})	To check ({0})	للتحقق ({0})
 Âge	Age	العمر
 Âge en années	Age in years	العمر بالسنوات
 Échec	Failed	فشل
 échec	failed	فشل
+Échec de la synchronisation • Vérifie MySQL (données non actualisées).	Update failed • Check MySQL (data not refreshed).	فشل التحديث • تحقق من MySQL (بيانات غير محدثة).
 Échec de la transaction JDBC	JDBC transaction failed	فشلت معاملة JDBC
 Élevée	High	مرتفعة
+Émettre l'ordonnance	Issue the prescription	إصدار الوصفة
 État	Status	الحالة
 État : {0}	Status: {0}	الحالة: {0}
 État de la dent	Tooth status	حالة السن

@@ -10,6 +10,7 @@ public record RdvOptionDto(Long id, LocalDateTime debut, String statut) {
 
     @Override
     public String toString() {
-        return "RDV du " + debut.format(FORMAT) + " (" + statut + ")";
+        String etat = "EN_COURS".equals(statut) ? "en cours" : "ARRIVE".equals(statut) ? "patient arrivé" : statut;
+        return "RDV du " + debut.format(FORMAT) + " (" + etat + ")";
     }
 }

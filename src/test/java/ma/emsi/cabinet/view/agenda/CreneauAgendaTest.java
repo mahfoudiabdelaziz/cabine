@@ -76,4 +76,26 @@ class CreneauAgendaTest {
         assertThrows(IllegalArgumentException.class,
                 () -> CreneauAgenda.lire("06/01/2027 11:00", "06/01/2027 10:00"));
     }
+
+    @Test
+    void leNouveauRendezVousRespecteLesHorairesDuCabinet() {
+        var semaine = java.util.EnumSet.range(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY);
+        var cabinet = new CreneauAgenda.Reglages(LocalTime.of(9, 0), LocalTime.of(18, 0), semaine, java.time.Duration.ofMinutes(45));
+        LocalDate vendredi = LocalDate.of(2027, 1, 8);
+
+        var matin = CreneauAgenda.proposer(vendredi, vendredi.atTime(9, 40), cabinet);
+        assertEquals(vendredi.atTime(10, 0), matin.debut());
+        assertEquals(vendredi.atTime(10, 45), matin.fin(), "durée choisie par l'administrateur");
+
+        var avantLouverture = CreneauAgenda.proposer(vendredi, vendredi.atTime(6, 10), cabinet);
+        assertEquals(vendredi.atTime(9, 0), avantLouverture.debut());
+
+        var leSoir = CreneauAgenda.proposer(vendredi, vendredi.atTime(17, 5), cabinet);
+        assertEquals(vendredi.plusDays(3).atTime(9, 0), leSoir.debut(), "fermé le week-end : lundi à l'ouverture");
+
+        var samediAffiche = CreneauAgenda.proposer(vendredi.plusDays(1), vendredi.atTime(10, 0), cabinet);
+        assertEquals(vendredi.plusDays(3).atTime(9, 0), samediAffiche.debut());
+        assertEquals(LocalTime.of(23, 0), CreneauAgenda.proposer(null, vendredi.atTime(22, 15),
+                CreneauAgenda.Reglages.PAR_DEFAUT).debut().toLocalTime(), "sans cabinet configuré : pas de limite");
+    }
 }

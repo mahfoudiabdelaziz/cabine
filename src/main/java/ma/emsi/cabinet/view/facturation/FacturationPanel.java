@@ -53,14 +53,14 @@ public class FacturationPanel extends JPanel {
         tableFactures.setFillsViewportHeight(true);
         tableFactures.setAutoCreateRowSorter(true);
         tableFactures.getSelectionModel().addListSelectionListener(e -> majBoutons());
-        alignerADroite(tableFactures, 4, 5, 6);
-        largeurs(tableFactures, 190, 90, 190, 95, 105, 105, 105, 140);
+        Ui.aDroite(tableFactures, 4, 5, 6);
+        Ui.largeurs(tableFactures, 168, 98, 150, 108, 102, 98, 98, 158);
         tableFactures.getColumnModel().getColumn(7).setCellRenderer(new EtatFacture());
         JTable tableSituations = new JTable(situations);
         tableSituations.setFillsViewportHeight(true);
         tableSituations.setAutoCreateRowSorter(true);
-        alignerADroite(tableSituations, 2, 3, 4, 5);
-        largeurs(tableSituations, 210, 75, 120, 120, 120, 125, 130);
+        Ui.aDroite(tableSituations, 2, 3, 4, 5);
+        Ui.largeurs(tableSituations, 210, 75, 120, 120, 120, 125, 130);
         tableSituations.getColumnModel().getColumn(SituationTableModel.COLONNE_ETAT).setCellRenderer(new EtatFacture());
 
         onglets.addTab("Factures", new JScrollPane(tableFactures));
@@ -183,21 +183,6 @@ public class FacturationPanel extends JPanel {
         encaisser.setEnabled(selection);
         apercu.setEnabled(selection);
         supprimer.setEnabled(selection);
-    }
-
-    /** Les montants s'alignent à droite, comme sur une facture. */
-    private static void alignerADroite(JTable table, int... colonnes) {
-        javax.swing.table.DefaultTableCellRenderer droite = new javax.swing.table.DefaultTableCellRenderer();
-        droite.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        for (int colonne : colonnes) {
-            table.getColumnModel().getColumn(colonne).setCellRenderer(droite);
-        }
-    }
-
-    private static void largeurs(JTable table, int... largeurs) {
-        for (int i = 0; i < largeurs.length; i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(largeurs[i]);
-        }
     }
 
     /** Statut en couleur : vert si tout est réglé, orange s'il reste une action, rouge si rien n'est payé. */

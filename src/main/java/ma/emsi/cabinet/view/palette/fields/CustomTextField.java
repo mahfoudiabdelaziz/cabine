@@ -13,6 +13,8 @@ public class CustomTextField extends JTextField {
     private int arcWidth = 20; // Largeur des coins arrondis
     private int arcHeight = 20; // Hauteur des coins arrondis
     private Color borderColor = new Color(100, 150, 255); // Couleur de la bordure
+    private Color focusColor; // Couleur de la bordure pendant la saisie (null : la même)
+    private Color normalBorderColor; // Bordure sans erreur, pour garder le rouge d'une erreur pendant la saisie
     private Color backgroundColor = new Color(240, 240, 240); // Couleur de fond
     private Color gainColor = new Color(7, 28, 73); // Couleur du texte au focus
     private Color lostColor = Color.GRAY; // Couleur du texte hors focus
@@ -84,14 +86,18 @@ public class CustomTextField extends JTextField {
     }
 
     private void drawBorder(Graphics2D g2) {
-        g2.setColor(borderColor);
+        boolean saisie = focusColor != null && isFocusOwner() && borderColor.equals(normalBorderColor);
+        g2.setColor(saisie ? focusColor : borderColor);
         g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arcWidth, arcHeight);
     }
 
     private void drawHint(Graphics2D g2) {
         g2.setColor(lostColor);
         g2.setFont(lostFont);
-        g2.drawString(hint, getInsets().left, getHeight() / 2 + g2.getFontMetrics().getAscent() / 2 - 3);
+        FontMetrics mesures = g2.getFontMetrics();
+        int x = getComponentOrientation().isLeftToRight() ? getInsets().left
+                : getWidth() - getInsets().right - mesures.stringWidth(hint);
+        g2.drawString(hint, x, (getHeight() - mesures.getHeight()) / 2 + mesures.getAscent());
     }
 
     // Méthodes pour configurer les propriétés dynamiquement
@@ -143,6 +149,11 @@ public class CustomTextField extends JTextField {
 
     public void setArcHeight(int arcHeight) {
         this.arcHeight = arcHeight;
+    }
+
+    public void setFocusColor(Color focusColor) {
+        this.focusColor = focusColor;
+        this.normalBorderColor = borderColor;
     }
 
     public Color getBorderColor() {

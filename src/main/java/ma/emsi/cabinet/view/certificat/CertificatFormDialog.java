@@ -109,7 +109,7 @@ public class CertificatFormDialog extends JDialog {
         JPanel p = new JPanel(new GridLayout(2, 1, 0, 2));
         p.setOpaque(false);
         JLabel titre = new JLabel("Nouveau certificat", Theme.symbol(Symbol.CERTIFICATE, 24, Charte.PRIMAIRE),
-                JLabel.LEFT);
+                JLabel.LEADING);
         titre.setFont(Charte.gras(20));
         titre.setIconTextGap(10);
         JLabel detail = new JLabel("Daté du " + LocalDate.now().format(DATE) + ", à votre nom.");

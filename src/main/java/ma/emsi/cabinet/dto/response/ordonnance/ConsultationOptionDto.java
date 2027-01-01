@@ -11,6 +11,6 @@ public record ConsultationOptionDto(long idConsultation, String nomPatient, Loca
     @Override
     public String toString() {
         return "N° " + idConsultation + " — " + (date == null ? "" : date.format(FORMAT)) + " — " + nomPatient
-                + " (" + statut + ")";
+                + ("VALIDEE".equals(statut) ? " (clôturée)" : " (en cours)");
     }
 }

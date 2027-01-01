@@ -48,6 +48,7 @@ import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.dentaire.ChoixDentDialog;
 import ma.emsi.cabinet.view.model.consultation.ConsultationTables;
 import ma.emsi.cabinet.view.model.consultation.LignesTableModel;
+import ma.emsi.cabinet.view.theme.WrapLayout;
 
 /**
  * Onglet « Consultations » : historique du patient à gauche, consultation ouverte à droite.
@@ -82,12 +83,12 @@ class DossierConsultationsView extends JPanel {
     private final JComboBox<RdvOptionDto> rdv = new JComboBox<>(modeleRdv);
     private final JLabel infoRdv = new JLabel(" ");
     private long versionFormulaire;
-    private final JTextArea observation = new JTextArea(4, 40);
+    private final JTextArea observation = new JTextArea(3, 40);
     private final JScrollPane defilementObservation = new JScrollPane(observation);
     private final LignesTableModel<InterventionDto> modeleLignes = ConsultationTables.interventions();
     private final JTable tableLignes = new JTable(modeleLignes);
     private final JButton retirer = new JButton("Retirer la ligne");
-    private final JLabel total = new JLabel("Total : 0,00 MAD");
+    private final JLabel total = new JLabel("Total : 0,00 DH");
     private final DefaultComboBoxModel<ActeDto> modeleActes = new DefaultComboBoxModel<>();
     private final JComboBox<ActeDto> acte = new JComboBox<>(modeleActes);
     private final JTextField dent = new JTextField(4);
@@ -119,14 +120,15 @@ class DossierConsultationsView extends JPanel {
         setLayout(new BorderLayout());
         setOpaque(false);
 
-        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, construireHistorique(), construireFormulaire());
-        split.setResizeWeight(0.4);
-        // 40 % historique / 60 % consultation, calculé quand l'écran s'affiche (la fenêtre a alors sa vraie taille)
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, construireHistorique(),
+                Ui.defilant(construireFormulaire()));
+        split.setResizeWeight(0.42);
+        // 42 % historique / 58 % consultation, calculé quand l'écran s'affiche (la fenêtre a alors sa vraie taille)
         split.addHierarchyListener(e -> {
             if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && split.isShowing()
                     && !diviseurPlace) {
                 diviseurPlace = true;
-                javax.swing.SwingUtilities.invokeLater(() -> split.setDividerLocation(0.4));
+                javax.swing.SwingUtilities.invokeLater(() -> split.setDividerLocation(0.42));
             }
         });
         split.setBorder(null);
@@ -144,7 +146,9 @@ class DossierConsultationsView extends JPanel {
         tableHistorique.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tableHistorique.setFillsViewportHeight(true);
         tableHistorique.setRowHeight(32);
-        ConsultationTables.largeurs(tableHistorique, 110, 125, 40, 100, 70);
+        tableHistorique.setFont(tableHistorique.getFont().deriveFont(13f));
+        ConsultationTables.largeurs(tableHistorique, 94, 132, 104, 82);
+        Ui.aDroite(tableHistorique, 2);
         tableHistorique.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && !chargementHistorique && tableHistorique.getSelectedRow() >= 0) {
                 ouvrir(modeleHistorique.getLigne(tableHistorique.getSelectedRow()).id());
@@ -192,6 +196,7 @@ class DossierConsultationsView extends JPanel {
                 return super.getListCellRendererComponent(liste, texte, index, choisi, focus);
             }
         });
+        rdv.setPrototypeDisplayValue(new RdvOptionDto(0L, LocalDateTime.of(2026, 12, 30, 10, 30), "ARRIVE"));
         infoRdv.setForeground(Color.GRAY);
         JPanel ligneRdv = ligneGauche();
         ligneRdv.add(rdv);
@@ -210,10 +215,11 @@ class DossierConsultationsView extends JPanel {
         tableLignes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tableLignes.setFillsViewportHeight(true);
         tableLignes.setRowHeight(32);
-        ConsultationTables.largeurs(tableLignes, 260, 60, 45, 110, 110);
+        ConsultationTables.largeurs(tableLignes, 240, 64, 50, 112, 112);
+        Ui.aDroite(tableLignes, 3, 4);
         tableLignes.getSelectionModel().addListSelectionListener(e -> majBoutons());
         JScrollPane defilementLignes = new JScrollPane(tableLignes);
-        defilementLignes.setPreferredSize(new java.awt.Dimension(500, 140));
+        defilementLignes.setPreferredSize(new java.awt.Dimension(300, 130));
         formulaire.add(defilementLignes, BorderLayout.CENTER);
         p = colonne();
 
@@ -237,7 +243,7 @@ class DossierConsultationsView extends JPanel {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> liste, Object valeur,
                     int index, boolean choisi, boolean focus) {
-                Object texte = valeur instanceof ActeDto a ? a.libelle() + "  (" + ConsultationTables.mad(a.prixBase()) + ")" : valeur;
+                Object texte = valeur instanceof ActeDto a ? a.libelle() + "  (" + ConsultationTables.montant(a.prixBase()) + ")" : valeur;
                 return super.getListCellRendererComponent(liste, texte, index, choisi, focus);
             }
         });
@@ -246,7 +252,9 @@ class DossierConsultationsView extends JPanel {
         saisie.add(acte);
         p.add(Box.createVerticalStrut(6));
         p.add(saisie);
-        saisie = ligneGauche();                      // deuxième ligne : reste lisible sur un petit écran
+        saisie = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 4));      // passe à la ligne sur un petit écran
+        saisie.setOpaque(false);
+        saisie.setAlignmentX(LEFT_ALIGNMENT);
         saisie.add(new JLabel("Dent"));
         saisie.add(dent);
         if (schemaDentaire != null) {               // la dent se choisit d'un clic dans le schéma du patient
@@ -522,7 +530,7 @@ class DossierConsultationsView extends JPanel {
         String obs = observation.getText();
         erreurs.executer(cloturer, () -> controller.enregistrerEtCloturer(id, d, obs), cloturee -> {
             afficher(cloturee);
-            erreurs.succes("Consultation clôturée : " + ConsultationTables.mad(cloturee.total()) + ".");
+            erreurs.succes("Consultation clôturée : " + ConsultationTables.montant(cloturee.total()) + ".");
             rechargerHistorique(id);
         });
     }
@@ -600,14 +608,14 @@ class DossierConsultationsView extends JPanel {
     private void majTotal() {
         BigDecimal somme = modeleLignes.getLignes().stream()
                 .map(InterventionDto::sousTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
-        total.setText("Total : " + ConsultationTables.mad(somme));
+        total.setText("Total : " + ConsultationTables.montant(somme));
     }
 
     /** Affiche le tarif du catalogue comme indication dans le champ prix (vide = tarif appliqué). */
     private void proposerTarif() {
         ActeDto a = (ActeDto) acte.getSelectedItem();
         prix.setText("");
-        prix.setToolTipText(a == null ? null : "Vide = tarif du catalogue (" + ConsultationTables.mad(a.prixBase()) + ")");
+        prix.setToolTipText(a == null ? null : "Vide = tarif du catalogue (" + ConsultationTables.montant(a.prixBase()) + ")");
         dent.setToolTipText(a != null && a.localise() ? "Obligatoire pour cet acte : numéro FDI, ex : 36"
                 : "Facultatif : numéro FDI, ex : 36");
     }

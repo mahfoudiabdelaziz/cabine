@@ -8,6 +8,6 @@ public record ActeDto(Long id, String libelle, String categorie, BigDecimal prix
     /** Texte affiché dans la liste déroulante des actes. */
     @Override
     public String toString() {
-        return libelle + " (" + prixBase + " MAD)";
+        return libelle + " (" + prixBase + " DH)";
     }
 }

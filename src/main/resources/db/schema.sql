@@ -625,7 +625,7 @@ INSERT INTO acte (id, libelle, categorie, prix_base, localise) VALUES
     (6, 'Extraction simple',             'Chirurgie',   350.00, TRUE),
     (7, 'Couronne céramo-métallique',    'Prothèse',   2500.00, TRUE);
 
--- Historique : consultation clôturée de Sara Alami (dossier 1) par Dr Alami, 400 + 450 = 850 MAD
+-- Historique : consultation clôturée de Sara Alami (dossier 1) par Dr Alami, 400 + 450 = 850 DH
 INSERT INTO consultation (id, dossier_id, medecin_id, rdv_id, date_consultation, observation, statut, date_validation)
 VALUES (1, 1, 2, NULL, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR,
         'Tartre abondant, carie occlusale sur 36.', 'VALIDEE', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 640 MINUTE);
@@ -699,6 +699,12 @@ INSERT INTO medicaments (id_medicament, nom, forme, dosage) VALUES
     (7,  'Chlorhexidine',             'bain de bouche', '0,12 %'),
     (8,  'Acide hyaluronique',        'gel gingival',   NULL),
     (9,  'Fluorure de sodium',        'dentifrice',     '1450 ppm');
+-- Ordonnance de démonstration : consultation 1 (Sara Alami, Dr Alami)
+INSERT INTO ordonnances (id_ordonnance, numero, id_consultation, id_patient, id_medecin, date_emission, remarques) VALUES
+    (1, 'ORD-DEMO-0001', 1, 1, 2, CURRENT_DATE - INTERVAL 18 DAY, 'Éviter les aliments chauds pendant deux heures.');
+INSERT INTO ordonnance_medicaments (id_ordonnance, id_medicament, posologie, duree_jours, quantite) VALUES
+    (1, 5, '1 comprimé toutes les 6 heures en cas de douleur', 3, 1),
+    (1, 7, '1 bain de bouche matin et soir après le brossage', 7, 1);
 
 -- ----- 9. Certificats (Abdelaziz)
 INSERT INTO certificats (numero, type_certificat, id_patient, id_medecin, date_emission, date_debut, nombre_jours,

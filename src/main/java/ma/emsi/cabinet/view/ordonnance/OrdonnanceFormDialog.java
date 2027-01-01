@@ -30,7 +30,6 @@ import ma.emsi.cabinet.dto.response.ordonnance.OrdonnanceDetailsDto;
 import ma.emsi.cabinet.view.Ui;
 import ma.emsi.cabinet.view.model.ordonnance.LigneOrdonnanceTableModel;
 import ma.emsi.cabinet.view.model.ordonnance.LigneOrdonnanceTableModel.LigneSaisie;
-import ma.emsi.cabinet.view.theme.WrapLayout;
 
 /**
  * Formulaire « Nouvelle ordonnance » : choix de la consultation, ajout des médicaments, remarques.
@@ -96,24 +95,35 @@ public class OrdonnanceFormDialog extends JDialog {
     }
 
     private JComponent construireLignes() {
-        JPanel saisie = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 2));
-        saisie.setOpaque(false);
-        saisie.add(new JLabel("Médicament"));
-        saisie.add(medicament);
-        saisie.add(new JLabel("Posologie"));
-        saisie.add(posologie);
-        saisie.add(new JLabel("Jours"));
-        saisie.add(duree);
-        saisie.add(new JLabel("Qté"));
-        saisie.add(quantite);
+        // deux lignes : médicament, durée et quantité ; puis la posologie et le bouton
         JButton ajouter = new JButton("Ajouter");
         ajouter.addActionListener(e -> ajouterLigne());
-        saisie.add(ajouter);
+        JPanel saisie = new JPanel(new GridBagLayout());
+        saisie.setOpaque(false);
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new Insets(4, 4, 4, 4);
+        g.anchor = GridBagConstraints.WEST;
+        g.gridy = 0;
+        saisie.add(new JLabel("Médicament"), g);
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 1;
+        saisie.add(medicament, g);
+        g.fill = GridBagConstraints.NONE;
+        g.weightx = 0;
+        saisie.add(new JLabel("Jours"), g);
+        saisie.add(duree, g);
+        saisie.add(new JLabel("Qté"), g);
+        saisie.add(quantite, g);
+        g.gridy = 1;
+        saisie.add(new JLabel("Posologie"), g);
+        g.fill = GridBagConstraints.HORIZONTAL;
+        saisie.add(posologie, g);
+        g.gridwidth = 4;
+        saisie.add(ajouter, g);
 
         tableLignes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tableLignes.setFillsViewportHeight(true);
-        tableLignes.getColumnModel().getColumn(0).setPreferredWidth(230);
-        tableLignes.getColumnModel().getColumn(1).setPreferredWidth(260);
+        Ui.largeurs(tableLignes, 240, 280, 110, 90);
         JButton retirer = new JButton("Retirer la ligne");
         retirer.addActionListener(e -> {
             int ligne = tableLignes.getSelectedRow();

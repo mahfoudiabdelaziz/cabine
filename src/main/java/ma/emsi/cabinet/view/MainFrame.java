@@ -6,7 +6,9 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.awt.font.TextAttribute;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -135,10 +137,18 @@ public class MainFrame extends JFrame {
             centre.add(new JLabel("Aucun module autorisé pour ce rôle.", SwingConstants.CENTER), "vide");
             cartes.show(centre, "vide");
         }
-        setMinimumSize(new Dimension(1160, 740));
-        Dimension ecran = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
-        setSize(Math.min(1450, ecran.width), Math.min(900, ecran.height - 45));
+        dimensionner();
+    }
+
+    /** Taille adaptée à l'écran : sur un petit écran (ou un zoom Windows de 125 ou 150 %), la fenêtre est agrandie. */
+    private void dimensionner() {
+        Rectangle utile = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setMinimumSize(new Dimension(Math.min(1160, utile.width), Math.min(700, utile.height)));
+        setSize(Math.min(1450, utile.width), Math.min(900, utile.height));
         setLocationRelativeTo(null);
+        if (utile.width < 1600 || utile.height < 950) {
+            setExtendedState(MAXIMIZED_BOTH);
+        }
     }
 
     /**
@@ -211,6 +221,7 @@ public class MainFrame extends JFrame {
                 contexte.getBean(AccueilSansRdvController.class),
                 contexte.getBean(IndisponibiliteController.class),
                 contexte.getBean(ModificationRdvController.class),
+                contexte.getBean(CabinetController.class),
                 contexte.getBean(SessionService.class),
                 () -> naviguer(SALLE));
         ajouterModule("Agenda", agenda, () -> agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.AGENDA));
@@ -416,7 +427,7 @@ public class MainFrame extends JFrame {
                     this::ouvrirNotification, this::rafraichir));
         }
         droite.add(new ChoixLangue(this::rouvrirDansLaLangue));            // français, anglais, arabe
-        droite.add(new Pastille(libelleRole(utilisateur.role()), Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX));
+        droite.add(new Pastille(utilisateur.role().libelle(), Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX));
         JLabel avatar = new JLabel(Pictos.avatarDegrade(utilisateur.nomComplet(), 38));
         avatar.setToolTipText(utilisateur.nomComplet() + " (" + utilisateur.login() + ")");
         droite.add(avatar);
@@ -491,7 +502,7 @@ public class MainFrame extends JFrame {
         b.setIcon(Theme.symbol(iconeDuModule(nom), 19, Charte.TEXTE_DOUX));
         b.setIconTextGap(12);
         b.setFont(Charte.police(Font.PLAIN, 14));
-        b.setHorizontalAlignment(SwingConstants.LEFT);
+        b.setHorizontalAlignment(SwingConstants.LEADING);
         b.setBorder(BorderFactory.createEmptyBorder(11, 14, 11, 14));
         b.setAlignmentX(Component.LEFT_ALIGNMENT);
         b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
@@ -525,7 +536,7 @@ public class MainFrame extends JFrame {
         JPanel identite = new JPanel(new GridLayout(2, 1, 0, 1));
         identite.setOpaque(false);
         identite.add(texte(utilisateur.nomComplet(), Font.BOLD, 13, Charte.TEXTE));
-        identite.add(texte(libelleRole(utilisateur.role()), Font.PLAIN, 12, Charte.TEXTE_DOUX));
+        identite.add(texte(utilisateur.role().libelle(), Font.PLAIN, 12, Charte.TEXTE_DOUX));
         carte.add(identite, BorderLayout.CENTER);
         pied.add(carte, BorderLayout.CENTER);
 
@@ -533,20 +544,12 @@ public class MainFrame extends JFrame {
         deconnexion.putClientProperty(BoutonUI.VARIANTE, BoutonUI.FANTOME);
         deconnexion.setForeground(Charte.ROUGE);
         deconnexion.setFont(Charte.police(Font.BOLD, 14));
-        deconnexion.setHorizontalAlignment(SwingConstants.LEFT);
+        deconnexion.setHorizontalAlignment(SwingConstants.LEADING);
         deconnexion.setIconTextGap(12);
         deconnexion.setBorder(BorderFactory.createEmptyBorder(11, 14, 11, 14));
         deconnexion.addActionListener(e -> seDeconnecter());
         pied.add(deconnexion, BorderLayout.SOUTH);
         return pied;
-    }
-
-    private static String libelleRole(Role role) {
-        return switch (role) {
-            case MEDECIN -> "Médecin";
-            case SECRETAIRE -> "Secrétaire";
-            case ADMIN -> "Administrateur";
-        };
     }
 
     private static JLabel texte(String texte, int style, float taille, java.awt.Color couleur) {

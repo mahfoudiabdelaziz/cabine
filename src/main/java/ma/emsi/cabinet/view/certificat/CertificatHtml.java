@@ -1,9 +1,12 @@
 package ma.emsi.cabinet.view.certificat;
 
+import static ma.emsi.cabinet.view.impression.EnteteHtml.echapper;
+
 import java.time.format.DateTimeFormatter;
 
-import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
 import ma.emsi.cabinet.dto.response.cabinet.EnteteCabinetDto;
+import ma.emsi.cabinet.dto.response.certificat.CertificatDto;
+import ma.emsi.cabinet.view.impression.EnteteHtml;
 
 /**
  * Texte et mise en page du certificat (HTML affiché par un JEditorPane, imprimable ou enregistrable en PDF).
@@ -61,19 +64,9 @@ public final class CertificatHtml {
              .append("CERTIFICAT ANNULÉ</b><br><span style='color:#C8314F'>Motif : ")
              .append(echapper(c.motifAnnulation())).append("</span></td></tr></table><br>");
         }
-        h.append("<table width='100%'><tr><td valign='top'>")
-         .append("<b style='font-size:18pt; color:#0F766E'>").append(echapper(cabinet.nom())).append("</b><br>")
-         .append(echapper(c.nomMedecin())).append(" — médecin dentiste<br>");
-        if (!cabinet.adresse().isBlank()) {
-            h.append("<span style='color:#64748B'>").append(echapper(cabinet.adresse())).append(", ")
-             .append(echapper(cabinet.ville())).append("</span><br>");
-        }
-        if (!cabinet.telephone().isBlank()) {
-            h.append("<span style='color:#64748B'>Tél. ").append(echapper(cabinet.telephone())).append("</span>");
-        }
-        h.append("</td><td align='right' valign='top' style='color:#64748B'>N° ").append(echapper(c.numero()))
-         .append("<br>").append(echapper(cabinet.ville())).append(", le ").append(c.dateEmission().format(DATE))
-         .append("</td></tr></table><hr>")
+        h.append(EnteteHtml.rendre(cabinet, echapper(c.nomMedecin()) + " — médecin dentiste",
+                 "<span style='color:#475569'>N° " + echapper(c.numero()) + "<br>" + echapper(cabinet.ville()) + ", le "
+                 + c.dateEmission().format(DATE) + "</span>"))
          .append("<p align='center' style='font-size:20pt; margin-top:26px'><b>")
          .append(echapper(c.typeLibelle().toUpperCase())).append("</b></p><br>")
          .append("<p style='margin-top:10px'>").append(echapper(attestation(c))).append("</p>");
@@ -87,14 +80,6 @@ public final class CertificatHtml {
          .append("<span style='color:#64748B'>Signature et cachet du médecin</span></p>")
          .append("</body></html>");
         return h.toString();
-    }
-
-    static String echapper(String texte) {
-        if (texte == null) {
-            return "";
-        }
-        return texte.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;")
-                .replace("\"", "&quot;");
     }
 
     /** Formes accordées selon le sexe enregistré dans le dossier du patient (« Homme », « Femme » ou vide). */

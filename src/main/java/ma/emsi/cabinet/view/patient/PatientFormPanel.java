@@ -119,7 +119,7 @@ public final class PatientFormPanel extends JPanel {
         var text = new JPanel(new GridLayout(0, 1)); text.setOpaque(false);
         var title = new JLabel(existing == null ? "Ajouter un patient" : "Modifier le patient",
                 Theme.symbol(existing == null ? Theme.Symbol.ADD : Theme.Symbol.EDIT,
-                        25, Theme.ACCENT), JLabel.LEFT);
+                        25, Theme.ACCENT), JLabel.LEADING);
         title.setFont(Theme.font(java.awt.Font.BOLD, 27)); title.setForeground(Theme.TEXT);
         var subtitle = new JLabel("Informations administratives, contact et antécédents médicaux");
         subtitle.setForeground(Theme.TEXT_MUTED); text.add(title); text.add(subtitle);
@@ -173,7 +173,7 @@ public final class PatientFormPanel extends JPanel {
         section.setPreferredSize(new Dimension(600, 470));
         var heading = new JPanel(new BorderLayout(Theme.SPACE_SM, 0)); heading.setOpaque(false);
         var title = new JLabel("Antécédents médicaux du patient",
-                Theme.symbol(Theme.Symbol.ANTECEDENT, 20, Theme.ACCENT), JLabel.LEFT);
+                Theme.symbol(Theme.Symbol.ANTECEDENT, 20, Theme.ACCENT), JLabel.LEADING);
         title.setFont(Theme.font(java.awt.Font.BOLD, 18));
         var add = Theme.actionButton("Nouvel antécédent", Theme.Symbol.ADD, false);
         add.addActionListener(event -> addAntecedent());
@@ -342,7 +342,7 @@ public final class PatientFormPanel extends JPanel {
     private void addField(JPanel form, String key, String label, Theme.Symbol symbol, Component component) {
         var block = new JPanel(new BorderLayout(0, Theme.SPACE_XS));
         block.setOpaque(false);
-        var caption = new JLabel(label, Theme.symbol(symbol, 16, Theme.PRIMARY), JLabel.LEFT);
+        var caption = new JLabel(label, Theme.symbol(symbol, 16, Theme.PRIMARY), JLabel.LEADING);
         caption.setFont(Theme.font(java.awt.Font.BOLD, 14));
         caption.setIconTextGap(Theme.SPACE_XS);
         var error = new JLabel(" ");

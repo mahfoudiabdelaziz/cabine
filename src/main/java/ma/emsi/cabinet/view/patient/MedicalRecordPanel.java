@@ -55,7 +55,7 @@ public class MedicalRecordPanel extends JPanel {
 
         var titles = new JPanel(new GridLayout(0, 1)); titles.setOpaque(false);
         var title = new JLabel("Dossier médical — " + patient.nomComplet(),
-                Theme.symbol(Theme.Symbol.DOSSIER, 27, Theme.ACCENT), JLabel.LEFT);
+                Theme.symbol(Theme.Symbol.DOSSIER, 27, Theme.ACCENT), JLabel.LEADING);
         title.setFont(Theme.font(java.awt.Font.BOLD, 26)); title.setForeground(Theme.TEXT);
         var metadata = new JLabel("N° " + value(dossier == null ? null : dossier.numero())
                 + "   •   Créé le " + Theme.formatDateTime(dossier == null ? null : dossier.dateCreation())
@@ -76,7 +76,7 @@ public class MedicalRecordPanel extends JPanel {
         profile.setBackground(Theme.SURFACE); profile.setPreferredSize(new Dimension(275, 0));
         profile.setBorder(Theme.cardBorder());
         var heading = new JLabel("Patient propriétaire",
-                Theme.symbol(Theme.Symbol.PATIENT, 20, Theme.ACCENT), JLabel.LEFT);
+                Theme.symbol(Theme.Symbol.PATIENT, 20, Theme.ACCENT), JLabel.LEADING);
         heading.setFont(Theme.font(java.awt.Font.BOLD, 18)); profile.add(heading, BorderLayout.NORTH);
 
         var fields = new JPanel(new GridLayout(0, 1, 0, Theme.SPACE_SM)); fields.setOpaque(false);
@@ -90,7 +90,7 @@ public class MedicalRecordPanel extends JPanel {
 
         var risks = new JPanel(new GridLayout(0, 1, 0, Theme.SPACE_XS)); risks.setOpaque(false);
         var riskTitle = new JLabel("Antécédents importants",
-                Theme.symbol(Theme.Symbol.ANTECEDENT, 17, Theme.ERROR), JLabel.LEFT);
+                Theme.symbol(Theme.Symbol.ANTECEDENT, 17, Theme.ERROR), JLabel.LEADING);
         riskTitle.setFont(Theme.font(java.awt.Font.BOLD, 14)); risks.add(riskTitle);
         if (patient.antecedents().isEmpty()) {
             risks.add(new JLabel("Aucun antécédent déclaré"));
@@ -244,7 +244,7 @@ public class MedicalRecordPanel extends JPanel {
 
     private void profileLine(JPanel panel, String label, Object content, Theme.Symbol symbol) {
         var line = new JLabel("<html><b>" + label + "</b><br>" + value(content) + "</html>",
-                Theme.symbol(symbol, 16, Theme.PRIMARY), JLabel.LEFT);
+                Theme.symbol(symbol, 16, Theme.PRIMARY), JLabel.LEADING);
         line.setFont(Theme.font(java.awt.Font.PLAIN, 13)); line.setIconTextGap(Theme.SPACE_SM);
         panel.add(line);
     }

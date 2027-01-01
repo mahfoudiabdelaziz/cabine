@@ -171,7 +171,7 @@ public class SchemaDentaireVue extends JPanel {
     }
 
     private static JLabel element(Icon icone, String texte) {
-        JLabel l = new JLabel(texte, icone, JLabel.LEFT);
+        JLabel l = new JLabel(texte, icone, JLabel.LEADING);
         l.setFont(Charte.police(Font.PLAIN, 12));
         l.setForeground(Charte.TEXTE_DOUX);
         l.setIconTextGap(6);

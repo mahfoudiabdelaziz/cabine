@@ -203,7 +203,7 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
 
     private void configurePatientContext() {
         var add = Theme.actionButton("Nouveau patient", Theme.Symbol.ADD, true);
-        var antecedents = Theme.actionButton("Gérer les antécédents", Theme.Symbol.ANTECEDENT, false);
+        var antecedents = Theme.actionButton("Antécédents", Theme.Symbol.ANTECEDENT, false);
         var refresh = Theme.actionButton("Actualiser la liste", Theme.Symbol.REFRESH, false);
         add.addActionListener(e -> addPatient());
         antecedents.addActionListener(e -> showAntecedents());

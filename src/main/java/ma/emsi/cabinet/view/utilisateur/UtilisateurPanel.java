@@ -1,6 +1,7 @@
 package ma.emsi.cabinet.view.utilisateur;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.FlowLayout;
@@ -9,10 +10,12 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
@@ -73,6 +76,17 @@ public class UtilisateurPanel extends JPanel {
             }
         });
         table.setAutoCreateRowSorter(true);
+        Ui.largeurs(table, 50, 140, 200, 130, 70);
+        role.setRenderer(new DefaultListCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Component getListCellRendererComponent(JList<?> liste, Object valeur, int index,
+                                                          boolean selection, boolean focus) {
+                return super.getListCellRendererComponent(liste, valeur instanceof Role r ? r.libelle() : valeur,
+                        index, selection, focus);
+            }
+        });
         PanneauCarte liste = new PanneauCarte(new BorderLayout(0, 12));
         liste.add(sousTitre("Comptes", "Cliquez sur une ligne pour la modifier"), BorderLayout.NORTH);
         liste.add(new JScrollPane(table), BorderLayout.CENTER);
@@ -99,6 +113,7 @@ public class UtilisateurPanel extends JPanel {
         formulaire.add(actif, g);
         JPanel boutons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         boutons.setOpaque(false);
+        boutons.setBorder(BorderFactory.createEmptyBorder(0, -8, 0, 0));       // aligné sur les champs
         nouveau.putClientProperty(BoutonUI.VARIANTE, BoutonUI.SECONDAIRE);
         basculer.putClientProperty(BoutonUI.VARIANTE, BoutonUI.SECONDAIRE);
         boutons.add(enregistrer);
@@ -109,7 +124,7 @@ public class UtilisateurPanel extends JPanel {
         formulaire.add(message, g);
         g.weighty = 1;
         formulaire.add(new JPanel() { { setOpaque(false); } }, g);
-        carteFormulaire.add(formulaire, BorderLayout.CENTER);
+        carteFormulaire.add(Ui.defilant(formulaire), BorderLayout.CENTER);
 
         JPanel centre = new JPanel(new BorderLayout(16, 0));
         centre.setOpaque(false);
@@ -137,7 +152,9 @@ public class UtilisateurPanel extends JPanel {
         Ui.executer(enregistrer, message,
                 () -> id == null ? controller.creer(l, mdp, n, r) : controller.modifier(id, l, n, r, a, mdp),
                 u -> {
-                    Ui.afficherSucces(message, "Compte « " + u.login() + " » enregistré.");
+                    Ui.afficherSucces(message, id == null
+                            ? "Compte « " + u.login() + " » créé (" + u.role().libelle() + ")."
+                            : "Compte « " + u.login() + " » enregistré.");
                     viderFormulaire();
                     recharger();
                 });

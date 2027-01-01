@@ -27,7 +27,7 @@ public final class AntecedentsView extends JPanel {
                 Theme.SPACE_LG, Theme.SPACE_LG));
         var header = new JPanel(new BorderLayout()); header.setOpaque(false);
         var title = new JLabel("Référentiel des antécédents",
-                Theme.symbol(Theme.Symbol.ANTECEDENT, 28, Theme.ACCENT), JLabel.LEFT);
+                Theme.symbol(Theme.Symbol.ANTECEDENT, 28, Theme.ACCENT), JLabel.LEADING);
         title.setFont(Theme.titleFont()); title.setForeground(Theme.TEXT);
         var description = new JLabel("Définissez les risques à contrôler avant les soins dentaires.");
         description.setForeground(Theme.TEXT_MUTED);
