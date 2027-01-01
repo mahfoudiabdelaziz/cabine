@@ -79,6 +79,7 @@ class DossierConsultationsView extends JPanel {
     private final DefaultComboBoxModel<RdvOptionDto> modeleRdv = new DefaultComboBoxModel<>();
     private final JComboBox<RdvOptionDto> rdv = new JComboBox<>(modeleRdv);
     private final JLabel infoRdv = new JLabel(" ");
+    private long versionFormulaire;
     private final JTextArea observation = new JTextArea(4, 40);
     private final JScrollPane defilementObservation = new JScrollPane(observation);
     private final LignesTableModel<InterventionDto> modeleLignes = ConsultationTables.interventions();
@@ -144,7 +145,7 @@ class DossierConsultationsView extends JPanel {
             }
         });
         p.add(new JScrollPane(tableHistorique), BorderLayout.CENTER);
-        nouvelle.addActionListener(e -> nouvelleConsultation());
+        nouvelle.addActionListener(e -> nouvelleConsultation(null));
         p.add(nouvelle, BorderLayout.SOUTH);
         return p;
     }
@@ -289,17 +290,22 @@ class DossierConsultationsView extends JPanel {
 
     /** Vrai si une nouvelle consultation contient une saisie qui serait perdue. */
     boolean saisieNonEnregistree() {
+        if (etat == Etat.BROUILLON && courante != null) {
+            return !observation.getText().equals(java.util.Objects.toString(courante.observation(), ""))
+                    || !lireDate().equals(courante.dateConsultation().withSecond(0).withNano(0));
+        }
         return etat == Etat.NOUVELLE && (!lignesNouvelles.isEmpty() || !observation.getText().isBlank());
     }
 
     /** Demande confirmation avant de perdre une saisie ; vrai si on peut continuer. */
     boolean confirmerAbandon() {
         return !saisieNonEnregistree() || JOptionPane.showConfirmDialog(this,
-                "La nouvelle consultation n'est pas enregistrée. Abandonner la saisie ?",
+                "Des modifications ne sont pas enregistrées. Abandonner la saisie ?",
                 "Saisie en cours", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
     }
 
     void changerDossier(DossierOptionDto nouveau) {
+        versionFormulaire++;
         dossier = nouveau;
         appliquerEtat(Etat.AUCUNE);
         modeleHistorique.remplacer(List.of());
@@ -311,6 +317,7 @@ class DossierConsultationsView extends JPanel {
     private void rechargerHistorique(Long aSelectionner) {
         Long dossierId = dossier.id();
         erreurs.executerEnFond(() -> controller.historique(dossierId), lignes -> {
+            if (dossier == null || !dossier.id().equals(dossierId)) return;
             chargementHistorique = true;
             modeleHistorique.remplacer(lignes);
             if (aSelectionner != null) {
@@ -331,10 +338,23 @@ class DossierConsultationsView extends JPanel {
         if (!confirmerAbandon()) {
             return;
         }
-        erreurs.executer(null, () -> controller.ouvrir(id), this::afficher);
+        long version = ++versionFormulaire;
+        erreurs.executer(null, () -> controller.ouvrir(id), d -> {
+            if (version == versionFormulaire) afficher(d);
+        });
     }
 
-    private void nouvelleConsultation() {
+    boolean affichePassage(long idRdv) {
+        return rdv.getSelectedItem() instanceof RdvOptionDto r && r.id() != null && r.id() == idRdv
+                && (etat == Etat.NOUVELLE || etat == Etat.BROUILLON);
+    }
+
+    void ouvrirPassage(long idRdv, Long consultationId) {
+        if (consultationId == null) nouvelleConsultation(idRdv);
+        else ouvrir(consultationId);
+    }
+
+    private void nouvelleConsultation(Long cible) {
         if (dossier == null) {
             erreurs.erreurSaisie("dossier", "Choisissez d'abord un patient");
             return;
@@ -353,8 +373,29 @@ class DossierConsultationsView extends JPanel {
         majTotal();
         Long dossierId = dossier.id();
         modeleRdv.removeAllElements();
-        modeleRdv.addElement(SANS_RDV);
+        long version = ++versionFormulaire;
+        if (cible == null) modeleRdv.addElement(SANS_RDV);
+        else {
+            rdv.setEnabled(false);
+            enregistrer.setEnabled(false);
+            infoRdv.setText("Vérification du rendez-vous…");
+        }
         erreurs.executer(null, () -> controller.rdvDisponibles(dossierId), rdvs -> {
+            if (version != versionFormulaire || etat != Etat.NOUVELLE) return;
+            if (cible != null) {
+                RdvOptionDto trouve = rdvs.stream().filter(r -> cible.equals(r.id())
+                        && "EN_COURS".equals(r.statut())).findFirst().orElse(null);
+                if (trouve == null) {
+                    infoRdv.setText("Actualisez la salle d’attente pour retrouver cette consultation.");
+                    return;
+                }
+                modeleRdv.addElement(trouve);
+                rdv.setSelectedItem(trouve);
+                enregistrer.setEnabled(true);
+                infoRdv.setText("Patient pris en charge");
+                observation.requestFocusInWindow();
+                return;
+            }
             modeleRdv.addAll(rdvs);
             infoRdv.setText(rdvs.isEmpty() ? "aucun patient arrivé pour vous"
                     : rdvs.size() + " rendez-vous en attente");

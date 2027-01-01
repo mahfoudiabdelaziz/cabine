@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.util.List;
 import javax.swing.JPanel;
+import ma.emsi.cabinet.controller.RendezVousController;
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.request.patient.PatientGroupField;
 import ma.emsi.cabinet.dto.request.patient.PatientSortField;
@@ -31,15 +32,18 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
     private static final String PATIENTS = "PATIENTS";
 
     private final transient PatientController controller;
+    private final transient RendezVousController rendezVous;
     private final transient UtilisateurDetailsDto utilisateur;
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
     private final ContextSidebar contextSidebar = new ContextSidebar();
     private final PatientsView patientsView;
 
-    public PatientWorkspacePanel(PatientController controller, UtilisateurDetailsDto utilisateur) {
+    public PatientWorkspacePanel(PatientController controller, UtilisateurDetailsDto utilisateur,
+                                 RendezVousController rendezVous) {
         super(new BorderLayout());
         this.controller = controller;
+        this.rendezVous = rendezVous;
         this.utilisateur = utilisateur;
         setBackground(Theme.BACKGROUND);
         patientsView = new PatientsView(utilisateur, this);
@@ -138,8 +142,13 @@ public class PatientWorkspacePanel extends JPanel implements PatientsView.Action
     @Override public void showMedicalRecord(long patientId) {
         try {
             var patient = controller.findById(patientId);
-            showPage("RECORD", new MedicalRecordPanel(patient, this::showPatients,
-                    () -> editMedicalRecord(patientId)));
+            var dossier = new MedicalRecordPanel(patient, this::showPatients,
+                    () -> editMedicalRecord(patientId), rendezVous::afficherParPatient);
+            // CardLayout conserve les anciennes vues dans le conteneur si on réutilise le même nom.
+            for (var page : content.getComponents()) {
+                if (page instanceof MedicalRecordPanel) content.remove(page);
+            }
+            showPage("RECORD", dossier);
             configureBackContext();
         } catch (RuntimeException exception) {
             Alert.error(this, errorMessage(exception, "Impossible d’afficher le dossier médical."));

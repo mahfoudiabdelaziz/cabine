@@ -45,7 +45,23 @@ service.patient               = ma.emsi.cabinet.service.impl.patient.PatientServ
 service.patientRegistration   = ma.emsi.cabinet.service.impl.patient.PatientRegistrationServiceImpl
 controller.patient            = ma.emsi.cabinet.controller.patient.PatientControllerImpl
 
-# Rendez-vous et file d'attente (Souhaila) : à ajouter dans sa Pull Request
+# Rendez-vous et file d'attente (Souhaila)
+repository.agenda.rdv=ma.emsi.cabinet.repository.mysql.RendezVousDAO
+repository.agenda.referentiel=ma.emsi.cabinet.repository.mysql.AgendaReferentielDAO
+repository.agenda.accueil=ma.emsi.cabinet.repository.mysql.AccueilSansRdvDAO
+repository.agenda.indisponibilite=ma.emsi.cabinet.repository.mysql.IndisponibiliteDAO
+repository.agenda.modification=ma.emsi.cabinet.repository.mysql.ModificationRdvDAO
+service.agenda.rdv=ma.emsi.cabinet.service.impl.RendezVousServiceImpl
+service.agenda.referentiel=ma.emsi.cabinet.service.impl.AgendaReferentielServiceImpl
+service.agenda.accueil=ma.emsi.cabinet.service.impl.AccueilSansRdvService
+service.agenda.indisponibilite=ma.emsi.cabinet.service.impl.IndisponibiliteService
+service.agenda.modification=ma.emsi.cabinet.service.impl.ModificationRdvService
+controller.agenda.rdv=ma.emsi.cabinet.controller.RendezVousController
+controller.agenda.referentiel=ma.emsi.cabinet.controller.AgendaReferentielController
+controller.agenda.accueil=ma.emsi.cabinet.controller.AccueilSansRdvController
+controller.agenda.indisponibilite=ma.emsi.cabinet.controller.IndisponibiliteController
+controller.agenda.modification=ma.emsi.cabinet.controller.ModificationRdvController
+component.agenda.patientBridge=ma.emsi.cabinet.view.agenda.AgendaPatientBridge
 
 # Consultations et actes (Marouan) : rôle MEDECIN uniquement (secret médical)
 # (les repositories reçoivent la connexion partagée ; JdbcTransactionManager est créé automatiquement)

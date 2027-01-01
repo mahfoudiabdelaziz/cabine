@@ -118,7 +118,8 @@ public class MySqlDashboardRepository implements DashboardRepository {
         String sql = "SELECT r.id_rdv AS id, p.id_patient AS patient_id, CONCAT_WS(' ', p.nom, p.prenom) AS patient, "
                 + "r.debut, r.statut FROM rendez_vous r JOIN " + tablePatients + " p ON p.id_patient = r.id_patient "
                 + "WHERE r.debut >= ? AND r.debut < ?"
-                + (fileAttente ? " AND r.statut = 'ARRIVE' ORDER BY r.heure_arrivee, r.id_rdv"
+                + (fileAttente ? " AND r.statut = 'ARRIVE' AND r.heure_arrivee BETWEEN CURRENT_DATE() AND NOW()"
+                        + " ORDER BY r.heure_arrivee, r.id_rdv"
                         : " ORDER BY r.debut, r.id_rdv");
         List<Ligne> resultat = new ArrayList<>();
         try (PreparedStatement ps = preparer(c, sql, debut, fin);

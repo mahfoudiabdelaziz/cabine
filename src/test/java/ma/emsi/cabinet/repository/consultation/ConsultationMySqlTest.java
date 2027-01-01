@@ -12,9 +12,11 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,20 +33,25 @@ import ma.emsi.cabinet.model.entity.consultation.Consultation;
 import ma.emsi.cabinet.model.enums.StatutConsultation;
 import ma.emsi.cabinet.repository.api.consultation.ConsultationLookupRepo;
 import ma.emsi.cabinet.repository.api.consultation.ConsultationRepo;
+import ma.emsi.cabinet.repository.jdbc.JdbcUtil;
 import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.consultation.ConsultationService;
+import ma.emsi.cabinet.service.shared.exception.ChampsInvalidesException;
 import ma.emsi.cabinet.service.shared.exception.ServiceException;
 import ma.emsi.cabinet.service.shared.transaction.JdbcTransactionManager;
 
 /**
  * Test d'intégration avec la vraie base Docker (schema.sql chargé), assemblée comme l'application
  * (ApplicationContext + application.properties). IGNORÉ si application.properties est absent ou MySQL arrêté.
- * Il crée son propre rendez-vous et supprime ce qu'il a créé à la fin.
+ * Chaque test a sa propre file et son propre dossier, indépendants des données de démonstration.
  */
 class ConsultationMySqlTest {
 
     private ApplicationContext contexte;
     private Connection connexion;
+    private long medecinId;
+    private long patientId;
+    private long dossierId;
     private long rdvId;
 
     @BeforeEach
@@ -58,36 +65,52 @@ class ConsultationMySqlTest {
         } catch (Exception e) {
             assumeTrue(false, "MySQL non disponible : test ignoré (" + e.getMessage() + ")");
         }
-        // Dr Alami (id 2) connecté ; RDV du patient 2 (dossier 2), patient arrivé
+        // Une autre file peut déjà contenir un patient prioritaire ou une consultation en cours.
+        // Le médecin de test n'a pas de mot de passe utilisable. La session est injectée.
+        String login = "test.rdv." + UUID.randomUUID();
+        medecinId = inserer("""
+                INSERT INTO utilisateur (login, mot_de_passe, nom_complet, role, actif)
+                VALUES (?, ?, 'Dr Test Agenda', 'MEDECIN', TRUE)
+                """, login, "!".repeat(60));
+        patientId = inserer("INSERT INTO patients (nom, prenom) VALUES ('Test', 'Agenda')");
+        dossierId = inserer("INSERT INTO dossiers_medicaux (numero_dossier, id_patient) VALUES (?, ?)",
+                "TEST-RDV-" + patientId, patientId);
+        rdvId = inserer("""
+                INSERT INTO rendez_vous (id_patient, id_medecin, debut, fin, statut, heure_arrivee)
+                VALUES (?, ?, NOW(), NOW() + INTERVAL 30 MINUTE, 'ARRIVE', NOW())
+                """, patientId, medecinId);
         contexte.getBean(SessionService.class).ouvrir(
-                new UtilisateurDetailsDto(2, "dr.alami", "Dr Youssef Alami", Role.MEDECIN, true));
-        try (PreparedStatement ps = connexion.prepareStatement(
-                "INSERT INTO rendez_vous (id_patient, id_medecin, debut, fin, statut) VALUES (2, 2, NOW(), NOW() + INTERVAL 30 MINUTE, 'ARRIVE')",
-                Statement.RETURN_GENERATED_KEYS)) {
+                new UtilisateurDetailsDto(medecinId, login, "Dr Test Agenda", Role.MEDECIN, true));
+    }
+
+    private long inserer(String sql, Object... parametres) throws SQLException {
+        try (PreparedStatement ps = JdbcUtil.prepareStatement(connexion, sql, true, parametres)) {
             ps.executeUpdate();
             try (ResultSet k = ps.getGeneratedKeys()) {
-                k.next();
-                rdvId = k.getLong(1);
+                if (!k.next()) throw new SQLException("Identifiant de test manquant");
+                return k.getLong(1);
             }
         }
     }
 
     @AfterEach
     void nettoyer() throws Exception {
-        if (connexion == null || rdvId == 0) {
-            return;
+        if (rdvId != 0) {
+            executer("DELETE i FROM intervention i JOIN consultation c ON c.id = i.consultation_id WHERE c.rdv_id = " + rdvId);
+            executer("DELETE FROM consultation WHERE rdv_id = " + rdvId);
+            executer("DELETE FROM rendez_vous WHERE id_rdv = " + rdvId);
         }
-        executer("DELETE i FROM intervention i JOIN consultation c ON c.id = i.consultation_id WHERE c.rdv_id = " + rdvId);
-        executer("DELETE FROM consultation WHERE rdv_id = " + rdvId);
-        executer("DELETE FROM rendez_vous WHERE id_rdv = " + rdvId);
+        if (dossierId != 0) executer("DELETE FROM dossiers_medicaux WHERE id_dossier = " + dossierId);
+        if (patientId != 0) executer("DELETE FROM patients WHERE id_patient = " + patientId);
+        if (medecinId != 0) executer("DELETE FROM utilisateur WHERE id = " + medecinId);
     }
 
     @Test
     void parcoursCompletSurLaVraieBase() throws Exception {
         ConsultationService service = contexte.getBean(ConsultationService.class);
 
-        assertTrue(service.listerRdvDisponibles(2L).stream().anyMatch(r -> r.id() == rdvId));
-        ConsultationDetailsDto d = service.creer(new ConsultationCreateRequest(2L, rdvId,
+        assertTrue(service.listerRdvDisponibles(dossierId).stream().anyMatch(r -> r.id() == rdvId));
+        ConsultationDetailsDto d = service.creer(new ConsultationCreateRequest(dossierId, rdvId,
                 LocalDateTime.now().minusMinutes(5).withNano(0), "Contrôle annuel", List.of(
                         new InterventionRequest(1L, null, 1, null),
                         new InterventionRequest(4L, "26", 1, new BigDecimal("420")))));
@@ -95,13 +118,26 @@ class ConsultationMySqlTest {
         assertEquals(StatutConsultation.BROUILLON, d.statut());
         assertEquals(0, new BigDecimal("620.00").compareTo(d.total()));
         assertEquals("EN_COURS", statutRdv());
-        assertTrue(service.listerRdvDisponibles(2L).stream().noneMatch(r -> r.id() == rdvId));
+        assertTrue(service.listerRdvDisponibles(dossierId).stream().noneMatch(r -> r.id() == rdvId));
 
         ConsultationDetailsDto c = service.cloturer(d.id());
         assertEquals(StatutConsultation.VALIDEE, c.statut());
         assertNotNull(c.dateValidation());
         assertEquals("TERMINE", statutRdv());
-        assertEquals(StatutConsultation.VALIDEE, service.historique(2L).getFirst().statut());
+        assertEquals(StatutConsultation.VALIDEE, service.historique(dossierId).getFirst().statut());
+    }
+
+    @Test
+    void uneArriveeSansHeureNePermetPasDeDemarrerUneConsultation() throws Exception {
+        executer("UPDATE rendez_vous SET heure_arrivee = NULL WHERE id_rdv = " + rdvId);
+        ConsultationService service = contexte.getBean(ConsultationService.class);
+        assertTrue(service.listerRdvDisponibles(dossierId).isEmpty());
+        var demande = new ConsultationCreateRequest(dossierId, rdvId,
+                LocalDateTime.now().minusMinutes(5), "Contrôle", List.of());
+        ChampsInvalidesException erreur = assertThrows(ChampsInvalidesException.class, () -> service.creer(demande));
+        assertTrue(erreur.getErreurs().containsKey("rdv"));
+        assertEquals("ARRIVE", statutRdv());
+        assertTrue(service.historique(dossierId).isEmpty());
     }
 
     @Test
@@ -133,8 +169,8 @@ class ConsultationMySqlTest {
 
     private Consultation consultation() {
         Consultation c = new Consultation();
-        c.setDossierId(2L);
-        c.setMedecinId(2L);
+        c.setDossierId(dossierId);
+        c.setMedecinId(medecinId);
         c.setRdvId(rdvId);
         c.setDateConsultation(LocalDateTime.now().withNano(0));
         return c;
