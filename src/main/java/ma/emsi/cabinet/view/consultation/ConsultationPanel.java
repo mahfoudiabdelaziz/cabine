@@ -12,14 +12,17 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
+import ma.emsi.cabinet.controller.dentaire.SchemaDentaireController;
 import ma.emsi.cabinet.dto.response.consultation.DossierOptionDto;
 import ma.emsi.cabinet.view.Ui;
+import ma.emsi.cabinet.view.dentaire.SchemaDentaireVue;
 import ma.emsi.cabinet.view.model.consultation.ConsultationTables;
 import ma.emsi.cabinet.dto.response.SalleAttenteDto.Passage;
 
 /**
  * Écran « Consultations » (module de Marouan), ouvert par MainFrame pour le rôle MEDECIN uniquement
- * (secret médical ; les services revérifient le rôle). Deux onglets : Consultations, Catalogue des actes.
+ * (secret médical ; les services revérifient le rôle). Onglets : Consultations, Schéma dentaire du patient
+ * (module d'Abdelaziz, intégré à la consultation), Catalogue des actes.
  */
 public class ConsultationPanel extends JPanel {
 
@@ -34,12 +37,20 @@ public class ConsultationPanel extends JPanel {
     private final JTabbedPane onglets = new JTabbedPane();
     private long versionChargement;
     private final CatalogueActesView catalogue;
+    private final SchemaDentaireVue schema;           // null si le module Schéma dentaire n'est pas installé
     private DossierOptionDto dossierAffiche;
     private boolean remplissage;                  // vrai pendant le rechargement de la liste des patients
 
     public ConsultationPanel(ConsultationController controller) {
+        this(controller, null);
+    }
+
+    /** @param schemaDentaire contrôleur du schéma dentaire, ou null pour un écran sans schéma */
+    public ConsultationPanel(ConsultationController controller, SchemaDentaireController schemaDentaire) {
         this.controller = controller;
-        this.consultations = new DossierConsultationsView(controller, patient);
+        this.consultations = new DossierConsultationsView(controller, patient, schemaDentaire);
+        this.schema = schemaDentaire == null ? null
+                : new SchemaDentaireVue(schemaDentaire, "Schéma dentaire du patient  •  cliquez sur une dent pour l'ouvrir en 3D");
         this.catalogue = new CatalogueActesView(controller, consultations::rechargerActes);
         setLayout(new BorderLayout(0, 10));
         setBackground(Ui.FOND);
@@ -64,10 +75,15 @@ public class ConsultationPanel extends JPanel {
         add(entete, BorderLayout.NORTH);
 
         onglets.addTab("Consultations", consultations);
+        if (schema != null) {
+            onglets.addTab("Schéma dentaire", schema);
+        }
         onglets.addTab("Catalogue des actes", catalogue);
         onglets.addChangeListener(e -> {
             if (onglets.getSelectedComponent() == catalogue) {
                 catalogue.recharger();
+            } else if (schema != null && onglets.getSelectedComponent() == schema) {
+                schema.afficherDossier(dossierAffiche == null ? null : dossierAffiche.id());   // actes à jour
             }
         });
         add(onglets, BorderLayout.CENTER);
@@ -104,6 +120,9 @@ public class ConsultationPanel extends JPanel {
             patient.setSelectedItem(choisi);
             remplissage = false;
             dossierAffiche = choisi;
+            if (schema != null) {
+                schema.afficherDossier(choisi == null ? null : choisi.id());
+            }
             if (choisi == null) {
                 consultations.changerDossier(null);
                 message.setText(dossiers.isEmpty() ? "Aucun dossier patient : créez-le dans l'écran Patients."
@@ -134,5 +153,8 @@ public class ConsultationPanel extends JPanel {
         dossierAffiche = choisi;
         message.setText(" ");
         consultations.changerDossier(choisi);
+        if (schema != null) {
+            schema.afficherDossier(choisi.id());
+        }
     }
 }

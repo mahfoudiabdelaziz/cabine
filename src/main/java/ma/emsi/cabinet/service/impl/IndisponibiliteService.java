@@ -1,7 +1,7 @@
 package ma.emsi.cabinet.service.impl;
 
-import ma.emsi.cabinet.service.api.SessionService;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 
 import ma.emsi.cabinet.repository.mysql.IndisponibiliteDAO;
 import ma.emsi.cabinet.dto.response.IndisponibiliteDTO;

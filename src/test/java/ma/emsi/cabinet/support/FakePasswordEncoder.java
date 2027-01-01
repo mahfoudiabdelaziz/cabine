@@ -1,6 +1,6 @@
 package ma.emsi.cabinet.support;
 
-import ma.emsi.cabinet.util.PasswordEncoder;
+import ma.emsi.cabinet.util.utilisateur.PasswordEncoder;
 
 /** Faux hachage, rapide et prévisible, pour les tests (le vrai BCrypt est testé à part). */
 public class FakePasswordEncoder implements PasswordEncoder {

@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Test;
 import ma.emsi.cabinet.controller.RendezVousController;
 import ma.emsi.cabinet.dto.response.SalleAttenteDto;
 import ma.emsi.cabinet.dto.response.SalleAttenteDto.Passage;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.mysql.RendezVousDAO;
 import ma.emsi.cabinet.service.impl.RendezVousServiceImpl;
-import ma.emsi.cabinet.service.impl.SessionServiceImpl;
+import ma.emsi.cabinet.service.impl.utilisateur.SessionServiceImpl;
 import ma.emsi.cabinet.view.model.agenda.SalleAttenteTableModel;
 
 class SalleAttenteTest {

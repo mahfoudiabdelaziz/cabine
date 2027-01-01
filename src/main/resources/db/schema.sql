@@ -276,6 +276,148 @@ CREATE TABLE paiements (
     INDEX idx_paiements_date (date_paiement)
 ) ENGINE = InnoDB;
 
+-- ===== 9. CERTIFICATS MÉDICAUX (Abdelaziz) ==============================
+-- Rédigé par un médecin pour un patient, éventuellement à la suite d'une consultation (lien facultatif).
+-- Jamais supprimé : une erreur se corrige en l'annulant (motif obligatoire), puis en rédigeant un autre certificat.
+CREATE TABLE certificats (
+    id_certificat    BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    numero           VARCHAR(30)   NOT NULL UNIQUE,                 -- ex. CERT-20261220-4F2A
+    type_certificat  VARCHAR(30)   NOT NULL,
+    id_patient       BIGINT        NOT NULL,
+    id_medecin       BIGINT        NOT NULL,                        -- médecin signataire (utilisateur connecté)
+    id_consultation  BIGINT        NULL,
+    date_emission    DATE          NOT NULL,
+    date_debut       DATE          NULL,                            -- repos et dispense seulement
+    nombre_jours     INT           NULL,
+    observations     VARCHAR(1000) NULL,
+    statut           VARCHAR(20)   NOT NULL DEFAULT 'VALIDE',
+    motif_annulation VARCHAR(255)  NULL,
+    date_creation    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_certificats_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient),
+    CONSTRAINT fk_certificats_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id),
+    CONSTRAINT fk_certificats_consultation FOREIGN KEY (id_consultation) REFERENCES consultation (id),
+    CONSTRAINT chk_certificats_type CHECK (type_certificat IN ('PRESENCE', 'REPOS', 'DISPENSE_SPORT', 'SOINS')),
+    CONSTRAINT chk_certificats_jours CHECK (nombre_jours IS NULL OR nombre_jours BETWEEN 1 AND 90),
+    CONSTRAINT chk_certificats_periode CHECK ((date_debut IS NULL) = (nombre_jours IS NULL)),
+    CONSTRAINT chk_certificats_statut CHECK (statut IN ('VALIDE', 'ANNULE')),
+    CONSTRAINT chk_certificats_annulation CHECK (statut = 'VALIDE' OR motif_annulation IS NOT NULL),
+    INDEX idx_certificats_patient (id_patient),
+    INDEX idx_certificats_date (date_emission)
+) ENGINE = InnoDB;
+
+-- ===== 10. SCHÉMA DENTAIRE (Abdelaziz) =================================
+-- Numérotation FDI des dents permanentes : 11-18, 21-28, 31-38, 41-48.
+-- Seules les dents et les faces notées par le médecin ont une ligne :
+-- pas de ligne = dent présente, face saine. L'historique des actes reste dans intervention.dent (Marouan).
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS faces_dent, dents_patient;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE dents_patient (
+    id_patient  BIGINT       NOT NULL,
+    dent        TINYINT      NOT NULL,
+    etat        VARCHAR(20)  NOT NULL,
+    remarque    VARCHAR(255) NULL,
+    maj_le      DATETIME     NOT NULL,
+    id_medecin  BIGINT       NOT NULL,
+    CONSTRAINT pk_dents_patient PRIMARY KEY (id_patient, dent),
+    CONSTRAINT chk_dents_patient_numero CHECK (dent DIV 10 BETWEEN 1 AND 4 AND dent % 10 BETWEEN 1 AND 8),
+    CONSTRAINT chk_dents_patient_etat CHECK (etat IN ('PRESENTE', 'ABSENTE', 'IMPLANT', 'COURONNE', 'A_EXTRAIRE')),
+    CONSTRAINT fk_dents_patient_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient) ON DELETE CASCADE,
+    CONSTRAINT fk_dents_patient_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+) ENGINE = InnoDB;
+
+-- V vestibulaire (joue / lèvre), L linguale ou palatine (langue / palais), M mésiale (vers le milieu),
+-- D distale (vers le fond), O occlusale ou bord incisif (face qui mastique).
+CREATE TABLE faces_dent (
+    id_patient   BIGINT       NOT NULL,
+    dent         TINYINT      NOT NULL,
+    face         VARCHAR(12)  NOT NULL,
+    etat         VARCHAR(15)  NOT NULL,
+    remarque     VARCHAR(255) NULL,
+    constate_le  DATETIME     NOT NULL,
+    id_medecin   BIGINT       NOT NULL,
+    CONSTRAINT pk_faces_dent PRIMARY KEY (id_patient, dent, face),
+    CONSTRAINT chk_faces_dent_numero CHECK (dent DIV 10 BETWEEN 1 AND 4 AND dent % 10 BETWEEN 1 AND 8),
+    CONSTRAINT chk_faces_dent_face CHECK (face IN ('VESTIBULAIRE', 'LINGUALE', 'MESIALE', 'DISTALE', 'OCCLUSALE')),
+    CONSTRAINT chk_faces_dent_etat CHECK (etat IN ('SAINE', 'CARIE', 'OBTURATION', 'FRACTURE', 'A_SURVEILLER')),
+    CONSTRAINT fk_faces_dent_patient FOREIGN KEY (id_patient) REFERENCES patients (id_patient) ON DELETE CASCADE,
+    CONSTRAINT fk_faces_dent_medecin FOREIGN KEY (id_medecin) REFERENCES utilisateur (id)
+) ENGINE = InnoDB;
+
+-- ===== 11. RAPPELS DE RENDEZ-VOUS (Abdelaziz) ===========================
+-- Une ligne par tentative (canal choisi par la secrétaire, numéro, message, résultat) : rien n'est effacé.
+-- OUVERT = message préparé dans WhatsApp (la secrétaire appuie sur Envoyer) ; ENVOYE = SMS accepté.
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS rappels;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE rappels (
+    id_rappel       BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_rdv          BIGINT       NOT NULL,
+    canal           VARCHAR(10)  NOT NULL,
+    telephone       VARCHAR(20)  NOT NULL,
+    message         VARCHAR(500) NOT NULL,
+    statut          VARCHAR(10)  NOT NULL,
+    envoye_le       DATETIME     NOT NULL,
+    id_utilisateur  BIGINT       NOT NULL,
+    detail          VARCHAR(255) NULL,
+    CONSTRAINT chk_rappels_canal CHECK (canal IN ('WHATSAPP', 'SMS')),
+    CONSTRAINT chk_rappels_statut CHECK (statut IN ('ENVOYE', 'OUVERT', 'ECHEC')),
+    CONSTRAINT fk_rappels_rdv FOREIGN KEY (id_rdv) REFERENCES rendez_vous (id_rdv) ON DELETE CASCADE,
+    CONSTRAINT fk_rappels_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id),
+    INDEX idx_rappels_rdv (id_rdv, statut)
+) ENGINE = InnoDB;
+
+-- ===== 12. STOCK DES MÉDICAMENTS ET PRODUITS (Abdelaziz) =================
+-- Stock tenu par lot (péremption) ; chaque entrée, sortie ou retrait de lot périmé laisse une trace.
+-- Tables préfixées stock_ : le catalogue des médicaments prescrits reste celui de Hamza (medicaments).
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS stock_mouvements, stock_lots, stock_produits;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE stock_produits (
+    id_produit    BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nom           VARCHAR(120) NOT NULL,
+    categorie     VARCHAR(20)  NOT NULL,
+    unite         VARCHAR(30)  NOT NULL,
+    seuil_alerte  INT          NOT NULL DEFAULT 0,
+    fournisseur   VARCHAR(120) NULL,
+    actif         BOOLEAN      NOT NULL DEFAULT TRUE,     -- pas de suppression : un produit épuisé est retiré
+    CONSTRAINT uk_stock_produits_nom UNIQUE (nom),
+    CONSTRAINT chk_stock_produits_categorie CHECK (categorie IN ('MEDICAMENT', 'CONSOMMABLE', 'HYGIENE', 'MATERIEL')),
+    CONSTRAINT chk_stock_produits_seuil CHECK (seuil_alerte BETWEEN 0 AND 10000)
+) ENGINE = InnoDB;
+
+CREATE TABLE stock_lots (
+    id_lot           BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_produit       BIGINT      NOT NULL,
+    numero_lot       VARCHAR(40) NULL,
+    date_peremption  DATE        NULL,                     -- NULL : produit qui ne périme pas
+    quantite         INT         NOT NULL,
+    date_entree      DATE        NOT NULL,
+    CONSTRAINT fk_stock_lots_produit FOREIGN KEY (id_produit) REFERENCES stock_produits (id_produit),
+    CONSTRAINT chk_stock_lots_quantite CHECK (quantite >= 0),
+    INDEX idx_stock_lots_produit (id_produit, date_peremption)
+) ENGINE = InnoDB;
+
+CREATE TABLE stock_mouvements (
+    id_mouvement    BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_produit      BIGINT       NOT NULL,
+    id_lot          BIGINT       NULL,
+    type            VARCHAR(10)  NOT NULL,
+    quantite        INT          NOT NULL,
+    date_mouvement  DATETIME     NOT NULL,
+    motif           VARCHAR(255) NULL,
+    id_utilisateur  BIGINT       NOT NULL,
+    CONSTRAINT fk_stock_mouvements_produit FOREIGN KEY (id_produit) REFERENCES stock_produits (id_produit),
+    CONSTRAINT fk_stock_mouvements_lot FOREIGN KEY (id_lot) REFERENCES stock_lots (id_lot),
+    CONSTRAINT fk_stock_mouvements_utilisateur FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id),
+    CONSTRAINT chk_stock_mouvements_type CHECK (type IN ('ENTREE', 'SORTIE', 'PERIME')),
+    CONSTRAINT chk_stock_mouvements_quantite CHECK (quantite > 0),
+    INDEX idx_stock_mouvements_produit (id_produit, date_mouvement)
+) ENGINE = InnoDB;
+
 -- =====================================================================
 -- DONNÉES DE DÉMONSTRATION
 -- Chacun ajoute ses données à la suite, dans l'ordre des sections ci-dessus.
@@ -516,3 +658,71 @@ INSERT INTO medicaments (id_medicament, nom, forme, dosage) VALUES
     (7,  'Chlorhexidine',             'bain de bouche', '0,12 %'),
     (8,  'Acide hyaluronique',        'gel gingival',   NULL),
     (9,  'Fluorure de sodium',        'dentifrice',     '1450 ppm');
+
+-- ----- 9. Certificats (Abdelaziz)
+INSERT INTO certificats (numero, type_certificat, id_patient, id_medecin, date_emission, date_debut, nombre_jours,
+                         observations, statut, motif_annulation) VALUES
+    ('CERT-DEMO-0001', 'PRESENCE', 1, 2, CURRENT_DATE - INTERVAL 3 DAY, NULL, NULL, NULL, 'VALIDE', NULL),
+    ('CERT-DEMO-0002', 'REPOS', 2, 2, CURRENT_DATE - INTERVAL 1 DAY, CURRENT_DATE - INTERVAL 1 DAY, 2,
+     'Extraction de la dent de sagesse inférieure droite.', 'VALIDE', NULL),
+    ('CERT-DEMO-0003', 'DISPENSE_SPORT', 4, 4, CURRENT_DATE, CURRENT_DATE, 7, NULL, 'ANNULE',
+     'Erreur sur la durée : certificat refait.');
+
+-- ----- 10. Schéma dentaire (Abdelaziz) : Dr Alami (id 2).
+-- Patient 1 : la carie occlusale de la 36 a été obturée à la consultation 1 (voir intervention).
+INSERT INTO dents_patient (id_patient, dent, etat, remarque, maj_le, id_medecin) VALUES
+    (1, 18, 'ABSENTE',  'Dent de sagesse extraite en 2023.',  CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 21, 'COURONNE', 'Couronne céramique.',                CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 38, 'A_EXTRAIRE', 'Dent de sagesse incluse, à revoir.', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (2, 26, 'IMPLANT',  NULL,                                  CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 11 HOUR, 2);
+INSERT INTO faces_dent (id_patient, dent, face, etat, remarque, constate_le, id_medecin) VALUES
+    (1, 36, 'OCCLUSALE',    'OBTURATION',   'Composite, consultation du jour.', CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 46, 'MESIALE',      'CARIE',        'Carie débutante.',                 CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 46, 'OCCLUSALE',    'CARIE',        NULL,                               CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 16, 'DISTALE',      'A_SURVEILLER', 'Sillon coloré.',                   CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 11, 'VESTIBULAIRE', 'FRACTURE',     'Petit éclat d''émail.',            CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (1, 24, 'DISTALE',      'OBTURATION',   NULL,                               CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 2),
+    (2, 37, 'OCCLUSALE',    'CARIE',        NULL,                               CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 11 HOUR, 2);
+
+-- ----- 11. Rappels (Abdelaziz) : rendez-vous de DEMAIN à rappeler ; celui de Zakaria Rokh l'a déjà été par SMS.
+INSERT INTO rendez_vous (id_patient, id_medecin, debut, fin, motif, statut) VALUES
+    (5, 2, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 9 HOUR,  CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 570 MINUTE, 'Contrôle',            'CONFIRME'),
+    (6, 2, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 10 HOUR, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 630 MINUTE, 'Détartrage',          'PLANIFIE'),
+    (7, 4, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 11 HOUR, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 690 MINUTE, 'Douleur molaire',     'PLANIFIE'),
+    (8, 2, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 15 HOUR, CURRENT_DATE + INTERVAL 1 DAY + INTERVAL 930 MINUTE, 'Suivi orthodontique', 'PLANIFIE');
+INSERT INTO rappels (id_rdv, canal, telephone, message, statut, envoye_le, id_utilisateur, detail)
+SELECT r.id_rdv, 'SMS', '+212611000005',
+       'Bonjour Zakaria Rokh, nous vous rappelons votre rendez-vous au cabinet dentaire DentalSoft demain à 09h00 avec Dr Youssef Alami.',
+       'ENVOYE', NOW() - INTERVAL 1 HOUR, 3, 'SIMU-DEMO-1'
+FROM rendez_vous r WHERE r.id_patient = 5 AND r.debut >= CURRENT_DATE + INTERVAL 1 DAY ORDER BY r.debut LIMIT 1;
+
+-- ----- 12. Stock (Abdelaziz) : un produit de chaque situation (en stock, péremption proche, à commander,
+-- lot périmé à retirer, rupture). Dates relatives au jour de création de la base.
+INSERT INTO stock_produits (id_produit, nom, categorie, unite, seuil_alerte, fournisseur) VALUES
+    (1, 'Articaïne 4 % adrénalinée',        'MEDICAMENT',  'carpule',          50, 'Dépôt dentaire de Rabat'),
+    (2, 'Lidocaïne 2 %',                     'MEDICAMENT',  'carpule',          30, 'Dépôt dentaire de Rabat'),
+    (3, 'Amoxicilline 1 g',                  'MEDICAMENT',  'boîte',             5, 'Pharmacie Agdal'),
+    (4, 'Chlorhexidine 0,12 % bain de bouche', 'MEDICAMENT', 'flacon',            6, 'Pharmacie Agdal'),
+    (5, 'Gants nitrile taille M',            'CONSOMMABLE', 'boîte de 100',     10, 'Medica Distribution'),
+    (6, 'Composite teinte A2',               'CONSOMMABLE', 'seringue',          4, 'Dépôt dentaire de Rabat'),
+    (7, 'Sachets de stérilisation',          'HYGIENE',     'paquet de 200',     5, 'Medica Distribution'),
+    (8, 'Fraises diamantées assorties',      'MATERIEL',    'boîte',             3, 'Dépôt dentaire de Rabat');
+INSERT INTO stock_lots (id_lot, id_produit, numero_lot, date_peremption, quantite, date_entree) VALUES
+    (1, 1, 'AR-2311', CURRENT_DATE + INTERVAL 200 DAY, 110, CURRENT_DATE - INTERVAL 20 DAY),
+    (2, 2, 'LI-0907', CURRENT_DATE + INTERVAL 18 DAY,   40, CURRENT_DATE - INTERVAL 60 DAY),
+    (3, 3, 'AM-1102', CURRENT_DATE + INTERVAL 300 DAY,   4, CURRENT_DATE - INTERVAL 30 DAY),
+    (4, 4, 'CH-0415', CURRENT_DATE - INTERVAL 10 DAY,    3, CURRENT_DATE - INTERVAL 200 DAY),
+    (5, 4, 'CH-0821', CURRENT_DATE + INTERVAL 150 DAY,  10, CURRENT_DATE - INTERVAL 15 DAY),
+    (6, 5, NULL,      NULL,                             25, CURRENT_DATE - INTERVAL 12 DAY),
+    (7, 7, NULL,      NULL,                             12, CURRENT_DATE - INTERVAL 40 DAY),
+    (8, 8, NULL,      NULL,                              6, CURRENT_DATE - INTERVAL 90 DAY);
+INSERT INTO stock_mouvements (id_produit, id_lot, type, quantite, date_mouvement, motif, id_utilisateur) VALUES
+    (1, 1, 'ENTREE', 120, CURRENT_DATE - INTERVAL 20 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (1, 1, 'SORTIE',  10, CURRENT_DATE - INTERVAL 18 DAY + INTERVAL 10 HOUR, 'Utilisation au cabinet', 2),
+    (2, 2, 'ENTREE',  40, CURRENT_DATE - INTERVAL 60 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (3, 3, 'ENTREE',   4, CURRENT_DATE - INTERVAL 30 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (4, 4, 'ENTREE',   3, CURRENT_DATE - INTERVAL 200 DAY + INTERVAL 9 HOUR, 'Livraison',              3),
+    (4, 5, 'ENTREE',  10, CURRENT_DATE - INTERVAL 15 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (5, 6, 'ENTREE',  25, CURRENT_DATE - INTERVAL 12 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (7, 7, 'ENTREE',  12, CURRENT_DATE - INTERVAL 40 DAY + INTERVAL 9 HOUR,  'Livraison',              3),
+    (8, 8, 'ENTREE',   6, CURRENT_DATE - INTERVAL 90 DAY + INTERVAL 9 HOUR,  'Livraison',              3);

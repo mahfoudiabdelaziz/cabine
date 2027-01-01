@@ -14,7 +14,7 @@ import ma.emsi.cabinet.view.theme.PanneauCarte;
 import ma.emsi.cabinet.view.theme.Pictos;
 
 /** Présentation Swing/Java2D dédiée au module Dashboard et Charges (couleurs et police : {@link Charte}). */
-final class DashboardStyle {
+public final class DashboardStyle {
     static final Color INK = Charte.TEXTE, MUTED = Charte.TEXTE_DOUX,
         TEAL = Charte.PRIMAIRE, AQUA = Charte.DEGRADE_DEBUT, PINK = Charte.ROUGE,
         BG = Charte.FOND, LINE = Charte.BORDURE, NAV = Charte.TEXTE;
@@ -44,7 +44,8 @@ final class DashboardStyle {
         JScrollPane s = new JScrollPane(t); s.setBorder(BordureArrondie.zone()); s.getViewport().setBackground(Color.WHITE); return s;
     }
     static void smooth(Graphics2D g) { g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON); g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON); }
-    static Icon icon(String name, Color color, int size) {
+    /** Icône dessinée en traits ; utilisée aussi par l'écran de connexion (view/utilisateur). */
+    public static Icon icon(String name, Color color, int size) {
         return new Icon() {
             public int getIconWidth(){return size;} public int getIconHeight(){return size;}
             public void paintIcon(Component c,Graphics g,int x,int y){
@@ -75,7 +76,7 @@ final class DashboardStyle {
         void setData(List<BigDecimal> v,List<String> l){values=List.copyOf(v);labels=List.copyOf(l);repaint();}
         @Override protected void paintComponent(Graphics g){
             Graphics2D a=(Graphics2D)g.create();smooth(a);int w=getWidth(),h=getHeight();a.setFont(Charte.police(Font.PLAIN,11));
-            if(values.isEmpty()){a.setColor(MUTED);a.drawString("Aucune donnée chargée",15,30);a.dispose();return;}
+            if(values.isEmpty()){a.setColor(MUTED);a.drawString(ma.emsi.cabinet.view.langue.Traducteur.t("Aucune donnée chargée"),15,30);a.dispose();return;}
             double max=Math.max(1,values.stream().mapToDouble(BigDecimal::doubleValue).max().orElse(0));max=Math.max(1,Math.ceil(max/4)*4);
             int left=58,right=w-18,top=12,bottom=h-26;if(right<=left||bottom<=top){a.dispose();return;}
             Stroke pointille=new BasicStroke(1f,BasicStroke.CAP_BUTT,BasicStroke.JOIN_MITER,10f,new float[]{4f,4f},0f);
@@ -96,6 +97,6 @@ final class DashboardStyle {
         @Override protected void paintComponent(Graphics g){Graphics2D a=(Graphics2D)g.create();smooth(a);int s=Math.min(getWidth(),getHeight())-14;if(s<10){a.dispose();return;}int x=(getWidth()-s)/2,y=(getHeight()-s)/2;float stroke=Math.max(10,s*.14f);a.setStroke(new BasicStroke(stroke,BasicStroke.CAP_BUTT,BasicStroke.JOIN_ROUND));int d=s-(int)stroke;x+=(int)stroke/2;y+=(int)stroke/2;a.setColor(Charte.SURVOL);a.drawOval(x,y,d,d);double total=recettes.doubleValue()+charges.doubleValue();
             if(total>0){int angle=(int)Math.round(360*recettes.doubleValue()/total);a.setColor(TEAL);a.drawArc(x,y,d,d,90,-angle);a.setColor(PINK);a.drawArc(x,y,d,d,90-angle,-(360-angle));}
             String pct=total>0?Math.round(100*recettes.doubleValue()/total)+" %":"—";a.setColor(INK);a.setFont(Charte.police(Font.BOLD,20));a.drawString(pct,(getWidth()-a.getFontMetrics().stringWidth(pct))/2,getHeight()/2+4);
-            a.setColor(MUTED);a.setFont(Charte.police(Font.PLAIN,11));String t="recettes";a.drawString(t,(getWidth()-a.getFontMetrics().stringWidth(t))/2,getHeight()/2+20);a.dispose();}
+            a.setColor(MUTED);a.setFont(Charte.police(Font.PLAIN,11));String t=ma.emsi.cabinet.view.langue.Traducteur.t("recettes");a.drawString(t,(getWidth()-a.getFontMetrics().stringWidth(t))/2,getHeight()/2+20);a.dispose();}
     }
 }

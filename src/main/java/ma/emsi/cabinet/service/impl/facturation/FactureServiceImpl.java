@@ -14,14 +14,14 @@ import ma.emsi.cabinet.dto.response.facturation.ConsultationAFacturerDto;
 import ma.emsi.cabinet.dto.response.facturation.FactureDetailsDto;
 import ma.emsi.cabinet.dto.response.facturation.SituationFinanciereDto;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.facturation.ConsultationFacturable;
 import ma.emsi.cabinet.model.entity.facturation.Facture;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.facturation.ConsultationFacturableRepository;
 import ma.emsi.cabinet.repository.api.facturation.FactureRepository;
 import ma.emsi.cabinet.repository.api.facturation.PaiementRepository;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.facturation.FactureService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 
 /**
  * Règles des factures :

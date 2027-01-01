@@ -9,7 +9,7 @@ import ma.emsi.cabinet.dto.request.patient.PatientSortField;
 import ma.emsi.cabinet.dto.request.patient.SortDirection;
 import ma.emsi.cabinet.dto.response.patient.PatientPageDto;
 import ma.emsi.cabinet.dto.response.patient.PatientSummaryDto;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.view.model.patient.PatientTableModel;
 import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.palette.alert.Alert;

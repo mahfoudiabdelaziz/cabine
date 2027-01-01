@@ -8,14 +8,14 @@ import ma.emsi.cabinet.dto.request.facturation.PaiementRequest;
 import ma.emsi.cabinet.dto.response.facturation.FactureDetailsDto;
 import ma.emsi.cabinet.dto.response.facturation.PaiementDto;
 import ma.emsi.cabinet.exception.ValidationException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.facturation.Facture;
 import ma.emsi.cabinet.model.entity.facturation.Paiement;
 import ma.emsi.cabinet.model.entity.facturation.StatutFacture;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.facturation.FactureRepository;
 import ma.emsi.cabinet.repository.api.facturation.PaiementRepository;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.facturation.PaiementService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 
 /**
  * Règles des encaissements :

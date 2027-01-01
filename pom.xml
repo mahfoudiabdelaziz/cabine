@@ -38,7 +38,8 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Agenda (Souhaila) : calendrier JavaFX intégré dans Swing via JFXPanel. -->
+        <!-- JavaFX intégré dans Swing via JFXPanel : calendrier de l'Agenda (Souhaila)
+             et vue 3D du schéma dentaire (Abdelaziz). -->
         <dependency>
             <groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId><version>23.0.2</version>
         </dependency>

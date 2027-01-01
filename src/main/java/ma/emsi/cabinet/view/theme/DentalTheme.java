@@ -36,6 +36,13 @@ public final class DentalTheme {
     private DentalTheme() {
     }
 
+    /** Réinstalle le thème avec la police de la nouvelle langue (l'arabe demande une police arabe). */
+    public static synchronized void reinstaller() {
+        Charte.reinitialiser();
+        installe = false;
+        installer();
+    }
+
     public static synchronized void installer() {
         if (installe) {
             return;

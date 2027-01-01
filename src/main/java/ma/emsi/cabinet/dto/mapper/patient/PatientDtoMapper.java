@@ -1,17 +1,17 @@
 package ma.emsi.cabinet.dto.mapper.patient;
 
 import java.util.Collection;
-import ma.emsi.cabinet.model.enums.GroupeSanguin;
-import ma.emsi.cabinet.model.entity.patient.Antecedent;
-import ma.emsi.cabinet.model.entity.patient.DossierMedical;
-import ma.emsi.cabinet.model.entity.patient.Patient;
-import ma.emsi.cabinet.model.entity.Utilisateur;
 import ma.emsi.cabinet.dto.request.patient.PatientCreateRequest;
 import ma.emsi.cabinet.dto.request.patient.PatientUpdateRequest;
 import ma.emsi.cabinet.dto.response.patient.AntecedentDto;
 import ma.emsi.cabinet.dto.response.patient.DossierMedicalDto;
 import ma.emsi.cabinet.dto.response.patient.PatientDetailsDto;
 import ma.emsi.cabinet.dto.response.patient.PatientSummaryDto;
+import ma.emsi.cabinet.model.entity.patient.Antecedent;
+import ma.emsi.cabinet.model.entity.patient.DossierMedical;
+import ma.emsi.cabinet.model.entity.patient.Patient;
+import ma.emsi.cabinet.model.entity.utilisateur.Utilisateur;
+import ma.emsi.cabinet.model.enums.GroupeSanguin;
 
 /** Convertit les entités du module patient en DTO et inversement. */
 public final class PatientDtoMapper {

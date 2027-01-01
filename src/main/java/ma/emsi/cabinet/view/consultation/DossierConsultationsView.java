@@ -35,6 +35,7 @@ import javax.swing.SpinnerDateModel;
 import javax.swing.SpinnerNumberModel;
 
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
+import ma.emsi.cabinet.controller.dentaire.SchemaDentaireController;
 import ma.emsi.cabinet.dto.request.consultation.InterventionRequest;
 import ma.emsi.cabinet.dto.response.consultation.ActeDto;
 import ma.emsi.cabinet.dto.response.consultation.ConsultationDetailsDto;
@@ -44,6 +45,7 @@ import ma.emsi.cabinet.dto.response.consultation.InterventionDto;
 import ma.emsi.cabinet.dto.response.consultation.RdvOptionDto;
 import ma.emsi.cabinet.model.enums.StatutConsultation;
 import ma.emsi.cabinet.view.Ui;
+import ma.emsi.cabinet.view.dentaire.ChoixDentDialog;
 import ma.emsi.cabinet.view.model.consultation.ConsultationTables;
 import ma.emsi.cabinet.view.model.consultation.LignesTableModel;
 
@@ -89,6 +91,8 @@ class DossierConsultationsView extends JPanel {
     private final DefaultComboBoxModel<ActeDto> modeleActes = new DefaultComboBoxModel<>();
     private final JComboBox<ActeDto> acte = new JComboBox<>(modeleActes);
     private final JTextField dent = new JTextField(4);
+    private final JButton choisirDent = new JButton("Choisir sur le schéma");
+    private final transient SchemaDentaireController schemaDentaire;     // null : pas de schéma dentaire
     private final JSpinner quantite = new JSpinner(new SpinnerNumberModel(1, 1, 32, 1));
     private final JTextField prix = new JTextField(7);
     private final JButton ajouter = new JButton("Ajouter l'acte");
@@ -104,8 +108,10 @@ class DossierConsultationsView extends JPanel {
     private boolean chargementHistorique;
     private boolean diviseurPlace;                     // évite d'ouvrir une ligne pendant un rechargement
 
-    DossierConsultationsView(ConsultationController controller, JComponent champPatient) {
+    DossierConsultationsView(ConsultationController controller, JComponent champPatient,
+                             SchemaDentaireController schemaDentaire) {
         this.controller = controller;
+        this.schemaDentaire = schemaDentaire;
         this.erreurs = new Erreurs(message)
                 .champ("dossier", champPatient).champ("date", date).champ("rdv", rdv)
                 .champ("observation", defilementObservation).champ("acte", acte).champ("dent", dent)
@@ -243,6 +249,11 @@ class DossierConsultationsView extends JPanel {
         saisie = ligneGauche();                      // deuxième ligne : reste lisible sur un petit écran
         saisie.add(new JLabel("Dent"));
         saisie.add(dent);
+        if (schemaDentaire != null) {               // la dent se choisit d'un clic dans le schéma du patient
+            choisirDent.setToolTipText("Ouvrir le schéma dentaire du patient et cliquer sur la dent");
+            choisirDent.addActionListener(e -> choisirDentSurLeSchema());
+            saisie.add(choisirDent);
+        }
         saisie.add(new JLabel("Qté"));
         saisie.add(quantite);
         saisie.add(new JLabel("Prix"));
@@ -516,6 +527,15 @@ class DossierConsultationsView extends JPanel {
         });
     }
 
+    /** Ouvre le schéma dentaire du patient ; la dent cliquée remplit le champ « Dent » de l'acte. */
+    private void choisirDentSurLeSchema() {
+        if (dossier == null || schemaDentaire == null) {
+            return;
+        }
+        new ChoixDentDialog(javax.swing.SwingUtilities.getWindowAncestor(this), schemaDentaire, dossier.id(),
+                numero -> dent.setText(String.valueOf(numero))).setVisible(true);
+    }
+
     // ================================================================= état de l'écran
 
     private void appliquerEtat(Etat nouvelEtat) {
@@ -525,6 +545,7 @@ class DossierConsultationsView extends JPanel {
         observation.setEditable(saisie);
         observation.setBackground(saisie ? Color.WHITE : Ui.FOND);
         rdv.setEnabled(etat == Etat.NOUVELLE);
+        choisirDent.setEnabled(saisie);
         for (JComponent c : List.of(acte, dent, quantite, prix, ajouter, enregistrer)) {
             c.setEnabled(saisie);
         }

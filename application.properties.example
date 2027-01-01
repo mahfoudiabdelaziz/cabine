@@ -17,13 +17,13 @@ dataSource.pass   = dentalsoft_dev
 # Les dépendances de chaque classe sont injectées par son constructeur.
 
 # Socle : utilisateurs et authentification (Abdelaziz)
-component.passwordEncoder     = ma.emsi.cabinet.util.BCryptPasswordEncoder
-service.session               = ma.emsi.cabinet.service.impl.SessionServiceImpl
-dao.utilisateurRepository     = ma.emsi.cabinet.repository.mysql.MySqlUtilisateurRepository
-service.auth                  = ma.emsi.cabinet.service.impl.AuthServiceImpl
-service.utilisateur           = ma.emsi.cabinet.service.impl.UtilisateurServiceImpl
-controller.login              = ma.emsi.cabinet.controller.LoginController
-controller.utilisateur        = ma.emsi.cabinet.controller.UtilisateurController
+component.passwordEncoder     = ma.emsi.cabinet.util.utilisateur.BCryptPasswordEncoder
+service.session               = ma.emsi.cabinet.service.impl.utilisateur.SessionServiceImpl
+dao.utilisateurRepository     = ma.emsi.cabinet.repository.mysql.utilisateur.MySqlUtilisateurRepository
+service.auth                  = ma.emsi.cabinet.service.impl.utilisateur.AuthServiceImpl
+service.utilisateur           = ma.emsi.cabinet.service.impl.utilisateur.UtilisateurServiceImpl
+controller.login              = ma.emsi.cabinet.controller.utilisateur.LoginController
+controller.utilisateur        = ma.emsi.cabinet.controller.utilisateur.UtilisateurController
 
 # Tableau de bord et charges (Aya)
 dao.chargeRepository          = ma.emsi.cabinet.repository.mysql.MySqlChargeRepository
@@ -88,3 +88,36 @@ dao.ordonnanceRepository      = ma.emsi.cabinet.repository.mysql.ordonnance.MySq
 dao.consultationReference     = ma.emsi.cabinet.repository.mysql.ordonnance.MySqlConsultationReferenceRepository
 service.ordonnance            = ma.emsi.cabinet.service.impl.ordonnance.OrdonnanceServiceImpl
 controller.ordonnance         = ma.emsi.cabinet.controller.ordonnance.OrdonnanceController
+
+# Certificats médicaux (Abdelaziz) : rôle MEDECIN uniquement (secret médical)
+dao.certificatRepository          = ma.emsi.cabinet.repository.mysql.certificat.MySqlCertificatRepository
+dao.certificatReferenceRepository = ma.emsi.cabinet.repository.mysql.certificat.MySqlCertificatReferenceRepository
+service.certificat                = ma.emsi.cabinet.service.impl.certificat.CertificatServiceImpl
+controller.certificat             = ma.emsi.cabinet.controller.certificat.CertificatController
+
+# En-tête imprimé sur les certificats (facultatif : valeurs par défaut si absent)
+cabinet.nom       = Cabinet dentaire DentalSoft
+cabinet.adresse   = 12, avenue Mohammed V
+cabinet.telephone = 05 37 00 00 00
+cabinet.ville     = Rabat
+
+# Schéma dentaire (Abdelaziz) : rôle MEDECIN uniquement ; vue 3D JavaFX dans Swing (JFXPanel)
+dao.schemaDentaireRepository  = ma.emsi.cabinet.repository.mysql.dentaire.MySqlSchemaDentaireRepository
+dao.schemaReferenceRepository = ma.emsi.cabinet.repository.mysql.dentaire.MySqlSchemaReferenceRepository
+service.schemaDentaire        = ma.emsi.cabinet.service.impl.dentaire.SchemaDentaireServiceImpl
+controller.schemaDentaire     = ma.emsi.cabinet.controller.dentaire.SchemaDentaireController
+
+# Rappels de rendez-vous (Abdelaziz) : secrétaire et médecin ; WhatsApp (lien wa.me) ou SMS
+# Fournisseur SMS : SmsSimule n'envoie rien (démonstration). Un vrai fournisseur = une autre classe ici.
+component.envoiSms            = ma.emsi.cabinet.service.impl.rappel.SmsSimule
+dao.rappelRepository          = ma.emsi.cabinet.repository.mysql.rappel.MySqlRappelRepository
+dao.rendezVousRappel          = ma.emsi.cabinet.repository.mysql.rappel.MySqlRendezVousRappelRepository
+service.rappel                = ma.emsi.cabinet.service.impl.rappel.RappelServiceImpl
+controller.rappel             = ma.emsi.cabinet.controller.rappel.RappelController
+# Modèle du message (facultatif). Variables : {patient} {date} {heure} {medecin} {cabinet}
+# rappel.modele = Bonjour {patient}, rappel de votre rendez-vous le {date} à {heure} avec {medecin}.
+
+# Stock des médicaments et produits du cabinet (Abdelaziz) : médecin et secrétaire
+dao.stockRepository           = ma.emsi.cabinet.repository.mysql.stock.MySqlStockRepository
+service.stock                 = ma.emsi.cabinet.service.impl.stock.StockServiceImpl
+controller.stock              = ma.emsi.cabinet.controller.stock.StockController

@@ -2,11 +2,11 @@ package ma.emsi.cabinet.repository.jdbc;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import ma.emsi.cabinet.model.enums.*;
 import ma.emsi.cabinet.model.entity.patient.Antecedent;
 import ma.emsi.cabinet.model.entity.patient.DossierMedical;
 import ma.emsi.cabinet.model.entity.patient.Patient;
-import ma.emsi.cabinet.model.entity.Utilisateur;
+import ma.emsi.cabinet.model.entity.utilisateur.Utilisateur;
+import ma.emsi.cabinet.model.enums.*;
 
 /**
  * Centralise les fonctions qui transforment une ligne SQL en objet métier.

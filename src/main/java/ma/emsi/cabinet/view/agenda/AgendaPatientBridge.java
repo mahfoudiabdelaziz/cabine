@@ -2,8 +2,8 @@ package ma.emsi.cabinet.view.agenda;
 
 import ma.emsi.cabinet.controller.patient.PatientController;
 import ma.emsi.cabinet.dto.response.PersonneOptionDTO;
-import ma.emsi.cabinet.model.entity.Role;
-import ma.emsi.cabinet.service.api.SessionService;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import java.util.List;
 import java.util.Objects;
 

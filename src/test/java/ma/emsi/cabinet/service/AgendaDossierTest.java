@@ -10,14 +10,14 @@ import ma.emsi.cabinet.controller.IndisponibiliteController;
 import ma.emsi.cabinet.controller.RendezVousController;
 import ma.emsi.cabinet.dto.response.IndisponibiliteDTO;
 import ma.emsi.cabinet.dto.response.RendezVousPatientDto;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.mysql.IndisponibiliteDAO;
 import ma.emsi.cabinet.repository.mysql.RendezVousDAO;
 import ma.emsi.cabinet.service.impl.IndisponibiliteService;
 import ma.emsi.cabinet.service.impl.RendezVousServiceImpl;
-import ma.emsi.cabinet.service.impl.SessionServiceImpl;
+import ma.emsi.cabinet.service.impl.utilisateur.SessionServiceImpl;
 import ma.emsi.cabinet.view.model.patient.RendezVousPatientTableModel;
 
 /** Contrôleurs et services réels, avec des DAO de test qui n'ouvrent aucune connexion. */

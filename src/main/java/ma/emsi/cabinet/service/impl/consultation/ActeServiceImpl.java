@@ -8,12 +8,12 @@ import ma.emsi.cabinet.dto.mapper.consultation.ConsultationDtoMapper;
 import ma.emsi.cabinet.dto.request.consultation.ActeRequest;
 import ma.emsi.cabinet.dto.response.consultation.ActeDto;
 import ma.emsi.cabinet.exception.DuplicateEntryException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.consultation.Acte;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.consultation.ActeRepo;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.consultation.ActeService;
 import ma.emsi.cabinet.service.api.consultation.ConsultationValidator;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.service.shared.exception.ChampsInvalidesException;
 import ma.emsi.cabinet.service.shared.exception.ServiceException;
 

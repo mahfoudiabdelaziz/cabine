@@ -1,15 +1,15 @@
 package ma.emsi.cabinet.service.impl.patient;
 
-import ma.emsi.cabinet.model.entity.patient.DossierMedical;
-import ma.emsi.cabinet.model.entity.Role;
-import ma.emsi.cabinet.service.api.SessionService;
-import ma.emsi.cabinet.model.entity.patient.Patient;
-import ma.emsi.cabinet.model.entity.Utilisateur;
 import ma.emsi.cabinet.dto.mapper.patient.PatientDtoMapper;
 import ma.emsi.cabinet.dto.request.patient.DossierMedicalUpdateRequest;
 import ma.emsi.cabinet.dto.response.patient.DossierMedicalDto;
+import ma.emsi.cabinet.model.entity.patient.DossierMedical;
+import ma.emsi.cabinet.model.entity.patient.Patient;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Utilisateur;
 import ma.emsi.cabinet.repository.api.patient.DossierMedicalRepo;
 import ma.emsi.cabinet.service.api.patient.DossierMedicalService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.service.shared.exception.ServiceException;
 
 public class DossierMedicalServiceImpl implements DossierMedicalService {

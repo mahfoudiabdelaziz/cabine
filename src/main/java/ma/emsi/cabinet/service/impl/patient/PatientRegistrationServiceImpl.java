@@ -1,15 +1,15 @@
 package ma.emsi.cabinet.service.impl.patient;
 
 import ma.emsi.cabinet.dto.mapper.patient.PatientDtoMapper;
-import ma.emsi.cabinet.model.entity.Role;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.dto.request.patient.PatientCreateRequest;
 import ma.emsi.cabinet.dto.response.patient.PatientDetailsDto;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.repository.api.patient.PatientRepo;
 import ma.emsi.cabinet.service.api.patient.AntecedentService;
 import ma.emsi.cabinet.service.api.patient.DossierMedicalService;
 import ma.emsi.cabinet.service.api.patient.PatientFormValidator;
 import ma.emsi.cabinet.service.api.patient.PatientRegistrationService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.service.shared.exception.ServiceException;
 import ma.emsi.cabinet.service.shared.transaction.JdbcTransactionManager;
 

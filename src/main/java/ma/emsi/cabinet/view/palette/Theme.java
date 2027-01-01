@@ -11,7 +11,7 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.model.enums.Sexe;
 import ma.emsi.cabinet.view.palette.combos.CustomEnumComboBox;
 import ma.emsi.cabinet.view.palette.fields.CustomDateField;
@@ -79,7 +79,7 @@ public class Theme {
         LOGIN("log-in"), CANCEL_CIRCLE("circle-x"), MINIMIZE("minus"),
         MAXIMIZE("maximize"), RESTORE("minimize"), EXIT("power"),
         CHEVRON_DOWN("chevron-down"), DASHBOARD("layout-dashboard"), INVOICE("receipt"),
-        USER_CHECK("user-check");
+        USER_CHECK("user-check"), TOOTH("tooth"), PACKAGE("package");
 
         private final String resourceName;
         Symbol(String resourceName) { this.resourceName = resourceName; }

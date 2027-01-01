@@ -19,7 +19,7 @@ public class CustomTextField extends JTextField {
     private Font gainFont, lostFont; // Polices au focus et hors focus
 
     public CustomTextField(String hint) {
-        this.hint = hint;
+        this.hint = ma.emsi.cabinet.view.langue.Traducteur.t(hint);
         // Initialisation des propriétés
         setOpaque(false); // Rendre le champ transparent pour dessiner le fond
         setBorder(new EmptyBorder(5, 10, 5, 10)); // Espacement intérieur

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import ma.emsi.cabinet.dto.request.consultation.ActeRequest;
 import ma.emsi.cabinet.dto.response.consultation.ActeDto;
 import ma.emsi.cabinet.exception.AccessDeniedException;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.service.impl.consultation.ActeServiceImpl;
 import ma.emsi.cabinet.service.impl.consultation.ConsultationValidatorImpl;
 import ma.emsi.cabinet.service.shared.exception.ChampsInvalidesException;

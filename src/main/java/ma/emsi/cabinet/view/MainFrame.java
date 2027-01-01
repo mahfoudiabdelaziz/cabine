@@ -13,7 +13,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -29,27 +28,39 @@ import javax.swing.WindowConstants;
 import ma.emsi.cabinet.config.ApplicationContext;
 import ma.emsi.cabinet.controller.ChargeController;
 import ma.emsi.cabinet.controller.DashboardController;
-import ma.emsi.cabinet.controller.LoginController;
 import ma.emsi.cabinet.controller.RendezVousController;
-import ma.emsi.cabinet.controller.UtilisateurController;
+import ma.emsi.cabinet.controller.certificat.CertificatController;
 import ma.emsi.cabinet.controller.consultation.ConsultationController;
+import ma.emsi.cabinet.controller.dentaire.SchemaDentaireController;
 import ma.emsi.cabinet.controller.facturation.FacturationController;
 import ma.emsi.cabinet.controller.patient.PatientController;
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
-import ma.emsi.cabinet.model.entity.Role;
+import ma.emsi.cabinet.controller.rappel.RappelController;
+import ma.emsi.cabinet.controller.stock.StockController;
+import ma.emsi.cabinet.controller.utilisateur.LoginController;
+import ma.emsi.cabinet.controller.utilisateur.UtilisateurController;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.view.agenda.AgendaPanel;
 import ma.emsi.cabinet.view.agenda.SalleAttentePanel;
+import ma.emsi.cabinet.view.certificat.CertificatPanel;
 import ma.emsi.cabinet.view.consultation.ConsultationPanel;
 import ma.emsi.cabinet.controller.ordonnance.OrdonnanceController;
 import ma.emsi.cabinet.view.ordonnance.OrdonnancePanel;
 import ma.emsi.cabinet.view.facturation.FacturationPanel;
-import ma.emsi.cabinet.view.palette.Theme;
+import ma.emsi.cabinet.view.langue.ChoixLangue;
+import ma.emsi.cabinet.view.langue.Traducteur;
 import ma.emsi.cabinet.view.palette.Theme.Symbol;
+import ma.emsi.cabinet.view.palette.Theme;
 import ma.emsi.cabinet.view.patient.PatientWorkspacePanel;
+import ma.emsi.cabinet.view.rappel.RappelPanel;
+import ma.emsi.cabinet.view.stock.StockPanel;
 import ma.emsi.cabinet.view.theme.BoutonUI;
 import ma.emsi.cabinet.view.theme.Charte;
+import ma.emsi.cabinet.view.theme.DentalTheme;
 import ma.emsi.cabinet.view.theme.Pastille;
 import ma.emsi.cabinet.view.theme.Pictos;
+import ma.emsi.cabinet.view.utilisateur.LoginFrame;
+import ma.emsi.cabinet.view.utilisateur.UtilisateurPanel;
 
 
 /**
@@ -64,7 +75,7 @@ public class MainFrame extends JFrame {
     private static final long serialVersionUID = 1L;
     private static final String SALLE = "Salle d’attente";
     private static final DateTimeFormatter JOUR =
-            DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE);
+            DateTimeFormatter.ofPattern("EEEE d MMMM yyyy");                 // + langue choisie (voir barre du haut)
 
     private final transient ApplicationContext contexte;
     private final transient LoginController loginController;
@@ -125,14 +136,24 @@ public class MainFrame extends JFrame {
                     utilisateur, contexte.getBean(RendezVousController.class));
             ajouterModule("Patients", patients, patients::recharger);
         }
+        // le schéma dentaire (Abdelaziz) s'affiche dans la consultation : onglet et choix de la dent d'un acte
         ConsultationPanel consultations = autorise(Role.MEDECIN)
-                ? new ConsultationPanel(contexte.getBean(ConsultationController.class)) : null;
+                ? new ConsultationPanel(contexte.getBean(ConsultationController.class),
+                        contexte.getBean(SchemaDentaireController.class)) : null;
         if (consultations != null) {                                         // Marouan : consultations (secret médical)
             ajouterModule("Consultations", consultations, consultations::recharger);
+        }
+        if (autorise(Role.MEDECIN)) {                                        // Abdelaziz : certificats (secret médical)
+            CertificatPanel certificats = new CertificatPanel(contexte.getBean(CertificatController.class));
+            ajouterModule("Certificats", certificats, certificats::recharger);
         }
         if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Zakaria
             FacturationPanel facturation = new FacturationPanel(contexte.getBean(FacturationController.class));
             ajouterModule("Facturation", facturation, facturation::recharger);
+        }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Abdelaziz : rappels WhatsApp / SMS
+            RappelPanel rappels = new RappelPanel(contexte.getBean(RappelController.class));
+            ajouterModule("Rappels", rappels, rappels::recharger);
         }
         if (autorise(Role.MEDECIN)) {                                        // Aya
             Runnable rechargerDashboard = dashboard == null ? () -> { } : dashboard::recharger;
@@ -142,6 +163,10 @@ public class MainFrame extends JFrame {
         if (autorise(Role.MEDECIN)) {                                        // Hamza (secret médical)
             OrdonnancePanel ordonnances = new OrdonnancePanel(contexte.getBean(OrdonnanceController.class));
             ajouterModule("Ordonnances", ordonnances, ordonnances::recharger);
+        }
+        if (autorise(Role.MEDECIN, Role.SECRETAIRE)) {                       // Abdelaziz : stock des produits
+            StockPanel stock = new StockPanel(contexte.getBean(StockController.class));
+            ajouterModule("Stock", stock, stock::recharger);
         }
         if (autorise(Role.ADMIN)) {                                          // Abdelaziz
             UtilisateurPanel utilisateurs = new UtilisateurPanel(contexte.getBean(UtilisateurController.class), utilisateur);
@@ -155,7 +180,7 @@ public class MainFrame extends JFrame {
                     contexte.getBean(ma.emsi.cabinet.controller.AccueilSansRdvController.class),
                     contexte.getBean(ma.emsi.cabinet.controller.IndisponibiliteController.class),
                     contexte.getBean(ma.emsi.cabinet.controller.ModificationRdvController.class),
-                    contexte.getBean(ma.emsi.cabinet.service.api.SessionService.class),
+                    contexte.getBean(ma.emsi.cabinet.service.api.utilisateur.SessionService.class),
                     () -> naviguer(SALLE));
             ajouterModule("Agenda", agenda, () -> agenda.ouvrirDepuisMenu(AgendaPanel.Rubrique.AGENDA));
             var compteur = new Pastille("…", Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX);
@@ -281,7 +306,9 @@ public class MainFrame extends JFrame {
             case "Patients" -> Symbol.SEX;
             case "Consultations" -> Symbol.CONSULTATION;
             case "Facturation" -> Symbol.INVOICE;
+            case "Rappels" -> Symbol.PHONE;
             case "Charges" -> Symbol.FINANCE;
+            case "Stock" -> Symbol.PACKAGE;
             case "Utilisateurs" -> Symbol.INSURANCE;
             case "Agenda" -> Symbol.APPOINTMENT;
             case SALLE -> Symbol.USER_CHECK;
@@ -304,12 +331,13 @@ public class MainFrame extends JFrame {
         JPanel accueil = new JPanel(new GridLayout(2, 1, 0, 2));
         accueil.setOpaque(false);
         accueil.add(texte("Bonjour, " + utilisateur.nomComplet(), Font.BOLD, 19, Charte.TEXTE));
-        String jour = JOUR.format(LocalDate.now());
+        String jour = JOUR.withLocale(Traducteur.langue().locale()).format(LocalDate.now());
         accueil.add(texte(Character.toUpperCase(jour.charAt(0)) + jour.substring(1), Font.PLAIN, 13, Charte.TEXTE_DOUX));
         barre.add(accueil, BorderLayout.WEST);
 
         JPanel droite = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         droite.setOpaque(false);
+        droite.add(new ChoixLangue(this::rouvrirDansLaLangue));            // français, anglais, arabe
         droite.add(new Pastille(libelleRole(utilisateur.role()), Charte.PRIMAIRE, Charte.PRIMAIRE_DOUX));
         JLabel avatar = new JLabel(Pictos.avatarDegrade(utilisateur.nomComplet(), 38));
         avatar.setToolTipText(utilisateur.nomComplet() + " (" + utilisateur.login() + ")");
@@ -319,6 +347,16 @@ public class MainFrame extends JFrame {
         aligne.add(droite);
         barre.add(aligne, BorderLayout.EAST);
         return barre;
+    }
+
+    /** Nouvelle langue : la fenêtre est reconstruite (textes, police, sens d'écriture), la session reste ouverte. */
+    private void rouvrirDansLaLangue() {
+        DentalTheme.reinstaller();
+        MainFrame nouvelle = new MainFrame(contexte);
+        nouvelle.setBounds(getBounds());
+        nouvelle.setExtendedState(getExtendedState());
+        nouvelle.setVisible(true);
+        dispose();
     }
 
     // ------------------------------------------------------------------ menu latéral
@@ -345,7 +383,9 @@ public class MainFrame extends JFrame {
         entrees.setLayout(new BoxLayout(entrees, BoxLayout.Y_AXIS));
         entrees.setOpaque(false);
         JLabel section = texte("MENU", Font.BOLD, 11, Charte.TEXTE_DOUX);
-        section.setFont(section.getFont().deriveFont(Map.of(TextAttribute.TRACKING, 0.12)));
+        if (!Traducteur.langue().droiteAGauche()) {           // l'espacement des lettres casserait l'arabe
+            section.setFont(section.getFont().deriveFont(Map.of(TextAttribute.TRACKING, 0.12)));
+        }
         section.setBorder(BorderFactory.createEmptyBorder(0, 10, 8, 0));
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
         entrees.add(section);

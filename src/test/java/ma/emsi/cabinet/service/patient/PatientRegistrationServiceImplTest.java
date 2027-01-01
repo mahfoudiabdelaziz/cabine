@@ -15,16 +15,16 @@ import org.junit.jupiter.api.Test;
 
 import ma.emsi.cabinet.dto.request.patient.PatientCreateRequest;
 import ma.emsi.cabinet.exception.AccessDeniedException;
-import ma.emsi.cabinet.model.entity.Role;
 import ma.emsi.cabinet.model.entity.patient.Antecedent;
 import ma.emsi.cabinet.model.entity.patient.DossierMedical;
 import ma.emsi.cabinet.model.entity.patient.Patient;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
 import ma.emsi.cabinet.model.enums.GroupeSanguin;
 import ma.emsi.cabinet.model.enums.Sexe;
 import ma.emsi.cabinet.repository.api.patient.PatientRepo;
-import ma.emsi.cabinet.service.api.SessionService;
 import ma.emsi.cabinet.service.api.patient.AntecedentService;
 import ma.emsi.cabinet.service.api.patient.DossierMedicalService;
+import ma.emsi.cabinet.service.api.utilisateur.SessionService;
 import ma.emsi.cabinet.service.impl.patient.PatientFormValidatorImpl;
 import ma.emsi.cabinet.service.impl.patient.PatientRegistrationServiceImpl;
 import ma.emsi.cabinet.service.shared.exception.ServiceException;

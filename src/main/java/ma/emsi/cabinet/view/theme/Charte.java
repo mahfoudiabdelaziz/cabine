@@ -62,14 +62,26 @@ public final class Charte {
     private Charte() {
     }
 
-    /** Famille de police disponible sur la machine, la première de la liste. */
+    /** Polices qui contiennent les lettres arabes (Windows, puis Linux). */
+    private static final List<String> POLICES_ARABE = List.of("Segoe UI", "Tahoma", "Arial", "Noto Sans Arabic",
+            "DejaVu Sans");
+
+    /** Famille de police disponible sur la machine, la première de la liste (une police arabe en arabe). */
     public static synchronized String famille() {
         if (famille == null) {
             List<String> installees = Arrays.asList(
                     GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames());
-            famille = POLICES.stream().filter(installees::contains).findFirst().orElse(Font.SANS_SERIF);
+            boolean arabe = ma.emsi.cabinet.view.langue.Traducteur.langue().droiteAGauche();
+            famille = (arabe ? POLICES_ARABE : POLICES).stream().filter(installees::contains)
+                    .filter(nom -> !arabe || new Font(nom, Font.PLAIN, 14).canDisplayUpTo("مرحبا") == -1)
+                    .findFirst().orElse(Font.SANS_SERIF);
         }
         return famille;
+    }
+
+    /** Oublie la police choisie : à appeler après un changement de langue. */
+    public static synchronized void reinitialiser() {
+        famille = null;
     }
 
     public static Font police(int style, float taille) {

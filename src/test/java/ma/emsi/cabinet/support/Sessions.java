@@ -1,8 +1,8 @@
 package ma.emsi.cabinet.support;
 
-import ma.emsi.cabinet.dto.response.UtilisateurDetailsDto;
-import ma.emsi.cabinet.model.entity.Role;
-import ma.emsi.cabinet.service.impl.SessionServiceImpl;
+import ma.emsi.cabinet.dto.response.utilisateur.UtilisateurDetailsDto;
+import ma.emsi.cabinet.model.entity.utilisateur.Role;
+import ma.emsi.cabinet.service.impl.utilisateur.SessionServiceImpl;
 
 /** Raccourcis pour ouvrir une session de test avec un rôle donné. */
 public final class Sessions {
